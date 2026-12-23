@@ -68,6 +68,6 @@ footer{color:var(--mo);font-size:14px;padding-bottom:40px}
 @media(min-width:760px){h1{font-size:28px}.haicot{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.lich button{min-height:52px}.ban9{font-size:16px}h2{font-size:32px}form{grid-template-columns:repeat(4,minmax(0,1fr))}form>.o.rong{grid-column:span 4}.luoi2{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Bốn ô chọn cần đủ rộng để hiện trọn tên; điện thoại thì mỗi mục một dòng, nhãn bên trái */
 @media(max-width:959px){.bon{gap:7px}.bon .o:nth-child(n+3){grid-column:1/-1}}
-@media(min-width:960px){.bon{grid-template-columns:minmax(0,.95fr) minmax(0,1.17fr) minmax(0,1.6fr) minmax(0,1.2fr)}}
+@media(min-width:960px){.bon{gap:8px;grid-template-columns:minmax(0,1.97fr) minmax(0,2.15fr) minmax(0,2.85fr) minmax(0,2.18fr)}.bon .o{padding-inline:8px}}
 @media(max-width:560px){.o{padding-inline:10px}.bon .o{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding-block:3px}.bon .o span{flex:0 0 74px}.bon select{min-height:38px;min-width:0;flex:1}}
 @media print{header nav,.mau,form,.sap,.nut,.lich,footer{display:none}}
