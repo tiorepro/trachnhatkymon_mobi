@@ -22,6 +22,12 @@ const cho = async (f, n = 400) => { for (let i = 0; i < n; i++) { if (f()) retur
   kiem('Ô Cách An có đủ ba cách, đúng thứ tự đã chốt', [...$('optDiCung').options].map(o => o.textContent).join('|') === 'Chuyển Bàn|Phi Toàn Bàn (8 cung)|Phi Toàn Bàn (9 cung)');
   { const giua = () => $('ketqua').querySelectorAll('.ban9>div')[4].textContent, gc = () => $('ghi-chon').textContent; doi('optDiCung', 'phi9'); await xong(); const a = giua(), b = gc(); doi('optDiCung', 'phi'); await xong(); const c = giua(), e = gc(); doi('optDiCung', 'chuyen'); await xong();
     kiem('Phi 9 cung: cung giữa hiện sao, thiên bàn, địa bàn riêng; ghi chú đổi theo', /T: .+Đ: /.test(a) && !/gửi/.test(a) && /gửi về cung/.test(c) && /Pháp Khiếu/.test(b) && /như bot/.test(e), a); }
+  { const ky = () => $('optKyCung').value, canh = () => $('canh-cap').hidden ? '' : $('canh-cap').textContent, luuLai = () => JSON.parse(w.localStorage.getItem('tnkm3')).optKyCung;
+    doi('optDiCung', 'phi9'); const a = [ky(), canh(), luuLai()]; doi('optDiCung', 'chuyen'); const b = [ky(), canh(), luuLai()];
+    kiem('Đổi Cách An thì Ký Khôn tự đi theo cặp và được lưu', a.join('|') === 'can_khon||can_khon' && b.join('|') === 'khon||khon', JSON.stringify([a, b]));
+    doi('optKyCung', 'can_khon'); const c = [ky(), canh()]; doi('optDiCung', 'phi'); const d2 = [ky(), canh()]; doi('optKyCung', 'khon'); const e = canh(); doi('optDiCung', 'phi9'); doi('optKyCung', 'khon'); const f = [ky(), canh()]; doi('optDiCung', 'chuyen'); await xong();
+    kiem('Chọn lệch cặp vẫn được, có cảnh báo nên đi cùng', c[0] === 'can_khon' && /^Chuyển Bàn nên đi cùng Âm Dương Khôn\./.test(c[1]) && f[0] === 'khon' && /^Phi Toàn Bàn \(9 cung\) nên đi cùng Dương Cấn - Âm Khôn\./.test(f[1]), c[1] + ' / ' + f[1]);
+    kiem('Phi 8 cung giữ nguyên Ký Khôn, không cảnh báo', d2.join('|') === 'can_khon|' && e === ''); }
   $('tu').value = '2027-02-06'; $('den').value = '2027-02-20'; const ra = {};
   for (const h of ['hado', 'lacthu']) for (const c of ['chuyen', 'phi', 'phi9']) for (const a of ['trinhuan', 'phudau', 'trietbo']) for (const k of ['khon', 'can_khon']) { $('optHeThong').value = h; $('optDiCung').value = c; $('optAnCuc').value = a; doi('optKyCung', k); await xong(); const t = $('ketqua').textContent; ra[t] = (ra[t] || 0) + 1; if (!sach()) loi.push('chữ hỏng ' + [h, c, a, k]); }
   kiem('36 tổ hợp cho kết quả khác nhau theo lựa chọn', Object.keys(ra).length >= 35, Object.keys(ra).length + ' kết quả khác nhau');
@@ -39,5 +45,10 @@ const cho = async (f, n = 400) => { for (let i = 0; i < n; i++) { if (f()) retur
   w.location.hash = '#chon-gio'; await cho(() => !$('trang-chon-gio').hidden); $('tu').value = $('den').value = '2026-12-28'; $('tuoi1').value = $('tuoi2').value = ''; doi('hangmin', '1'); await xong(); const ty = [...w.document.querySelectorAll('.dau b')].map(x => x.textContent).find(x => x.includes('23:00 Chủ nhật'));
   kiem('Giờ Tý ghi rõ bắt đầu từ đêm hôm trước', ty === 'Từ 23:00 Chủ nhật 27/12/2026 đến 01:00 Thứ hai 28/12/2026', ty);
   w.location.hash = '#luat'; await cho(() => !$('trang-luat').hidden); kiem('Trang Luật', $('luat-noidung').querySelectorAll('details').length === 12 && $('khung-chon').hidden);
+  { // Mở lại trang với lựa chọn lệch cặp đã lưu: giữ nguyên và báo
+    const d2 = new JSDOM(html, { runScripts: 'outside-only', url: 'https://y.test/', pretendToBeVisual: true }), v = d2.window; v.scrollTo = () => {}; v.matchMedia = () => ({ matches: true }); v.Element.prototype.scrollIntoView = () => {};
+    v.localStorage.setItem('tnkm3', JSON.stringify({ optDiCung: 'phi9', optKyCung: 'khon' }));
+    for (const f of ['vendor/3meta.js', 'vendor/KyMonCachCuc.js', 'vendor/KyMonEngine.js', 'km-lich.js', 'km-luat.js', 'km-noidung.js', 'app.js']) v.eval(fs.readFileSync(path.join(g, f), 'utf8'));
+    const q = i => v.document.getElementById(i); kiem('Lựa chọn lệch cặp đã lưu: mở lại không tự đổi, có cảnh báo', q('optDiCung').value === 'phi9' && q('optKyCung').value === 'khon' && !q('canh-cap').hidden, q('canh-cap').textContent); }
   console.log(`\n${dat} đạt, ${loi.length} hỏng`, loi.join(' | ')); process.exit(loi.length ? 1 : 0);
 })();

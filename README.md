@@ -39,13 +39,15 @@ const kq = KMLuat.xetMotGio(gio, chon, { viec: 'xuathanh', tuoi: [1993], huong: 
 | Định Cục | `trietbo` Triết Bổ Pháp (gần với Mao Sơn), `trinhuan` Trí Nhuận Pháp (Có đặt nhuận), `phudau` Trí Nhuận Pháp (Sách bổ) |
 | Ký Khôn | `khon` Âm Dương Khôn, `can_khon` Dương Cấn - Âm Khôn |
 
+Trên trang, chọn `chuyen` thì Ký Khôn tự về `khon`, chọn `phi9` thì tự về `can_khon` (`KMLuat.CAP_KY`); chọn lệch cặp vẫn được nhưng có cảnh báo. `phi` không có cặp riêng. Phép tính không tự đổi lựa chọn nào.
+
 Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như sách. Bot luận quẻ có hai cách còn lại: `phudau` là mục Trí Nhuận Pháp của bot, `trietbo` là mục Triết Bổ Pháp. Năm 2027, có đặt nhuận và sách bổ ra cục khác nhau ở 196 trên 365 ngày (lấy lúc 12 giờ).
 
 ## Kiểm thử
 
 ```
 sh tests/chay-het.sh        # 60 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 23 kiểm thử giao diện
+npm i jsdom && node tests/ui-test.js   # 27 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.

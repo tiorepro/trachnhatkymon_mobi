@@ -58,6 +58,8 @@
   // ==================== LẬP BÀN THEO 4 MỤC CHỌN ====================
   // chon = { heThong, diCung, anCuc, kyCung }; diCung: 'chuyen' | 'phi' (8 cung, như bot) | 'phi9' (9 cung, theo Pháp Khiếu)
   // anCuc: 'trinhuan' (có đặt nhuận) | 'phudau' (sách bổ, như bot) | 'trietbo'
+  // Cách ký nên đi cùng từng cách an; Phi Toàn Bàn (8 cung) không có cặp riêng
+  const CAP_KY = { chuyen: 'khon', phi9: 'can_khon' };
   const tuyChonBan = (chon, ms) => {
     const o = { heThong: chon.heThong, diCung: chon.diCung, anCuc: chon.anCuc, kyCung: chon.kyCung };
     if (chon.anCuc === 'trinhuan') { o.anCuc = 'phudau'; o.cucNgoai = L.triNhuan(ms); }
@@ -377,5 +379,5 @@
     return kq;
   }
 
-  return { HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
+  return { CAP_KY, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
 }));

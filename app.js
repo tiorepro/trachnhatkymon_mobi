@@ -40,8 +40,11 @@
     const y = [];
     y.push(c.anCuc === 'trinhuan' ? 'Có đặt nhuận: tính siêu thần, tiếp khí như sách trạch nhật, nên có ngày ra cục khác bot luận quẻ.' : c.anCuc === 'phudau' ? 'Sách bổ: lấy đúng tiết khí thật, không đặt nhuận, như bot luận quẻ.' : 'Triết Bổ: đếm từ hôm giao tiết, mỗi nguyên 5 ngày, như bot luận quẻ.');
     if (c.diCung === 'phi') y.push('Phi 8 cung: bỏ qua cung giữa, đúng như bot luận quẻ.');
-    if (c.diCung === 'phi9') y.push('Phi 9 cung: theo Pháp Khiếu, ' + (c.heThong === 'hado' ? 'áp sang Hà Đồ là diễn giải của app.' : c.kyCung === 'khon' ? 'muốn khớp bảng sách ở dương độn thì chọn Dương Cấn - Âm Khôn.' : 'đang chọn đúng như bảng sách.'));
+    if (c.diCung === 'phi9') y.push('Phi 9 cung: theo Pháp Khiếu' + (c.heThong === 'hado' ? ', áp sang Hà Đồ là diễn giải của app.' : '.'));
     $('ghi-chon').textContent = y.join(' ');
+    const nen = K.CAP_KY[c.diCung], lech = !!nen && nen !== c.kyCung, chu = (i, v) => [...$(i).options].find(o => o.value === v).textContent;
+    $('canh-cap').hidden = !lech;
+    $('canh-cap').textContent = lech ? `${chu('optDiCung', c.diCung)} nên đi cùng ${chu('optKyCung', nen)}. Bạn đang chọn ${chu('optKyCung', c.kyCung)}.` : '';
   }
 
   // ---------- La bàn tám hướng ----------
@@ -225,6 +228,8 @@
   document.querySelectorAll('#nav a').forEach(a => a.onclick = e => { if (location.hash === a.hash) { e.preventDefault(); scrollTo(0, 0); } });
 
   const doi = () => { luu(); capNhatNhan(); kqTim = null; if (dangO === 'chon-gio') tim(); else tinhLai(); };
+  // Đổi Cách An thì Ký Khôn tự về cách nên đi cùng; phải đặt trước bộ lắng nghe chung bên dưới
+  $('optDiCung').addEventListener('change', () => { const k = K.CAP_KY[$('optDiCung').value]; if (k) $('optKyCung').value = k; });
   for (const i of ['optHeThong', 'optDiCung', 'optAnCuc', 'optKyCung', 'viec', 'huong', 'toa', 'khung', 'hangmin', 'noi', 'kinhdo', 'chivuong', 'tuoi1', 'tuoi2']) $(i).addEventListener('change', doi);
   for (const i of ['tu', 'den']) $(i).addEventListener('change', () => { nhanh(0); kqTim = null; tim(); });
   const nhanh = n => document.querySelectorAll('[data-ngay]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ngay === n));

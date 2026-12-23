@@ -17,6 +17,7 @@ nav a[aria-current]{border-color:var(--vang);opacity:1}
 .bon .o{background:#ffffff1a;border-color:#ffffff40}.bon .o span{color:#f4d9de}.bon select{color:#fff}.bon option{color:#24121a;background:#fff}
 .nho{font-size:14px;line-height:1.5;color:var(--mo);margin:0}.mau .nho{color:#f4d9de;margin-top:10px}
 .mau button{background:none;border:0;padding:0;font:inherit;color:#fff;text-decoration:underline;min-height:0;cursor:pointer}
+#canh-cap{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#ffe3a3;color:#3a2600;font-weight:600;line-height:1.45}#canh-cap[hidden]{display:none}
 .o{display:block;border:1px solid var(--vien);border-radius:10px;padding:7px 12px 4px;background:var(--nen)}
 .o:focus-within{outline:3px solid var(--vang);outline-offset:1px}
 .o span{display:block;font-size:13px;color:var(--mo);line-height:1.3}
