@@ -56,7 +56,8 @@
   const viecTheo = id => VIEC.find(v => v.id === id) || VIEC[0];
 
   // ==================== LẬP BÀN THEO 4 MỤC CHỌN ====================
-  // chon = { heThong, diCung, anCuc, kyCung }; anCuc: 'trinhuan' (có đặt nhuận) | 'phudau' (sách bổ, như bot) | 'trietbo'
+  // chon = { heThong, diCung, anCuc, kyCung }; diCung: 'chuyen' | 'phi' (8 cung, như bot) | 'phi9' (9 cung, theo Pháp Khiếu)
+  // anCuc: 'trinhuan' (có đặt nhuận) | 'phudau' (sách bổ, như bot) | 'trietbo'
   const tuyChonBan = (chon, ms) => {
     const o = { heThong: chon.heThong, diCung: chon.diCung, anCuc: chon.anCuc, kyCung: chon.kyCung };
     if (chon.anCuc === 'trinhuan') { o.anCuc = 'phudau'; o.cucNgoai = L.triNhuan(ms); }
@@ -84,17 +85,17 @@
   function docBan(b, chon) {
     const sys = b.sys, isDuong = b.ju.isDuong, ky = chon.kyCung === 'can_khon' && isDuong ? 8 : 2;
     const chiTuan = b.tuanThu.ten.split(' ')[1], anTuan = NGHI[chiTuan];
-    const trung = b.palaces[4].diaBan;
+    const giua = b.palaces[4], trung = giua.diaBan, phi9 = chon.diCung === 'phi9'; // phi 9 cung: cung giữa có can, sao riêng, không gửi đi đâu
     let goc = 0; for (const p of b.palaces) if (p.diaBan === anTuan) goc = p.cung;
     const gocThuc = goc === 5 ? ky : goc;
     const cung = {};
     for (const p of b.palaces) {
       if (p.cung === 5) continue;
       const T = [p.thienCanBan].concat(p.thienBanDongCung ? [trung] : []).filter(Boolean);
-      const D = [p.diaBan].concat(p.cung === ky ? [trung] : []).filter(Boolean);
+      const D = [p.diaBan].concat(p.cung === ky && !phi9 ? [trung] : []).filter(Boolean);
       cung[p.cung] = {
         so: p.cung, ten: p.ten, huong: p.huong, hanh: p.hanh, T, D, sao: [p.thienBan].concat(p.thienBanDongCung ? ['Thiên Cầm'] : []).filter(Boolean),
-        cua: p.batMon, than: p.batThan, vong: p.khongVong.active, chi: CHI.filter(c => sys.CHI_CUNG[c] === p.cung), kyGui: p.cung === ky
+        cua: p.batMon, than: p.batThan, vong: p.khongVong.active, chi: CHI.filter(c => sys.CHI_CUNG[c] === p.cung), kyGui: p.cung === ky && !phi9
       };
     }
     // Thần địa bàn: xếp từ cung gốc của trực phù (TCX dùng cho tọa khi âm độn)
@@ -103,8 +104,9 @@
     TH.forEach((t, i) => { thanDia[thu[mod(thu.indexOf(gocThuc) + (isDuong ? i : -i), 8)]] = t; });
     const tru = b.fourPillars, an = p => p.can === 'Giáp' ? NGHI[p.chi] : p.can;
     return {
-      b, sys, isDuong, ky, cung, ds: ten, anTuan, goc: gocThuc, trucPhu: b.zhiFu.cung, trucSu: b.zhiShi.isCuaDong ? 0 : b.zhiShi.cung, cuaDong: b.zhiShi.isCuaDong,
-      cuaTrucSu: b.zhiShi.mon, tru, an: { nam: an(tru.year), thang: an(tru.month), ngay: an(tru.day), gio: an(tru.hour) }, thanDia, phi: chon.diCung === 'phi'
+      b, sys, isDuong, ky, cung, ds: ten, anTuan, goc: gocThuc, gocThu: goc, trucPhu: b.zhiFu.cung, trucSu: b.zhiShi.isCuaDong ? 0 : b.zhiShi.cung, cuaDong: b.zhiShi.isCuaDong,
+      cuaTrucSu: b.zhiShi.mon, tru, an: { nam: an(tru.year), thang: an(tru.month), ngay: an(tru.day), gio: an(tru.hour) }, thanDia, phi: chon.diCung === 'phi', phi9,
+      giua: phi9 ? { T: giua.thienCanBan, D: trung, sao: giua.thienBan, cua: giua.batMon } : null
     };
   }
 
@@ -157,8 +159,9 @@
     });
     // Phục ngâm, phản ngâm
     const ss = m.trucSu, gocCua = Number(Object.keys(m.sys.MON_THEO_CUNG).find(c => m.sys.MON_THEO_CUNG[c] === m.cuaTrucSu)) || 0;
-    const phuc = [m.trucPhu === m.goc && 'sao', ss && ss === gocCua && 'cửa'].filter(Boolean);
-    const phan = [m.sys.CUNG_XUNG[m.goc] === m.trucPhu && 'sao', ss && m.sys.CUNG_XUNG[gocCua] === ss && 'cửa'].filter(Boolean);
+    const phuc = [m.trucPhu === (m.phi9 ? m.gocThu : m.goc) && 'sao', ss && ss === gocCua && 'cửa'].filter(Boolean);
+    // Phi 9 cung: sao, cửa không cùng sang cung đối một lượt nên phản ngâm xét riêng từng cung (xetCung)
+    const phan = m.phi9 ? [] : [m.sys.CUNG_XUNG[m.goc] === m.trucPhu && 'sao', ss && m.sys.CUNG_XUNG[gocCua] === ss && 'cửa'].filter(Boolean);
     if (phuc.length) {
       if (viec.id === 'doino') them('Phục ngâm', 'ghi', 0, `Phục ngâm ${phuc.join(' và ')}: sách nói hợp việc thu tiền.`, 'PK6, CQ4');
       else them('Phục ngâm', thienPhu ? 'vua' : 'nang', thienPhu ? -8 : -20, `Phục ngâm ${phuc.join(' và ')}: việc trì trệ, có cửa tốt cũng không cố dùng.${thienPhu ? ' Gặp Thiên phụ thời nên hạ nhẹ hơn (suy luận).' : ''}`, 'PK6, CQ4');
@@ -225,7 +228,8 @@
     const chinh = viec.cua.includes(c.cua), phu = viec.phu.includes(c.cua), ky = KY.filter(k => c.T.includes(k));
     const cap = (t, d) => c.T.includes(t) && c.D.includes(d);
     let diem = 0;
-    if (!c.cua) them('Cửa đóng', 'loai', 0, 'Trực sử rơi trung cung nên bàn phi không có cửa ở giờ này.', 'bộ an bàn');
+    if (!c.cua && m.phi9) them('Không có cửa', 'loai', 0, `Trực sử (cửa ${m.cuaTrucSu}) đứng ở trung cung nên cung này trống cửa.`, 'PK7, diễn giải');
+    else if (!c.cua) them('Cửa đóng', 'loai', 0, 'Trực sử rơi trung cung nên bàn phi không có cửa ở giờ này.', 'bộ an bàn');
     else if (chinh) { diem += 45; them(`Cửa ${c.cua}`, 'tot', 45, viec.id === 'chung' ? 'Một trong ba cửa tốt.' : 'Cửa chính của việc này.', viec.nguon); }
     else if (phu) { diem += 32; them(`Cửa ${c.cua}`, 'tot', 32, c.cua === 'Tử' ? 'Cửa phụ, chỉ dùng để đưa tang.' : 'Cửa phụ: tốt chung nhưng không phải cửa sách lấy cho việc này.', viec.nguon); }
     else them(`Cửa ${c.cua}`, 'loai', 0, CAT_MON.includes(c.cua) ? 'Cửa tốt nhưng không hợp việc này.' : 'Không phải cửa dùng cho việc này.', viec.nguon);
@@ -267,7 +271,8 @@
       else them('Không vong', 'vua', -8, 'Cung trống theo tuần của giờ.', 'PK2');
     }
     // Phản ngâm: có cả kỳ lẫn cửa thì nhẹ đi một nửa
-    if (gio.phan.length) { const che = ky.length && (chinh || phu); them('Phản ngâm', che ? 'vua' : 'nang', che ? -8 : -20, `Phản ngâm ${gio.phan.join(' và ')}${che ? '; có kỳ và cửa che nên giảm nửa' : ''}.`, 'BG'); }
+    const phan = m.phi9 ? [m.sys.SAO_THEO_CUNG[m.sys.CUNG_XUNG[c.so]] === c.sao[0] && 'sao', m.sys.MON_THEO_CUNG[m.sys.CUNG_XUNG[c.so]] === c.cua && 'cửa'].filter(Boolean) : gio.phan;
+    if (phan.length) { const che = ky.length && (chinh || phu); them('Phản ngâm', che ? 'vua' : 'nang', che ? -8 : -20, `${m.phi9 ? `Phản ngâm ${phan.join(' và ')} tại cung này: đứng ở cung đối với cung gốc` : `Phản ngâm ${phan.join(' và ')}`}${che ? '; có kỳ và cửa che nên giảm nửa' : ''}.`, 'BG'); }
     // Thần
     let than = c.than;
     if (tc.toa && !m.isDuong && !m.phi && ['dongtho', 'nhaptrach'].includes(viec.id)) { than = m.thanDia[c.so]; them('Xét thần địa bàn', 'ghi', 0, `Làm nhà ở âm độn lấy thần địa bàn: ${than}. Thần thiên bàn là ${c.than}. Chỉ một nguồn.`, 'TCX'); }
@@ -362,10 +367,10 @@
   }
   const gioPhut = ms => { const t = L.tach(ms); return L.p2(t.h) + ':' + L.p2(t.p); };
 
-  // 24 tổ hợp của 4 mục chọn: bao nhiêu tổ hợp cũng cho hướng này từ hạng Khá trở lên
+  // 36 tổ hợp của 4 mục chọn: bao nhiêu tổ hợp cũng cho hướng này từ hạng Khá trở lên
   function dongThuan(gio, chon, tc, huong) {
     const kq = [];
-    for (const heThong of ['hado', 'lacthu']) for (const diCung of ['chuyen', 'phi']) for (const anCuc of ['trinhuan', 'phudau', 'trietbo']) for (const kyCung of ['khon', 'can_khon']) {
+    for (const heThong of ['hado', 'lacthu']) for (const diCung of ['chuyen', 'phi', 'phi9']) for (const anCuc of ['trinhuan', 'phudau', 'trietbo']) for (const kyCung of ['khon', 'can_khon']) {
       const x = xetMotGio(gio, { heThong, diCung, anCuc, kyCung }, tc).huong.find(h => h.huong === huong);
       kq.push({ heThong, diCung, anCuc, kyCung, hang: x.hang, diem: x.diem });
     }

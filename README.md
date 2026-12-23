@@ -13,7 +13,7 @@ Chọn ngày, giờ và hướng theo Kỳ Môn Độn Giáp. Trang tĩnh, khôn
 
 | File | Việc |
 |---|---|
-| `vendor/KyMonEngine.js` | Bộ an bàn của bot luận quẻ. Chỉ thêm 3 dòng để nhận cục từ ngoài; không truyền thì kết quả giống hệt bản gốc |
+| `vendor/KyMonEngine.js` | Bộ an bàn của bot luận quẻ. Thêm hai chỗ có ghi chú `[TRẠCH NHẬT]`: nhận cục từ ngoài và cách an `phi9`; không dùng tới thì kết quả giống hệt bản gốc |
 | `vendor/KyMonCachCuc.js` | Cách cục của bot luận quẻ, giữ nguyên, chỉ để đối chiếu |
 | `vendor/3meta.js` | Thư viện lịch (MIT) |
 | `km-lich.js` | Tiết khí giờ Việt Nam, trí nhuận theo sách, âm lịch Việt Nam, giờ mặt trời |
@@ -35,7 +35,7 @@ const kq = KMLuat.xetMotGio(gio, chon, { viec: 'xuathanh', tuoi: [1993], huong: 
 | Mục | Giá trị |
 |---|---|
 | Hệ Thống | `hado` Hà Đồ Cửu Cung, `lacthu` Lạc Thư Cửu Cung |
-| Cách An | `chuyen` Chuyển Bàn, `phi` Phi Toàn Bàn |
+| Cách An | `chuyen` Chuyển Bàn (mặc định), `phi` Phi Toàn Bàn (8 cung), như bot, `phi9` Phi Toàn Bàn (9 cung), theo Pháp Khiếu |
 | Định Cục | `trietbo` Triết Bổ Pháp (gần với Mao Sơn), `trinhuan` Trí Nhuận Pháp (Có đặt nhuận), `phudau` Trí Nhuận Pháp (Sách bổ) |
 | Ký Khôn | `khon` Âm Dương Khôn, `can_khon` Dương Cấn - Âm Khôn |
 
@@ -44,8 +44,10 @@ Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như 
 ## Kiểm thử
 
 ```
-sh tests/chay-het.sh        # 54 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 21 kiểm thử giao diện
+sh tests/chay-het.sh        # 60 kiểm thử lịch, bàn, luật
+npm i jsdom && node tests/ui-test.js   # 23 kiểm thử giao diện
 ```
 
-Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Phi Toàn Bàn bỏ qua cung 5 nên khác bảng của Pháp Khiếu quyển 7. Hà Đồ và Dương Cấn - Âm Khôn chưa có sách kiểm chứng.
+Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.
+
+`phi` bỏ qua cung 5 như bot nên khác bảng của Pháp Khiếu. `phi9` dựng theo Pháp Khiếu: sao và can bay đủ chín cung, tám cửa bay bỏ cung 5, thần xoay vòng ngoài. Đã dò với 5 trong 18 bảng 60 giờ (Dương 1, Dương 5, Âm 1, Âm 5, Âm 6), chép tay ở `tests/bang-phap-khieu.js`; muốn khớp bảng thì chọn `lacthu` và `can_khon`. Trang Luật ghi rõ chỗ nào là diễn giải.

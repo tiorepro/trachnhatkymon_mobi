@@ -239,6 +239,30 @@
     return bt;
   }
 
+  // [TRẠCH NHẬT] Phi Toàn Bàn (9 cung), thêm cho module trạch nhật theo bảng 60 giờ của Pháp Khiếu quyển 7 và 8.
+  // Sao và can bay đều qua đủ chín cung, Thiên Cầm bay như một sao thật. Tám cửa bay theo số cung và bỏ qua cung 5;
+  // riêng khi trực sử đến cung 5 thì cửa trực sử đứng ở giữa, bảy cửa kia bay tiếp từ cung kế, dư một cung không có cửa.
+  // Tuần thủ ở cung 5 thì mượn cửa của cung ký; giờ đó trực sử về cung 5 thì tám cửa ở nguyên chỗ cũ.
+  // Thần không ở đây: vẫn xoay vòng ngoài như Chuyển Bàn (tinhBatThan), trực phù ở cung 5 thì khởi từ cung ký.
+  function tinhPhi9(db, cungGoc, canGio, canTuanThu, isDuong, chiGio, chiTuanThu, cungKyTrung, sys) {
+    const w = n => ((n - 1) % 9 + 9) % 9 + 1, d = isDuong ? 1 : -1, TAM = [1,2,3,4,6,7,8,9];
+    const canThuc = canGio === 'Giáp' ? canTuanThu : canGio;
+    let q = 5; for (let i = 1; i <= 9; i++) if (db[i] === canThuc) { q = i; break; }
+    const thienBan = {}, thienCanBan = {}, batMon = {5: ''};
+    for (let c = 1; c <= 9; c++) { const t = w(c + q - cungGoc); thienBan[t] = sys.SAO_THEO_CUNG[c]; thienCanBan[t] = db[c]; }
+    const buoc = (DIA_CHI.indexOf(chiGio) - DIA_CHI.indexOf(chiTuanThu) + 12) % 12;
+    const den = w(cungGoc + d * buoc), nha = cungGoc === 5 ? cungKyTrung : cungGoc, i0 = TAM.indexOf(nha);
+    if (den === 5 && cungGoc === 5) { for (const c of TAM) batMon[c] = sys.MON_THEO_CUNG[c]; }
+    else {
+      let c = den;
+      for (let t = 0; t < 8; t++) {
+        batMon[c] = sys.MON_THEO_CUNG[TAM[((i0 + d * t) % 8 + 8) % 8]];
+        c = w(c + d); if (c === 5) c = w(c + d);
+      }
+    }
+    return { thienBan, thienCanBan, cungDichSao: q, batMon };
+  }
+
   function laySaoTaiCung(tb, cung) {
     const sao = tb[cung] || '';
     const dongCung = (cung === tb._cungCam && sao && sao !== 'Thiên Cầm') ? 'Thiên Cầm' : null;
@@ -466,7 +490,7 @@
     let soCuc = baseCuc + nguyenOffset;
     while (soCuc > 9) soCuc -= 9; while (soCuc < 1) soCuc += 9;
     if (options.isDuong !== undefined) isDuong = options.isDuong;
-    // [TRẠCH NHẬT] Chỗ duy nhất thêm vào so với bản của bot luận quẻ: cho truyền sẵn cục từ bên ngoài
+    // [TRẠCH NHẬT] Hai chỗ thêm vào so với bản của bot luận quẻ: cách an 'phi9' (hàm tinhPhi9) và cho truyền sẵn cục từ bên ngoài
     // (dùng khi tính trí nhuận theo sách). Không truyền thì kết quả giống hệt bản gốc.
     if (options.cucNgoai) { soCuc = options.cucNgoai.soCuc; isDuong = options.cucNgoai.isDuong; nguyenName = options.cucNgoai.nguyenName; }
     const isPhiBan = options.diCung === 'phi';
@@ -479,8 +503,9 @@
     const isTuQuyThang = laTuQuyThang(chiThang);
     const diaBan = tinhDiaBan(soCuc, isDuong);
     const cungGocTrucPhu = timCungGocTrucPhu(diaBan, canTuanThu);
-    const { thienBan, thienCanBan, cungDichSao } = tinhThienBanVaCan(diaBan, cungGocTrucPhu, canGio, canTuanThu, isPhiBan, isDuong, cungKyTrung, sys);
-    const batMon = tinhBatMon(cungGocTrucPhu, isDuong, chiGio, chiTuanThu, isPhiBan, cungKyTrung, sys); 
+    const phi9 = options.diCung === 'phi9' ? tinhPhi9(diaBan, cungGocTrucPhu, canGio, canTuanThu, isDuong, chiGio, chiTuanThu, cungKyTrung, sys) : null;
+    const { thienBan, thienCanBan, cungDichSao } = phi9 || tinhThienBanVaCan(diaBan, cungGocTrucPhu, canGio, canTuanThu, isPhiBan, isDuong, cungKyTrung, sys);
+    const batMon = phi9 ? phi9.batMon : tinhBatMon(cungGocTrucPhu, isDuong, chiGio, chiTuanThu, isPhiBan, cungKyTrung, sys); 
     const batThan = tinhBatThan(cungDichSao, isDuong, isPhiBan, cungKyTrung, sys);
     const anCan = tinhAnCan(diaBan);
     const isPhucNgamTrungCung = isPhiBan && (cungGocTrucPhu === 5);

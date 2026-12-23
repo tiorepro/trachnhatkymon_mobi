@@ -14,7 +14,9 @@
       '<p>Điểm 0 đến 100 chỉ để xếp thứ tự trong cùng hạng: cửa chính 45, cửa phụ 32, kỳ 15, cách tốt tối đa 20, thần và sao mỗi thứ 5; lỗi nặng trừ 20, lỗi vừa trừ 8, lỗi nhẹ trừ 3. Các con số này do app đặt, sách không cho điểm.</p>'],
     ['Bốn mục chọn', bang(0, [
       ['Hệ Thống', 'Hà Đồ hoặc Lạc Thư. Đổi hệ là đổi vị trí cung, hướng la bàn, cửa gốc, sao gốc và ngũ hành của cửa. Hướng app chỉ ra luôn lấy theo hệ đang chọn.'],
-      ['Cách An', 'Chuyển Bàn xoay sao và cửa theo vòng ngoài. Phi Toàn Bàn phi theo số cung, bỏ qua cung 5; giờ nào trực sử rơi trung cung thì cửa đóng và app không chọn giờ đó.'],
+      ['Cách An: Chuyển Bàn', 'Mặc định. Sao và cửa xoay theo vòng ngoài, cung giữa gửi đi theo Ký Khôn.'],
+      ['Cách An: Phi Toàn Bàn (8 cung)', 'Đúng cách phi của bot luận quẻ: sao, cửa, thần phi theo số cung và bỏ qua cung 5. Giờ nào trực sử rơi trung cung thì cửa đóng và app không chọn giờ đó.'],
+      ['Cách An: Phi Toàn Bàn (9 cung)', 'Theo Pháp Khiếu. Sao và can bay đủ chín cung, Thiên Cầm bay như một sao thật, cung giữa có can và sao riêng. Tám cửa bay theo số cung, không vào cung 5. Tám thần vẫn xoay vòng ngoài từ cung trực phù, dương thuận, âm nghịch. Ký Khôn chỉ dùng khi tuần thủ hoặc trực phù ở cung 5. Phản ngâm xét riêng từng cung.', 'PK2, PK7, PK8'],
       ['Định Cục: Triết Bổ Pháp (gần với Mao Sơn)', 'Đếm ngày từ hôm giao tiết: 5 ngày đầu thượng nguyên, 5 ngày sau trung nguyên, còn lại hạ nguyên. Khác phép Mao Sơn ở chỗ đếm theo ngày chứ không theo đúng giờ giao tiết. Mục Triết Bổ Pháp của bot luận quẻ là cách này.'],
       ['Định Cục: Trí Nhuận Pháp (Có đặt nhuận)', 'Mặc định của trang này, theo Bảo Giám. Cục đổi theo phù đầu, nên có thể vào tiết sớm (siêu thần) hoặc muộn (tiếp khí); vượt nhiều thì đặt nhuận. Vì vậy có ngày ra cục khác bot luận quẻ.'],
       ['Định Cục: Trí Nhuận Pháp (Sách bổ)', 'Lấy tiết khí thật và nguyên theo phù đầu. Các sách gọi phép này là sách bổ (拆補). Mục Trí Nhuận Pháp của bot luận quẻ là cách này.'],
@@ -40,6 +42,12 @@
       ['Phản ngâm', 'Lấy cung đối của hệ đang chọn.'],
       ['Bát tiết tam kỳ', 'Phi theo số cung như sách rồi đọc hướng theo hệ đang chọn.'],
       ['Hành của sao', 'Lạc Thư dùng hành của sách (Phụ Mộc, Nhậm Thổ). Hà Đồ giữ hành của bot (Phụ Thổ, Nhậm Thủy). Chỉ ảnh hưởng 2 điểm.']])],
+    ['Chỗ app diễn giải cho Phi Toàn Bàn (9 cung)', '<p>Pháp Khiếu cho sẵn bảng 60 giờ nhưng không vẽ đủ từng bàn. App dựng quy tắc từ lời sách rồi dò ngược với bảng. Những chỗ dưới đây là cách hiểu khớp bảng nhất, chưa phải lời sách nói thẳng.</p>' + bang(0, [
+      ['Trực sử rơi cung 5', 'Cửa trực sử đứng ở giữa, bảy cửa kia bay tiếp. Dư một cung không có cửa (cung 4 khi dương độn, cung 6 khi âm độn) và app không chọn hướng đó. Các hướng còn lại vẫn dùng được.'],
+      ['Tuần thủ ở cung 5', 'Mượn cửa của cung ký. Giờ nào trực sử lại về cung 5 thì tám cửa ở nguyên chỗ, tính là phục ngâm.'],
+      ['Trực phù ở cung 5', 'Tám thần khởi từ cung ký. Bảng sách ký Cấn 8 ở dương độn, Khôn 2 ở âm độn, tức mục Dương Cấn - Âm Khôn.'],
+      ['Phản ngâm', 'Bảng sách ghi cửa phản theo từng cung, nên app chỉ hạ cung có cửa đứng ở cung đối với cung gốc. Sao phản cũng xét như vậy, chỗ này là app suy ra.'],
+      ['Hà Đồ', 'Giữ nguyên các bước trên, chỉ thay vị trí sao, cửa và vòng xoay của hệ Hà Đồ. Không có sách nào nói cách này.']])],
     ['Khác với cách cục của bot luận quẻ', '<p>Phần chọn ngày dùng định nghĩa của sách. Nhãn của bot vẫn hiện trong bàn chi tiết để đối chiếu, không tính điểm. File gốc của bot giữ nguyên.</p>' + bang(0, [
       ['Thiên, Địa, Nhân độn', 'Bot xét cửa với thần và sao. Sách xét cửa với kỳ và can địa bàn.'],
       ['Hưu trá', 'Bot chỉ cần kỳ và cửa tốt. Sách cần thêm Lục Hợp.'],
@@ -59,10 +67,11 @@
     ['Đã kiểm và chưa kiểm được', bang(0, [
       ['Đã kiểm', 'Lạc Thư, Chuyển Bàn, Âm Dương Khôn: khớp 9 bàn có ngày giờ thật của Trương Chí Xuân và 11 ví dụ của Bảo Giám. Khi chọn Sách bổ hoặc Triết Bổ, bàn của app giống hệt bot luận quẻ ở cả 16 tổ hợp mà bot có.'],
       ['Số cục có đặt nhuận', 'Khớp 8 trên 9 bàn của Trương Chí Xuân. Bàn ngày 15/4/2004 chỉ khớp khi tính sách bổ.'],
-      ['Khác sách', 'Phi Toàn Bàn bỏ qua cung 5, còn Pháp Khiếu cho phi đủ chín cung. So các cách theo can với bảng 60 giờ của cục Dương 1 (Lạc Thư, Âm Dương Khôn): 32 giờ ra khác bảng.', 'PK7'],
-      ['Chưa có sách kiểm chứng', 'Hà Đồ và Dương Cấn - Âm Khôn. App chỉ kiểm được rằng bàn đúng quy tắc của bot.'],
+      ['Phi Toàn Bàn (9 cung)', 'Dò với 5 trong 18 bảng 60 giờ của Pháp Khiếu: Dương 1, Dương 5, Âm 1, Âm 5, Âm 6 (Lạc Thư, Dương Cấn - Âm Khôn). Ba cách trá: 123 trên 124 chỗ có đúng cửa và kỳ, 123 trên 124 chỗ khớp thần. Các cách theo can: 554 trên 556 chỗ sách ghi đều khớp; ngược lại 35 chỗ app thấy mà sách không ghi. Cửa phục, cửa phản: khớp 281 trên 300 giờ; 12 trong 19 giờ lệch là lúc trực sử rơi cung 5, khi đó bảng thường bỏ trống. 13 bảng còn lại chưa dò.', 'PK7, PK8'],
+      ['Phi Toàn Bàn (8 cung)', 'Giống hệt bot, nhưng khác bảng của Pháp Khiếu: riêng cục Dương 1 lệch 32 trên 60 giờ khi so các cách theo can.', 'PK7'],
+      ['Chưa có sách kiểm chứng', 'Hà Đồ ở mọi cách an, và Dương Cấn - Âm Khôn khi dùng Chuyển Bàn. App chỉ kiểm được rằng bàn đúng quy tắc của bot.'],
       ['Không ai chứng minh được', 'Hiệu quả thực tế của giờ được chọn. Ví dụ ứng nghiệm trong sách là lời người viết.']])],
     ['Nguồn', bang(0, [
-      ['BG', 'Ngự Định Kỳ Môn Bảo Giám, quyển 1.'], ['PK', 'Kỳ Môn Pháp Khiếu, quyển 2, 6, 7.'], ['CQ', 'Kỳ Môn Chỉ Quy, quyển 3, 4, 36; quyển 35 đọc tóm tắt.'], ['HK', 'Hiệp Kỷ Biện Phương Thư, quyển 8, 33, 34.'], ['TCX', 'Trương Chí Xuân, bài giảng về Kỳ Môn và trạch cát.']]) + '<p>Số đi sau ký hiệu là số quyển. Các sách đều đọc qua bản gõ lại trên mạng, chưa đối chiếu bản giấy.</p>']
+      ['BG', 'Ngự Định Kỳ Môn Bảo Giám, quyển 1.'], ['PK', 'Kỳ Môn Pháp Khiếu, quyển 1, 2, 6, 7, 8.'], ['CQ', 'Kỳ Môn Chỉ Quy, quyển 3, 4, 36; quyển 35 đọc tóm tắt.'], ['HK', 'Hiệp Kỷ Biện Phương Thư, quyển 8, 33, 34.'], ['TCX', 'Trương Chí Xuân, bài giảng về Kỳ Môn và trạch cát.']]) + '<p>Số đi sau ký hiệu là số quyển. Các sách đều đọc qua bản gõ lại trên mạng, chưa đối chiếu bản giấy.</p>']
   ];
 }(typeof globalThis !== 'undefined' ? globalThis : this));

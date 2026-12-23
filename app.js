@@ -39,7 +39,8 @@
     $('o-kinhdo').hidden = $('noi').value !== 'khac';
     const y = [];
     y.push(c.anCuc === 'trinhuan' ? 'Có đặt nhuận: tính siêu thần, tiếp khí như sách trạch nhật, nên có ngày ra cục khác bot luận quẻ.' : c.anCuc === 'phudau' ? 'Sách bổ: lấy đúng tiết khí thật, không đặt nhuận, như bot luận quẻ.' : 'Triết Bổ: đếm từ hôm giao tiết, mỗi nguyên 5 ngày, như bot luận quẻ.');
-    if (c.diCung === 'phi') y.push('Phi Toàn Bàn của bot bỏ qua cung 5, khác bảng của Pháp Khiếu.');
+    if (c.diCung === 'phi') y.push('Phi 8 cung: bỏ qua cung giữa, đúng như bot luận quẻ.');
+    if (c.diCung === 'phi9') y.push('Phi 9 cung: theo Pháp Khiếu, ' + (c.heThong === 'hado' ? 'áp sang Hà Đồ là diễn giải của app.' : c.kyCung === 'khon' ? 'muốn khớp bảng sách ở dương độn thì chọn Dương Cấn - Âm Khôn.' : 'đang chọn đúng như bảng sách.'));
     $('ghi-chon').textContent = y.join(' ');
   }
 
@@ -55,12 +56,13 @@
 
   // ---------- Diễn giải ----------
   const DA = { loai: 'loại', nang: 'nặng', vua: 'vừa', nhe: 'nhẹ' };
-  const mota = x => `${x.huong}: cửa ${x.cung.cua || 'đóng'}, ${x.cung.T.join(' và ')} trên ${x.cung.D.join(' và ')}, ${x.cung.sao.map(s => s.replace('Thiên ', '')).join(' và ')}, ${x.cung.than}`;
+  const r9 = x => x.kq.some(k => k.ten === 'Không có cửa');
+  const mota = x => `${x.huong}: ${x.cung.cua ? 'cửa ' + x.cung.cua : r9(x) ? 'không có cửa' : 'cửa đóng'}, ${x.cung.T.join(' và ')} trên ${x.cung.D.join(' và ')}, ${x.cung.sao.map(s => s.replace('Thiên ', '')).join(' và ')}, ${x.cung.than}`;
   function cauTomTat(r, x) {
     const v = r.viec, noi = r.batBuoc.length && v.kieu === 'tai' ? `Cung ${x.huong}` : v.kieu === 'tai' ? `Phương ${x.huong}` : `Hướng ${x.huong}`, ds = [];
     if (!x.hang) {
       const li = x.kq.concat(r.xetGio.kq, r.ngay.kq).filter(k => k.muc === 'loai'), nang = x.kq.concat(r.xetGio.kq).filter(k => k.muc === 'nang');
-      return `${noi} không dùng được vì ${li.length ? li.map(k => k.muc === 'loai' && /^Cửa /.test(k.ten) ? `cửa ${x.cung.cua || 'đóng'} không hợp việc` : k.ten.toLowerCase()).join(', ') : 'phạm ' + nang.length + ' lỗi nặng: ' + nang.map(k => k.ten.toLowerCase()).join(', ')}.`;
+      return `${noi} không dùng được vì ${li.length ? li.map(k => /^Cửa /.test(k.ten) && x.cung.cua ? `cửa ${x.cung.cua} không hợp việc` : k.ten.toLowerCase()).join(', ') : 'phạm ' + nang.length + ' lỗi nặng: ' + nang.map(k => k.ten.toLowerCase()).join(', ')}.`;
     }
     ds.push(`${noi} có cửa ${x.cung.cua}, ${x.chinh ? (v.id === 'chung' ? 'một trong ba cửa tốt' : 'đúng cửa của việc này') : 'cửa phụ của việc này'}`);
     ds.push(x.ky.length ? `có kỳ ${x.ky.join(', ')}` : 'không có kỳ nên hạng thấp hơn');
@@ -74,9 +76,13 @@
     const thu = r.ban.heThong === 'lacthu' ? [4, 9, 2, 3, 5, 7, 8, 1, 6] : [2, 7, 4, 3, 5, 9, 8, 1, 6];
     return `<div class="ban9">` + thu.map(c => {
       const p = r.ban.palaces[c - 1];
+      if (c === 5 && r.m.giua) {
+        const q = r.m.giua, nh = [r.m.trucPhu === 5 && 'Trực phù', r.m.trucSu === 5 && 'Trực sử'].filter(Boolean);
+        return `<div><span>${q.sao.replace('Thiên ', '')}</span>${q.cua ? `<strong>${q.cua}</strong>` : ''}<span class="can">T: ${q.T}</span><span class="can">Đ: ${q.D}</span><small>Trung cung 5${nh.length ? '<br>' + nh.join(', ') : ''}</small></div>`;
+      }
       if (c === 5) return `<div><span class="can">Đ: ${p.diaBan}</span><span>gửi về cung ${r.m.ky}</span><small>Trung cung 5</small></div>`;
       const x = r.huong.find(h => h.so === c), q = x.cung, nh = [c === r.m.trucPhu && 'Trực phù', c === r.m.trucSu && 'Trực sử', q.vong && 'Không vong', p.isDichMa && 'Dịch mã'].filter(Boolean);
-      return `<div class="h${x.hang}${x.huong === dang ? ' dang' : ''}" style="${x.hang ? '' : 'color:inherit'}"><span>${q.than}</span><span>${q.sao.map(s => s.replace('Thiên ', '')).join(', ')}</span><strong>${q.cua || 'Đóng'}</strong><span class="can">T: ${q.T.join(', ')}</span><span class="can">Đ: ${q.D.join(', ')}</span><small>${p.huong}, ${p.ten} ${c}${nh.length ? '<br>' + nh.join(', ') : ''}</small></div>`;
+      return `<div class="h${x.hang}${x.huong === dang ? ' dang' : ''}" style="${x.hang ? '' : 'color:inherit'}"><span>${q.than}</span><span>${q.sao.map(s => s.replace('Thiên ', '')).join(', ')}</span><strong>${q.cua || (r.m.phi9 ? 'Không cửa' : 'Đóng')}</strong><span class="can">T: ${q.T.join(', ')}</span><span class="can">Đ: ${q.D.join(', ')}</span><small>${p.huong}, ${p.ten} ${c}${nh.length ? '<br>' + nh.join(', ') : ''}</small></div>`;
     }).join('') + `</div>`;
   }
 
@@ -99,13 +105,13 @@
       <h3>Bàn chín cung</h3>${ban9(r, x.huong)}
       <div class="haicot" style="margin-top:14px"><dl><dt>Bốn trụ</dt><dd>${[t.year, t.month, t.day, t.hour].map(cc).join(', ')}</dd><dt>Tiết khí</dt><dd>${r.ban.season.tietKhi}${theoSach ? `</dd><dt>Cục theo</dt><dd>${tn.tiet}, ${tn.nguyenName.toLowerCase()}${tn.nhuan ? ', kỳ nhuận' : tn.vuot > 0 ? `, vào sớm ${tn.vuot} ngày (siêu thần)` : tn.vuot < 0 ? `, vào muộn ${-tn.vuot} ngày (tiếp khí)` : ', vào đúng ngày tiết'}` : `, ${r.ban.ju.nguyenName.toLowerCase()}`}</dd><dt>Trực ngày</dt><dd>${r.ngay.truc}</dd><dt>Tuần thủ</dt><dd>${r.ban.tuanThu.ten}, ẩn ${r.m.anTuan}</dd></dl>
       <dl><dt>Không vong</dt><dd>${r.ban.tuanThu.khongVong.join(', ')}</dd><dt>Trực phù</dt><dd>cung ${r.m.trucPhu}, ${r.ban.zhiFu.sao}</dd><dt>Trực sử</dt><dd>${r.m.cuaDong ? 'cửa đóng' : `cửa ${r.m.cuaTrucSu}, cung ${r.m.trucSu}`}</dd>${g.lech ? `<dt>Giờ mặt trời</dt><dd>lệch ${g.lech > 0 ? '+' : ''}${Math.round(g.lech / L.PHUT)} phút</dd>` : ''}</dl></div>
-      <div class="nut"><button type="button" data-lam="dongthuan">So 24 cách lập bàn</button><button type="button" data-lam="chep">Chép phiếu kết quả</button></div><div class="dt"></div>
+      <div class="nut"><button type="button" data-lam="dongthuan">So 36 cách lập bàn</button><button type="button" data-lam="chep">Chép phiếu kết quả</button></div><div class="dt"></div>
       <details><summary>Nhãn cách cục của bot luận quẻ ở cung này</summary><p class="nho">Chỉ để đối chiếu, không tính điểm. ${nhan.length ? nhan.map(p => esc(p.ten) + (p.loai === 'cat' ? ' (tốt)' : p.loai === 'hung' ? ' (xấu)' : '')).join(', ') + '.' : 'Không có nhãn.'}</p></details>`;
     const chuyen = h => { veChiTiet(o, r, chon, tc, h); const n = o.querySelector(`svg [data-h="${h}"]`); if (n) n.focus({ preventScroll: true }); };
     o.querySelectorAll('svg [data-h]').forEach(n => { n.onclick = () => chuyen(n.dataset.h); n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chuyen(n.dataset.h); } }; });
     o.querySelector('[data-lam=dongthuan]').onclick = () => {
       const ds = K.dongThuan(g, chon, tc, x.huong), n = ds.filter(k => k.hang >= 2).length;
-      const ten = k => [k.heThong === 'hado' ? 'Hà Đồ' : 'Lạc Thư', k.diCung === 'phi' ? 'Phi' : 'Chuyển', TEN_CUC[k.anCuc], k.kyCung === 'khon' ? 'Âm Dương Khôn' : 'Dương Cấn'].join(', ');
+      const ten = k => [k.heThong === 'hado' ? 'Hà Đồ' : 'Lạc Thư', { chuyen: 'Chuyển', phi: 'Phi 8 cung', phi9: 'Phi 9 cung' }[k.diCung], TEN_CUC[k.anCuc], k.kyCung === 'khon' ? 'Âm Dương Khôn' : 'Dương Cấn'].join(', ');
       o.querySelector('.dt').innerHTML = `<div class="hop"><p><b>${n} trên ${ds.length}</b> tổ hợp của bốn mục chọn cũng cho ${x.huong} từ hạng Khá trở lên trong giờ này.</p><div class="nhat" aria-hidden="true">${ds.map(k => `<i class="h${k.hang}"></i>`).join('')}</div><details><summary>Xem từng tổ hợp</summary><ul>${ds.map(k => `<li><span class="so">${k.hang ? k.diem : ''}</span>${ten(k)}: <b>${K.HANG[k.hang]}</b></li>`).join('')}</ul></details></div>`;
     };
     o.querySelector('[data-lam=chep]').onclick = async e => {
