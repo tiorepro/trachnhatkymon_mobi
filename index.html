@@ -1,192 +1,84 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>XEM NGÀY CAO CẤP - TIEN.TQN</title>
-    <link rel="stylesheet" href="mobile-style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trạch Nhật Kỳ Môn - TIEN.TQN</title>
+<meta name="claude:search" content="Công cụ chọn ngày, giờ và hướng tốt theo Kỳ Môn Độn Giáp. Người dùng chọn việc, khoảng ngày, tuổi, rồi nhận danh sách giờ xếp hạng kèm hướng, bàn chín cung và lý do có ghi nguồn. Giao diện tiếng Việt, đỏ mận trên nền trắng, có la bàn tám hướng.">
+<meta name="version" content="1.0.1">
+<meta name="description" content="Chọn ngày, giờ, hướng theo Kỳ Môn Độn Giáp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+  <h1>Trạch Nhật Kỳ Môn <span>TIEN.TQN</span></h1>
+  <nav id="nav" aria-label="Các trang">
+    <a href="#chon-gio">Chọn giờ</a><a href="#xem-ngay">Xem ngày</a><a href="#lap-ban">Lập bàn</a><a href="#luat">Luật</a>
+  </nav>
+</header>
 
-    <!-- ==================== HEADER ==================== -->
-    <header class="m-header">
-        <div class="m-header-top">
-            <div>
-                <h1 class="m-title">XEM NGÀY CAO CẤP - TIEN.TQN</h1>
-                <p class="m-slogan">Đắc Thiên Khí - Vạn Sự An</p>
-            </div>
+<section id="khung-chon" class="band mau">
+  <div class="bon">
+    <label class="o"><span>Hệ Thống</span><select id="optHeThong"><option value="hado">Hà Đồ Cửu Cung</option><option value="lacthu">Lạc Thư Cửu Cung</option></select></label>
+    <label class="o"><span>Cách An</span><select id="optDiCung"><option value="chuyen">Chuyển Bàn</option><option value="phi">Phi Toàn Bàn</option></select></label>
+    <label class="o"><span>Định Cục</span><select id="optAnCuc"><option value="trietbo">Triết Bổ Pháp</option><option value="phudau" selected>Trí Nhuận Pháp (Sách bổ)</option></select></label>
+    <label class="o"><span>Ký Khôn</span><select id="optKyCung"><option value="khon">Âm Dương Khôn</option><option value="can_khon">Dương Cấn - Âm Khôn</option></select></label>
+  </div>
+  <p id="ghi-chon" class="nho"></p>
+</section>
+
+<main>
+  <section id="trang-chon-gio" class="band trang">
+    <form id="form" autocomplete="off">
+      <label class="o rong"><span>Việc cần làm</span><select id="viec"></select></label>
+      <p id="viec-ghi" class="nho rong"></p>
+      <label class="o"><span>Từ ngày</span><input type="date" id="tu" required></label>
+      <label class="o"><span>Đến ngày</span><input type="date" id="den" required></label>
+      <div class="nhanh rong" role="group" aria-label="Chọn nhanh khoảng ngày"><button type="button" data-ngay="7">7 ngày</button><button type="button" data-ngay="30">30 ngày</button><button type="button" data-ngay="90">90 ngày</button><button type="button" data-ngay="365">1 năm</button></div>
+      <label class="o"><span>Tuổi xem (Âm lịch)</span><input type="number" id="tuoi1" min="1900" max="2100" inputmode="numeric" placeholder="VD: 1993"></label>
+      <label class="o"><span>Tuổi xem 2 (Âm lịch)</span><input type="number" id="tuoi2" min="1900" max="2100" inputmode="numeric" placeholder="VD: 1993"></label>
+      <label class="o"><span id="nhan-huong">Hướng cần dùng</span><select id="huong"></select></label>
+      <label class="o" id="o-toa"><span>Tọa nhà (24 sơn)</span><select id="toa"></select></label>
+      <details class="rong" id="nangcao"><summary>Nâng cao</summary>
+        <div class="luoi2">
+          <label class="o"><span>Giờ trong ngày</span><select id="khung"><option value="0-11">Cả ngày đêm</option><option value="3-10">5 giờ đến 21 giờ</option><option value="4-8">7 giờ đến 17 giờ</option></select></label>
+          <label class="o"><span>Hạng thấp nhất</span><select id="hangmin"><option value="4">Thượng cát</option><option value="3" selected>Đại cát</option><option value="2">Khá</option><option value="1">Tạm dùng</option></select></label>
+          <label class="o"><span>Trí Nhuận Pháp tính theo</span><select id="trinhuan"><option value="bot">Sách bổ, như bot luận quẻ</option><option value="sach">Có đặt nhuận</option></select></label>
+          <label class="o"><span>Giờ dùng để an bàn</span><select id="noi"></select></label>
+          <label class="o" id="o-kinhdo" hidden><span>Kinh độ (độ Đông)</span><input type="number" id="kinhdo" step="0.1" min="60" max="180" value="105.8"></label>
+          <label class="tich"><input type="checkbox" id="chivuong"> Chỉ lấy ngày có can vượng hoặc tướng</label>
         </div>
-    </header>
+      </details>
+      <button class="chinh rong" id="tim">Tìm giờ tốt</button>
+    </form>
+    <div id="tiendo" role="status" aria-live="polite"></div>
+    <div id="ketqua"></div>
+  </section>
 
-    <!-- ==================== LOADING OVERLAY ==================== -->
-    <div id="loading-overlay" class="m-loading-overlay" style="display:none;">
-        <div class="m-loading-spinner"></div>
-        <p>Đang tính toán...</p>
-    </div>
+  <section id="trang-xem-ngay" class="band trang" hidden>
+    <div class="chuyenngay"><button type="button" id="ngay-truoc" aria-label="Ngày trước">Trước</button><label class="o"><span>Ngày</span><input type="date" id="ngayxem"></label><button type="button" id="ngay-sau" aria-label="Ngày sau">Sau</button></div>
+    <div id="bangngay"></div>
+    <div id="chitietngay"></div>
+  </section>
 
-    <!-- ==================== TOAST ==================== -->
-    <div id="toast" class="m-toast"></div>
+  <section id="trang-lap-ban" class="band trang" hidden>
+    <div class="chuyenngay"><label class="o"><span>Ngày giờ</span><input type="datetime-local" id="luc"></label><button type="button" id="baygio">Bây giờ</button></div>
+    <div id="chitietban"></div>
+  </section>
 
-    <!-- ==================== MAIN CONTENT ==================== -->
-    <main class="m-main">
+  <section id="trang-luat" class="band trang" hidden><div id="luat-noidung"></div></section>
+</main>
 
-        <!-- ========== SCREEN 1: THÔNG TIN ========== -->
-        <div id="screen-input" class="m-screen active">
-            <div class="m-screen-body">
-                <!-- Form nhập liệu -->
-                <div class="m-input-grid">
-                    <div class="m-input-group">
-                        <label for="m-birth-year">Tuổi xem</label>
-                        <input type="number" id="m-birth-year" value="1993" placeholder="VD: 1993">
-                    </div>
-                    <div class="m-input-group">
-                        <label for="m-toa-do">Tọa xem (°)</label>
-                        <input type="number" id="m-toa-do" value="120" step="0.1" placeholder="VD: 120">
-                    </div>
-                    <div class="m-input-group">
-                        <label for="m-view-year">Năm xem</label>
-                        <input type="number" id="m-view-year" value="" placeholder="VD: 2026">
-                    </div>
-                    <div class="m-input-group">
-                        <label for="m-event">Việc cần xem</label>
-                        <input type="text" id="m-event" placeholder="Tùy chọn...">
-                    </div>
-                    <div class="m-input-group m-input-group--full">
-                        <label for="m-location">Địa điểm xem</label>
-                        <input type="text" id="m-location" placeholder="Nhập địa điểm để tính Chính Ngọ...">
-                    </div>
-                </div>
+<footer class="band">Kết quả là phép tính theo sách cổ, để tham khảo khi sắp xếp công việc. Điểm số là cách app xếp thứ tự, không phải con số của sách.</footer>
 
-                <button class="m-btn m-btn--primary m-btn--full" style="margin-top: 20px;" id="btn-view-result" onclick="handleViewResult()">
-                    XEM THÔNG TIN
-                </button>
-
-                <!-- Kết quả đầu vào (ẩn ban đầu) -->
-                <div id="input-results" class="m-input-results" style="display:none; margin-top: 20px;">
-                    <div class="m-card m-card--input"><div class="m-card-head"><span class="m-card-icon">👤</span><span class="m-card-title">TUỔI XEM</span></div><div class="m-card-body" id="card-tuoi"></div></div>
-                    <div class="m-card m-card--input"><div class="m-card-head"><span class="m-card-icon">🧭</span><span class="m-card-title">TỌA XEM</span></div><div class="m-card-body" id="card-toa"></div></div>
-                    <div class="m-card m-card--input"><div class="m-card-head"><span class="m-card-icon">📅</span><span class="m-card-title">NĂM XEM & THẦN SÁT</span></div><div class="m-card-body" id="card-nam"></div></div>
-                    <div class="m-card m-card--input"><div class="m-card-head"><span class="m-card-icon">⭐</span><span class="m-card-title">NGŨ HOÀNG & NHỊ HẮC THEO THÁNG</span></div><div class="m-card-body" id="card-nguhoang-thang"></div></div>
-                    <div id="tranchon-summary" style="display:none;"><div class="m-tranchon-summary"><div class="m-tranchon-summary-title">TỔNG HỢP TRÁNH – CHỌN</div><div id="tranchon-summary-body"></div></div></div>
-                    <div class="m-card m-card--input"><div class="m-card-head"><span class="m-card-title">THÁI DƯƠNG / THÁI ÂM ĐÁO TỌA</span></div><div class="m-card-body" id="card-thaiduongam"></div></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== SCREEN 2: BỘ LỌC NÂNG CAO ========== -->
-        <div id="screen-filter" class="m-screen">
-            <div class="m-screen-body">
-                <!-- TẦNG 1: THÁNG & TIẾT KHÍ & CAN CHI -->
-                <div class="m-accordion">
-                    <div class="m-accordion-header" onclick="toggleAccordion('acc-layer1')">
-                        <span>🌿 1. THÁNG, CAN/CHI & TIẾT KHÍ</span>
-                        <span class="m-badge m-badge--sm" id="badge-layer1" style="display:none;">0</span>
-                        <span class="m-chevron m-chevron--sm" id="acc-layer1-chevron">▼</span>
-                    </div>
-                    <div class="m-accordion-body" id="acc-layer1">
-                        <!-- Nội dung Tầng 1 giữ nguyên -->
-                        <div class="m-filter-group"><h4 class="m-filter-title">📅 1A. THÁNG <span class="m-dot" id="dot-1a"></span></h4><div class="m-dropdown" id="month-dropdown"><div class="m-dropdown-header" onclick="toggleGenericDropdown('month-dropdown-body', 'month-dropdown-chevron')"><span id="month-dropdown-text">Đã chọn 12 tháng</span><span class="m-chevron" id="month-dropdown-chevron">▼</span></div><div class="m-dropdown-body" id="month-dropdown-body" style="display:none;"><button type="button" class="m-select-all-btn" id="btn-month-all" onclick="toggleAllMonths()">✅ Chọn tất cả</button><div class="m-month-grid" id="month-grid"></div></div></div></div>
-                        <div class="m-filter-group"><h4 class="m-filter-title">🔤 1B. CAN & CHI <span class="m-dot" id="dot-1b"></span></h4><p style="font-size:11px;color:#B39DDB;margin:0 0 8px;">Áp dụng cho Can/Chi của Ngày và Giờ</p><div class="m-dropdown" id="canchi-dropdown"><div class="m-dropdown-header" onclick="toggleGenericDropdown('canchi-dropdown-body', 'canchi-dropdown-chevron')"><span id="canchi-dropdown-text">Lọc Can & Chi</span><span class="m-chevron" id="canchi-dropdown-chevron">▼</span></div><div class="m-dropdown-body" id="canchi-dropdown-body" style="display:none;"><button type="button" class="m-select-all-btn" id="btn-canchi-all" onclick="toggleAllCanChi()">✅ Chọn tất cả</button><div class="m-filter-chips" id="filter-can" style="margin-bottom:8px;"></div><div class="m-filter-chips" id="filter-chi"></div></div></div></div>
-                        <div class="m-filter-group"><h4 class="m-filter-title">🌿 1C. TIẾT KHÍ <span class="m-dot" id="dot-1c"></span></h4><div class="m-dropdown" id="tietkhi-dropdown"><div class="m-dropdown-header" onclick="toggleGenericDropdown('tietkhi-dropdown-body', 'tietkhi-dropdown-chevron')"><span id="tietkhi-dropdown-text">Lọc Tiết Khí</span><span class="m-chevron" id="tietkhi-dropdown-chevron">▼</span></div><div class="m-dropdown-body" id="tietkhi-dropdown-body" style="display:none;"><button type="button" class="m-select-all-btn" id="btn-tietkhi-all" onclick="toggleAllTietKhi()">✅ Chọn tất cả</button><div class="m-filter-chips" id="filter-tietkhi" style="margin-top:8px;"></div></div></div></div>
-                    </div>
-                </div>
-
-                <!-- TẦNG 2: TỐI ƯU HÀNH & VẬN & CHI -->
-                <div class="m-accordion">
-                    <div class="m-accordion-header" onclick="toggleAccordion('acc-layer2')">
-                        <span>⚡ 2. TỐI ƯU HÀNH, VẬN & CHI</span>
-                        <span class="m-badge m-badge--sm" id="badge-layer2" style="display:none;">0</span>
-                        <span class="m-chevron m-chevron--sm" id="acc-layer2-chevron">▶</span>
-                    </div>
-                    <div class="m-accordion-body" id="acc-layer2" style="display:none;">
-                        <div class="m-filter-group"><h4 class="m-filter-title">🔥 2A. QUAN HỆ HÀNH YÊU CẦU <span class="m-dot" id="dot-2a"></span></h4><div id="filter-hanh-pairs"></div></div>
-                        <div class="m-filter-group"><h4 class="m-filter-title">🌀 2B. QUAN HỆ VẬN YÊU CẦU <span class="m-dot" id="dot-2b"></span></h4><div id="filter-van-pairs"></div></div>
-                        <div class="m-filter-group"><h4 class="m-filter-title">🎯 2C. HÀNH/VẬN CỤ THỂ THEO TRỤ <span class="m-dot" id="dot-2c"></span></h4><div id="filter-hanhvan-pillar"></div></div>
-                        <div class="m-filter-group"><h4 class="m-filter-title">🐾 2D. QUAN HỆ CHI YÊU CẦU <span class="m-dot" id="dot-2d"></span></h4><div id="filter-chi-pairs"></div></div>
-                    </div>
-                </div>
-
-                <!-- TẦNG 3: HUYỀN KHÔNG ĐẠI QUÁI - HUYẾT THỐNG QUÁI -->
-                <div class="m-accordion">
-                    <div class="m-accordion-header" onclick="toggleAccordion('acc-layer3')">
-                        <span>👨‍👩‍👧‍👦 3. HUYẾT THỐNG QUÁI</span>
-                        <span class="m-badge m-badge--sm" id="badge-layer3" style="display:none;">0</span>
-                        <span class="m-chevron m-chevron--sm" id="acc-layer3-chevron">▶</span>
-                    </div>
-                    <div class="m-accordion-body" id="acc-layer3" style="display:none;">
-                        <div class="m-filter-group"><h4 class="m-filter-title">👨‍👩‍👧 3A. CẤU HÌNH VAI TRÒ GIA ĐÌNH <span class="m-dot" id="dot-3a"></span></h4><div class="m-filter-grid" id="filter-vaitro"></div></div>
-                        <div class="m-filter-group"><h4 class="m-filter-title">🏠 3B. GIA ĐÌNH CỤ THỂ <span class="m-dot" id="dot-3b"></span></h4><div id="filter-giadinh"></div></div>
-                        <div class="m-filter-group"><h4 class="m-filter-title">🌟 3C. THẤT TINH ĐẢ KIẾP <span class="m-dot" id="dot-3c"></span></h4><div class="m-filter-grid" id="filter-thattinh"></div></div>
-                        <div class="m-filter-group"><h4 class="m-filter-title">👫 3D. HUYNH ĐỆ <span class="m-dot" id="dot-3e"></span></h4><div class="m-filter-grid" id="filter-huynhde"></div></div>
-                    </div>
-                </div>
-
-                <button class="m-btn m-btn--accent m-btn--full m-btn--sticky" id="btn-apply-filter" onclick="window._userTriggeredApply=true;applyAllFilters();setTimeout(function(){window._userTriggeredApply=false;},500);">
-                    ⚡ ÁP DỤNG
-                </button>
-            </div>
-        </div>
-
-        <!-- ========== SCREEN 3: KẾT QUẢ ========== -->
-        <div id="screen-results" class="m-screen">
-            <div class="m-screen-body">
-                <div class="m-results-bar" id="results-bar" style="display:none;">
-                    <span id="stat-ngay">0 ngày</span>
-                    <span id="stat-gio">0 giờ</span>
-                    <button class="m-btn m-btn--sm m-btn--outline" onclick="showSelectedList()">Đã chọn (<span id="selected-count">0</span>)</button>
-                    <button class="m-btn m-btn--sm m-btn--cherry" onclick="printSelected()">  🖨️  </button>
-                    <button class="m-btn m-btn--sm m-btn--outline" onclick="clearAllFilters()">  🗑️  </button>
-                </div>
-                <div id="results-container" class="m-results-container"></div>
-                <button class="m-btn m-btn--outline m-btn--full" id="btn-load-more" style="display:none;" onclick="loadMoreResults()">📥 TẢI THÊM NGÀY</button>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- ==================== BOTTOM NAVIGATION (TABS) ==================== -->
-    <nav class="m-bottom-nav">
-        <button class="m-nav-btn active" id="nav-input" onclick="switchTab('input')">
-            <span class="m-nav-icon">📋</span>
-            <span class="m-nav-text">Thông Tin</span>
-        </button>
-        <button class="m-nav-btn disabled" id="nav-filter" onclick="switchTab('filter')">
-            <span class="m-nav-icon">🎛️</span>
-            <span class="m-nav-text">Bộ Lọc</span>
-            <span class="m-badge" id="filter-badge-total" style="display:none;">0</span>
-        </button>
-        <button class="m-nav-btn disabled" id="nav-results" onclick="switchTab('results')">
-            <span class="m-nav-icon">📊</span>
-            <span class="m-nav-text">Kết Quả</span>
-            <span id="result-count-badge" class="m-badge" style="display:none;">0</span>
-        </button>
-    </nav>
-
-    <!-- Các Modal giữ nguyên như cũ -->
-    <div id="selected-sheet" class="m-sheet" style="display:none;">...</div>
-    <div id="detail-modal" class="m-modal" style="display:none;">...</div>
-    <!-- [SỬA] print-note-mobile cũ chỉ là placeholder rỗng ("...") không khớp id nào cả (GHICHUCHOKHACH.js
-         tìm #print-note-khach, còn printSelected() trong mobile-ui.js tìm #print-selected-content — cả 2 id
-         này trước đây đều KHÔNG tồn tại trong trang, khiến nút "In" bị lỗi). Bổ sung đủ 3 khối cho trang in:
-         (1) ghi chú cho khách, (2) danh sách ngày giờ đã chọn, (3) ấn triện + chữ ký. -->
-    <div id="print-note-khach" class="m-print-note"></div>
-    <div id="print-selected-content" class="m-print-selected"></div>
-    <div class="m-print-signature">
-        <img src="antrien.png" alt="Ấn triện" class="m-print-seal">
-        <div class="m-print-signer">
-            <div class="m-print-signer-name" id="print-signer-name">TIEN.TQN</div>
-            <div class="m-print-signer-title">Hiệu DƯƠNG MINH</div>
-        </div>
-    </div>
-
-    <!-- Scripts -->
-    <script src="constants.js"></script>
-    <script src="calendar.js"></script>
-    <script src="fengshui.js"></script>
-    <script src="huyenkhong.js"></script>
-    <script src="optimizer.js"></script>
-    <script src="mobile-ui.js"></script>
-    <script src="mobile-main.js"></script>
-    <script src="GHICHUCHOKHACH.js"></script>
+<script src="vendor/3meta.js"></script>
+<script src="vendor/KyMonCachCuc.js"></script>
+<script src="vendor/KyMonEngine.js"></script>
+<script src="km-lich.js"></script>
+<script src="km-luat.js"></script>
+<script src="km-noidung.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

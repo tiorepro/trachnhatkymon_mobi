@@ -1,0 +1,118 @@
+// Kiểm thử module Trạch nhật Kỳ Môn.
+// Chạy hết: node tests/kiem-thu.js   ·   chạy riêng từng nhóm: node tests/kiem-thu.js 1 (nhóm 1 đến 9)
+const nap = require('./nap.js');
+const c = nap(), goc = nap('tests/goc/KyMonEngine.goc.js');
+const L = c.KMLich, K = c.KMLuat, E = c.KyMonEngine, G = goc.KyMonEngine;
+let dat = 0, hong = 0; const ghi = [];
+const kiem = (ten, ok, them = '') => { ok ? dat++ : hong++; ghi.push((ok ? 'ĐẠT  ' : 'HỎNG ') + ten + (them ? ' · ' + them : '')); };
+const nhom = process.argv.slice(2), chay = n => !nhom.length || nhom.includes(String(n));
+let hat = 20261223; const rnd = () => (hat = (hat * 1103515245 + 12345) % 2147483648) / 2147483648;
+const ngauNhien = () => Date.UTC(1901, 0, 1) + Math.floor(rnd() * 198 * 365.25 * 1440) * 60000;
+const TO_HOP = []; for (const heThong of ['hado', 'lacthu']) for (const diCung of ['chuyen', 'phi']) for (const anCuc of ['phudau', 'trietbo']) for (const kyCung of ['khon', 'can_khon']) TO_HOP.push({ heThong, diCung, anCuc, kyCung });
+
+
+// Phần dùng chung
+const VONG = { lacthu: [1, 8, 3, 4, 9, 2, 7, 6], hado: [1, 8, 3, 2, 7, 4, 9, 6] };
+const SAO0 = { lacthu: { 1: 'Bồng', 2: 'Nhuế', 3: 'Xung', 4: 'Phụ', 6: 'Tâm', 7: 'Trụ', 8: 'Nhậm', 9: 'Anh' }, hado: { 1: 'Bồng', 2: 'Nhuế', 3: 'Xung', 4: 'Phụ', 6: 'Tâm', 7: 'Anh', 8: 'Nhậm', 9: 'Trụ' } };
+const CUA0 = { lacthu: { 1: 'Hưu', 2: 'Tử', 3: 'Thương', 4: 'Đỗ', 6: 'Khai', 7: 'Kinh', 8: 'Sinh', 9: 'Cảnh' }, hado: { 1: 'Hưu', 2: 'Đỗ', 3: 'Thương', 4: 'Tử', 6: 'Khai', 7: 'Cảnh', 8: 'Sinh', 9: 'Kinh' } };
+const THAN0 = ['Trực Phù', 'Đằng Xà', 'Thái Âm', 'Lục Hợp', null, null, 'Cửu Địa', 'Cửu Thiên'];
+const w9 = n => ((n - 1) % 9 + 9) % 9 + 1, m8 = n => (n % 8 + 8) % 8;
+function banDocLap(he, d, cuc, gio, ky, phi) { // gio 0..59
+  const e = {}; 'Mậu Kỷ Canh Tân Nhâm Quý Đinh Bính Ất'.split(' ').forEach((s, i) => e[w9(cuc + d * i)] = s);
+  const viTri = s => +Object.keys(e).find(p => e[p] === s), k = gio % 10, an = ['Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'][Math.floor(gio / 10)];
+  const p0 = viTri(an), q0 = viTri(k ? L.CAN[k] : an), P = p0 === 5 ? ky : p0, Q = q0 === 5 ? ky : q0, R = phi ? (d > 0 ? [1, 2, 3, 4, 6, 7, 8, 9] : [9, 8, 7, 6, 4, 3, 2, 1]) : VONG[he];
+  const I = p => R.indexOf(p), s1 = I(Q) - I(P), g0 = w9(p0 + d * k), r = {};
+  for (const p of R) { const t = R[m8(I(p) + s1)]; r[t] = Object.assign(r[t] || {}, { sao: SAO0[he][p], can: e[p], cam: p === ky }); }
+  if (phi && g0 === 5) for (const p of R) r[p].cua = ''; else { const s2 = I(g0 === 5 ? ky : g0) - I(P); for (const p of R) r[R[m8(I(p) + s2)]].cua = CUA0[he][p]; }
+  THAN0.forEach((t, i) => { r[R[m8(I(Q) + (phi ? i : d * i))]].than = t || (i === 4 ? (d > 0 ? 'Câu Trận' : 'Bạch Hổ') : (d > 0 ? 'Chu Tước' : 'Huyền Vũ')); });
+  return { e, r };
+}
+const LUC = {}; for (let k = 0; k < 5; k++) for (let h = 0; h < 12; h++) { const ms = Date.UTC(2026, 0, 1 + k, h * 2); LUC[L.canChi((L.canChiNgay(ms) % 5) * 12 + h)] = ms; }
+const giaBan = (d, cuc, gio, chon = {}) => K.docBan(E.byDatetime(L.chuoi(LUC[gio]), { heThong: 'lacthu', diCung: 'chuyen', anCuc: 'phudau', kyCung: 'khon', ...chon, cucNgoai: { soCuc: cuc, isDuong: d > 0, nguyenName: '' } }), { kyCung: 'khon', ...chon });
+const xetTen = (m, so) => { const v = K.viecTheo('chung'), g = K.xetGio(m, v, []), x = K.xetCung(m, m.cung[so], v, g, { kq: [] }, [], {}); return x.kq.map(a => a.ten).concat(x.cach.map(a => a.ten)); };
+
+// 1. Bản an bàn trong module giống hệt bản của bot luận quẻ, đủ 16 tổ hợp
+if (chay(1)) {
+{ // 40 năm ngẫu nhiên từ 1901 đến 2098, mỗi năm 160 thời điểm: gom theo năm để thư viện lịch không phải tính lại bảng tiết
+  let sai = 0, n = 0; for (let k = 0; k < 40; k++) { const nam = 1901 + Math.floor(rnd() * 198); for (const o of TO_HOP) for (let i = 0; i < 10; i++) { const s = L.chuoi(Date.UTC(nam, 0, 1) + Math.floor(rnd() * 365 * 1440) * 60000); n++; if (JSON.stringify(E.byDatetime(s, o)) !== JSON.stringify(G.byDatetime(s, o))) sai++; } } kiem(`Bàn giống hệt bot luận quẻ trên 16 tổ hợp`, !sai, `${n} bàn, lệch ${sai}`); }
+}
+
+// 2. Bộ an bàn viết độc lập (không dùng lại mã của bot), so đủ 18 cục x 60 giờ x 2 hệ x 2 kiểu x 2 cách ký
+if (chay(2)) {
+{ // tìm một thời điểm cho mỗi giờ hoa giáp
+  const luc = {}; for (let d = 0; d < 5; d++) for (let h = 0; h < 12; h++) { const ms = Date.UTC(2026, 0, 1 + d, h * 2), dd = L.canChiNgay(ms); luc[(dd % 5) * 12 + h] = ms; }
+  let n = 0, sai = 0, dau = '';
+  for (const he of ['lacthu', 'hado']) for (const phi of [0, 1]) for (const kc of ['khon', 'can_khon']) for (const d of [1, -1]) for (let cuc = 1; cuc <= 9; cuc++) for (let g = 0; g < 60; g++) {
+    const ky = kc === 'can_khon' && d > 0 ? 8 : 2, x = banDocLap(he, d, cuc, g, ky, phi);
+    const b = E.byDatetime(L.chuoi(luc[g]), { heThong: he, diCung: phi ? 'phi' : 'chuyen', anCuc: 'phudau', kyCung: kc, cucNgoai: { soCuc: cuc, isDuong: d > 0, nguyenName: '' } });
+    for (const p of b.palaces) { n++; const o = x.r[p.cung]; if (p.diaBan !== x.e[p.cung] || (p.cung !== 5 && (p.thienBan !== 'Thiên ' + o.sao || p.thienCanBan !== o.can || p.batMon !== o.cua || p.batThan !== o.than || !!p.thienBanDongCung !== o.cam))) { sai++; dau = dau || JSON.stringify([he, phi, kc, d, cuc, g, p.cung, o, p.thienBan, p.thienCanBan, p.batMon, p.batThan]); } }
+  }
+  kiem('Bàn khớp bộ an bàn viết độc lập (18 cục, 60 giờ, 2 hệ, 2 kiểu, 2 cách ký)', !sai, `${n} cung, lệch ${sai} ${dau}`);
+}
+}
+
+// 3. Chín bàn có ngày giờ thật của Trương Chí Xuân (Lạc Thư, bàn xoay, cung 5 gửi Khôn)
+if (chay(3)) {
+const TCX = [['16/9/2000 17:30', [2000, 9, 16, 17, 30], 'Âm 6', 'Nhuế', 'Tử', 1, 1], ['18/3/2002 04:00', [2002, 3, 18, 4], 'Dương 7', 'Nhậm', 'Sinh', 1, 1], ['29/10/2002 12:00', [2002, 10, 29, 12], 'Âm 8', 'Trụ', 'Kinh', 1, 1], ['16/11/2003 14:00', [2003, 11, 16, 14], 'Âm 3', 'Trụ', 'Kinh', 1, 1], ['8/11/2003 10:00', [2003, 11, 8, 10], 'Âm 9', 'Nhậm', 'Sinh', 1, 1], ['6/3/2004 12:00', [2004, 3, 6, 12], 'Dương 7', 'Trụ', 'Kinh', 1, 1], ['18/6/1996 10:00', [1996, 6, 18, 10], 'Dương 3', 'Cầm', 'Tử', 1, 1], ['4/4/1996 06:00', [1996, 4, 4, 6], 'Dương 1', 'Xung', 'Thương', 1, 0], ['15/4/2004 10:00', [2004, 4, 15, 10], 'Dương 4', 'Phụ', 'Đỗ', 0, 1]];
+for (const [ten, a, cuc, sao, cua, tn, sb] of TCX) {
+  const ms = Date.UTC(a[0], a[1] - 1, a[2], a[3], a[4] || 0), dc = K.doiChieuCuc(ms), [dd, so] = cuc.split(' ');
+  kiem(`TCX ${ten}: định cục`, (dc.sach === cuc) === !!tn && (dc.phudau === cuc) === !!sb, `sách ${cuc}; trí nhuận theo sách ${dc.sach}; "Trí Nhuận Pháp" của bot ${dc.phudau}`);
+  const b = E.byDatetime(L.chuoi(ms), { heThong: 'lacthu', diCung: 'chuyen', anCuc: 'phudau', kyCung: 'khon', cucNgoai: { soCuc: +so, isDuong: dd === 'Dương', nguyenName: '' } });
+  const m = K.docBan(b, { kyCung: 'khon' }); const goc5 = b.palaces[4].diaBan === m.anTuan;
+  kiem(`TCX ${ten}: trực phù ${sao}, trực sử ${cua}`, (goc5 ? 'Cầm' : b.zhiFu.sao.replace('Thiên ', '')) === sao && b.zhiShi.mon === cua);
+}
+}
+
+// 4. Ví dụ trong Bảo Giám: bộ luật phải tự nhận ra đúng cách ở đúng cung
+if (chay(4)) {
+for (const [d, cuc, gio, ten, so] of [[1, 1, 'Bính Dần', 'Thanh Long phản thủ', 8], [1, 3, 'Đinh Mão', 'Phi Điểu điệt huyệt', 3], [1, 4, 'Mậu Tý', 'Đằng Xà yêu kiều', 1], [-1, 3, 'Nhâm Thân', 'Chu Tước đầu giang', 7], [-1, 2, 'Kỷ Hợi', 'Thanh Long đào tẩu', 8], [-1, 2, 'Nhâm Thân', 'Bạch Hổ xương cuồng', 3], [1, 5, 'Nhâm Thân', 'Phục cung', 2], [1, 9, 'Canh Ngọ', 'Phi cung', 2], [-1, 4, 'Bính Dần', 'Đại cách', 8], [1, 3, 'Bính Dần', 'Hình cách', 4]])
+  kiem(`Bảo Giám ${d > 0 ? 'Dương' : 'Âm'} ${cuc} giờ ${gio}: ${ten} ở cung ${so}`, xetTen(giaBan(d, cuc, gio), so).includes(ten));
+{ const m = giaBan(1, 1, 'Quý Dậu'); kiem('Bảo Giám Dương 1 giờ Quý Dậu: Hưu và Bính cùng ở cung 1', m.cung[1].cua === 'Hưu' && m.cung[1].T.includes('Bính')); }
+}
+
+// 5. Danh sách giờ trong sách so với định nghĩa của app
+if (chay(5)) {
+{ const cam = 'Giáp Canh Ngọ,Ất Tân Tỵ,Bính Nhâm Thìn,Đinh Quý Mão,Mậu Giáp Dần,Kỷ Ất Sửu,Canh Bính Tý,Tân Đinh Dậu,Nhâm Mậu Thân,Quý Kỷ Mùi'.split(',');
+  const ra = new Set(); let thieu = [];
+  for (let k = 0; k < 10; k++) for (const g of L.gioTrongNgay(Date.UTC(2026, 0, 1 + k))) { const m = K.docBan(K.lapBan(g.giua, { ...TO_HOP[0] }), TO_HOP[0]), h = K.xetGio(m, K.viecTheo('chung'), []); if (h.kq.some(x => x.ten === 'Ngũ bất ngộ')) ra.add(m.tru.day.can + ' ' + m.tru.hour.can + ' ' + m.tru.hour.chi); }
+  thieu = cam.filter(x => !ra.has(x)); const du = [...ra].filter(x => !cam.includes(x)).sort().join(', ');
+  kiem('Ngũ bất ngộ: đủ 10 giờ sách liệt kê, dư đúng 2 giờ theo định nghĩa', !thieu.length && ra.size === 12, 'dư: ' + du); }
+{ let sai = 0, n = 0; for (const he of ['lacthu', 'hado']) for (const d of [1, -1]) for (let cuc = 1; cuc <= 9; cuc++) for (let i = 0; i < 60; i++) { if (i % 10 === 0) continue; const gio = L.canChi(i), m = giaBan(d, cuc, gio, { heThong: he }); const den = w9(m.goc === 0 ? 0 : (() => { for (const p of m.b.palaces) if (p.diaBan === m.anTuan) return p.cung; })() + d * (i % 10)); const dia = m.b.palaces[den - 1].diaBan === 'Đinh'; n++; if (dia !== K.NGOC_NU.includes(gio)) sai++; } kiem('Ngọc nữ thủ môn: đúng 6 giờ của sách ở cả 18 cục, hai hệ', !sai, `${n} giờ`); }
+}
+
+// 6. Hà Đồ: điều kiện theo cung quy về địa chi phải khớp bảng của bot
+if (chay(6)) {
+{ const m = giaBan(1, 1, 'Bính Dần', { heThong: 'hado' }); const H = { 'Mậu': 'Mão', 'Kỷ': 'Mùi', 'Canh': 'Dần', 'Tân': 'Ngọ', 'Nhâm': 'Thìn', 'Quý': 'Tỵ' };
+  for (const he of ['hado', 'lacthu']) { const s = giaBan(1, 1, 'Bính Dần', { heThong: he }).sys; kiem(`Lục nghi kích hình theo chi khớp bảng của bot (${he})`, s.LUC_NGHI_KICH_HINH.every(r => r.cungHD[0] === s.CHI_CUNG[H[r.can]])); }
+  kiem('Mộ của kỳ ở Lạc Thư đúng cung sách ghi (Ất 2, Bính 6, Đinh 8)', (s => s.CHI_CUNG['Mùi'] === 2 && s.CHI_CUNG['Tuất'] === 6 && s.CHI_CUNG['Sửu'] === 8)(giaBan(1, 1, 'Bính Dần').sys));
+  const sai = []; for (const he of ['hado', 'lacthu']) { const s = giaBan(1, 1, 'Bính Dần', { heThong: he }).sys; for (const chi of L.CHI) if (K.huongCuaSon(chi) !== s.CUNG_META[s.CHI_CUNG[chi]].huong) sai.push(he + chi); } kiem('24 sơn và cung cùng một hướng la bàn ở cả hai hệ', !sai.length, sai.join()); }
+{ const s = giaBan(1, 1, 'Bính Dần').sys, buc = []; for (const cua of ['Khai', 'Kinh', 'Hưu', 'Sinh', 'Tử', 'Cảnh', 'Thương', 'Đỗ']) for (let p = 1; p <= 9; p++) if (p !== 5 && { 'Mộc': 'Thổ', 'Thổ': 'Thủy', 'Thủy': 'Hỏa', 'Hỏa': 'Kim', 'Kim': 'Mộc' }[s.NGU_HANH_MON[cua]] === s.CUNG_META[p].hanh) buc.push(cua + p);
+  kiem('Cửa bức ở Lạc Thư đúng bảng của sách', buc.sort().join() === ['Khai3', 'Khai4', 'Kinh3', 'Kinh4', 'Hưu9', 'Sinh1', 'Tử1', 'Cảnh6', 'Cảnh7', 'Thương2', 'Thương8', 'Đỗ2', 'Đỗ8'].sort().join(), buc.join(' ')); }
+}
+
+// 7. Lịch: tiết khí, đổi ngày 23h, trí nhuận, âm lịch
+if (chay(7)) {
+{ let a = 0, b = 0, n = 1500; for (let i = 0; i < n; i++) { const ms = ngauNhien(), r = G.byDatetime(L.chuoi(ms), TO_HOP[0]); if (r.season.tietKhi !== L.tietTai(ms).ten) a++; if (r.fourPillars.day.can + ' ' + r.fourPillars.day.chi !== L.canChi(L.canChiNgay(ms))) b++; } kiem('Tiết khí khớp bot luận quẻ (1901 đến 2098)', !a, n + ' thời điểm'); kiem('Can chi ngày khớp bot luận quẻ, đổi ngày lúc 23h', !b, n + ' thời điểm'); }
+{ let sai = 0, n = 0; for (let y = 2020; y <= 2035; y++) for (const t of L.tietCuaNam(y)) { const x = G.byDatetime(L.chuoi(t.ms + 60000), TO_HOP[0]).season.tietKhi, z = G.byDatetime(L.chuoi(t.ms - 60000), TO_HOP[0]).season.tietKhi; n++; if (x !== t.ten || z === t.ten) sai++; } kiem('Đúng tiết ngay trước và sau lúc giao tiết 1 phút', !sai, n + ' lần giao tiết, 2020 đến 2035'); }
+{ const f = ms => { const r = G.byDatetime(L.chuoi(ms), TO_HOP[0]).fourPillars; return r.day.can + ' ' + r.day.chi + ' / ' + r.hour.can + ' ' + r.hour.chi; }; const a = f(Date.UTC(2026, 11, 24, 22, 59)), b = f(Date.UTC(2026, 11, 24, 23, 0)), d = f(Date.UTC(2026, 11, 25, 0, 30)); kiem('22:59 và 23:00 khác ngày, 23:00 và 0:30 cùng ngày cùng giờ Tý', a.startsWith('Nhâm Thân') && b === d && b.startsWith('Quý Dậu / Nhâm Tý'), a + ' → ' + b); }
+{ const ds = L.chuoiKhoi(1890, 2100).filter(x => x.dau > 2415021), hai = ds.filter(x => !x.nhuan && ['Hạ Chí', 'Đông Chí'].includes(x.tiet)).map(x => x.vuot);
+  kiem('Trí nhuận: vào Hạ Chí, Đông Chí thì phù đầu vượt trước dưới 9 ngày (1900 đến 2100)', Math.max(...hai) < L.NGUONG, `vượt ${Math.min(...hai)} đến ${Math.max(...hai)} ngày; trong năm lớn nhất ${Math.max(...ds.filter(x => !x.nhuan).map(x => x.vuot))} ngày`);
+  kiem('Trí nhuận: chỉ nhuận sau Mang Chủng, Đại Tuyết', ds.filter(x => x.nhuan).every(x => ['Mang Chủng', 'Đại Tuyết'].includes(x.tiet))); }
+for (const [d, k] of [[[2027, 2, 6], [1, 1, 2027]], [[2026, 2, 17], [1, 1, 2026]], [[2007, 2, 17], [1, 1, 2007]], [[1985, 1, 21], [1, 1, 1985]], [[2025, 7, 25], [1, 6, 2025]], [[2030, 2, 2], [1, 1, 2030]]]) { const a = L.amLich(L.msNgay(...d)); kiem(`Âm lịch Việt Nam ${d[2]}/${d[1]}/${d[0]}`, a.ngay === k[0] && a.thang === k[1] && a.nam === k[2]); }
+}
+
+// 8. Bát tiết tam kỳ: ví dụ của Hiệp Kỷ quyển 8 và năm 2027
+if (chay(8)) {
+{ const a = K.batTietTamKy(L.idx60('Canh', 'Thân'), 'Đông Chí').cung, b = K.batTietTamKy(L.idx60('Đinh', 'Mùi'), 'Lập Xuân').cung; kiem('HK8: năm Canh Thân, Đông Chí, Ất 1 Bính 2 Đinh 3', a['Ất'] === 1 && a['Bính'] === 2 && a['Đinh'] === 3); kiem('Năm Đinh Mùi 2027, Lập Xuân, Ất 9 Bính 1 Đinh 2', b['Ất'] === 9 && b['Bính'] === 1 && b['Đinh'] === 2); }
+}
+
+// 9. Ngày mẫu trong tài liệu nền và tính nhất quán của kết quả
+if (chay(9)) {
+{ const g = L.gioTrongNgay(L.msNgay(2026, 12, 24))[5], r = K.xetMotGio(g, { heThong: 'lacthu', diCung: 'chuyen', anCuc: 'phudau', kyCung: 'khon' }, { viec: 'chung', tuoi: [] }), h = r.xep[0]; kiem('Ngày mẫu 24/12/2026 giờ Ất Tỵ: Tây Nam, cửa Hưu, Đinh trên Nhâm, Phụ, Cửu Địa, Trùng trá', h.huong === 'Tây Nam' && h.cung.cua === 'Hưu' && h.cung.T.includes('Đinh') && h.cung.D.includes('Nhâm') && h.cung.sao.includes('Thiên Phụ') && h.cung.than === 'Cửu Địa' && h.cach.some(x => x.ten === 'Trùng trá')); }
+{ let loi = [], n = 0, dem = {}; for (const o of TO_HOP) for (const kieu of ['bot', 'sach']) for (let i = 0; i < 12; i++) { const ngay = Math.floor(ngauNhien() / 864e5) * 864e5, v = K.VIEC[Math.floor(rnd() * K.VIEC.length)]; for (const g of L.gioTrongNgay(ngay, i % 3 ? null : 108.2)) { n++; try { const r = K.xetMotGio(g, { ...o, triNhuanKieu: kieu }, { viec: v.id, tuoi: i % 2 ? [1993, 1996] : [], toa: v.kieu === 'tai' && i % 4 === 0 ? 'Tý' : null, huong: i % 5 === 0 ? 'Nam' : null }); dem[r.hang] = (dem[r.hang] || 0) + 1;
+      if (r.huong.length !== 8 || r.huong.some(x => !(x.diem >= 0 && x.diem <= 100))) loi.push('so'); if (r.bo && r.hang) loi.push('gio bi loai ma van co hang');
+      for (const x of r.huong) { if (x.hang && x.kq.some(k => k.muc === 'loai')) loi.push('huong'); if (x.hang === 4 && !(x.ky.length && x.chinh && x.cach.some(k => k.chac && !k.hong))) loi.push('hang4'); if (JSON.stringify([x.kq, x.cach]).includes('undefined')) loi.push('undefined'); if (x.huong !== r.m.sys.CUNG_META[x.so].huong) loi.push('huong la ban'); } } catch (e) { loi.push(e.message); } } }
+  kiem('16 tổ hợp x 2 cách tính trí nhuận: chạy hết, không mâu thuẫn hạng và luật loại', !loi.length, `${n} giờ, hạng 0..4: ${[0, 1, 2, 3, 4].map(k => dem[k] || 0).join('/')} ${[...new Set(loi)].slice(0, 4).join('; ')}`); }
+}
+
+console.log(ghi.join('\n')); console.log(`\n${dat} đạt, ${hong} hỏng`); process.exitCode = hong ? 1 : 0;

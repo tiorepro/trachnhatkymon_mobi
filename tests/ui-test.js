@@ -1,0 +1,36 @@
+// Kiểm giao diện bằng jsdom: npm i jsdom rồi chạy node tests/ui-test.js
+const fs = require('fs'), path = require('path'); let JSDOM;
+try { ({ JSDOM } = require('jsdom')); } catch (e) { ({ JSDOM } = require(process.env.JSDOM || 'jsdom')); }
+const g = path.join(__dirname, '..'), loi = []; let dat = 0;
+const kiem = (t, ok, x = '') => { ok ? dat++ : loi.push(t); console.log((ok ? 'ĐẠT  ' : 'HỎNG ') + t + (x ? ' · ' + x : '')); };
+const cho = async (f, n = 400) => { for (let i = 0; i < n; i++) { if (f()) return true; await new Promise(r => setTimeout(r, 25)); } return false; };
+(async () => {
+  const html = fs.readFileSync(g + '/index.html', 'utf8').replace(/<link[^>]+>/g, '').replace(/<script src="([^"]+)"><\/script>/g, '');
+  const d = new JSDOM(html, { runScripts: 'outside-only', url: 'https://x.test/', pretendToBeVisual: true }), w = d.window, $ = i => w.document.getElementById(i);
+  w.addEventListener('error', e => loi.push('lỗi trang: ' + e.message)); w.scrollTo = () => {}; w.matchMedia = () => ({ matches: true }); w.Element.prototype.scrollIntoView = () => {};
+  for (const f of ['vendor/3meta.js', 'vendor/KyMonCachCuc.js', 'vendor/KyMonEngine.js', 'km-lich.js', 'km-luat.js', 'km-noidung.js', 'app.js']) w.eval(fs.readFileSync(path.join(g, f), 'utf8'));
+  const doi = (i, v) => { $(i).value = v; $(i).dispatchEvent(new w.Event('change', { bubbles: true })); };
+  const xong = () => cho(() => !$('tiendo').innerHTML && $('ketqua').querySelector('h2')), sach = () => !/undefined|NaN|null|\[object/.test($('ketqua').textContent + $('chitietngay').textContent + $('chitietban').textContent + $('bangngay').textContent);
+  await xong(); kiem('Mở trang là có kết quả ngay', !!w.document.querySelector('.the'), $('ketqua').querySelector('h2').textContent);
+  kiem('Giờ tốt nhất mở sẵn la bàn và bàn 9 cung', w.document.querySelectorAll('.the svg [data-h]').length === 8 && w.document.querySelectorAll('.the .ban9>div').length === 9);
+  kiem('Bốn mục chọn mặc định như ảnh của người dùng', ['optHeThong', 'optDiCung', 'optAnCuc', 'optKyCung'].map(i => $(i).selectedOptions[0].textContent).join('|') === 'Hà Đồ Cửu Cung|Chuyển Bàn|Trí Nhuận Pháp (Sách bổ)|Âm Dương Khôn');
+  { const ten = () => $('optAnCuc').selectedOptions[0].textContent; doi('trinhuan', 'sach'); await xong(); const a = ten(); doi('trinhuan', 'bot'); await xong(); kiem('Bật đặt nhuận thì tên mục đổi theo', a === 'Trí Nhuận Pháp (Có đặt nhuận)' && ten() === 'Trí Nhuận Pháp (Sách bổ)'); }
+  $('tu').value = '2027-02-06'; $('den').value = '2027-02-20'; const ra = {};
+  for (const h of ['hado', 'lacthu']) for (const c of ['chuyen', 'phi']) for (const a of ['phudau', 'trietbo']) for (const k of ['khon', 'can_khon']) { $('optHeThong').value = h; $('optDiCung').value = c; $('optAnCuc').value = a; doi('optKyCung', k); await xong(); const t = $('ketqua').textContent; ra[t] = (ra[t] || 0) + 1; if (!sach()) loi.push('chữ hỏng ' + [h, c, a, k]); }
+  kiem('16 tổ hợp cho kết quả khác nhau theo lựa chọn', Object.keys(ra).length >= 15, Object.keys(ra).length + ' kết quả khác nhau');
+  doi('optHeThong', 'hado'); doi('optDiCung', 'chuyen'); doi('optAnCuc', 'phudau'); doi('optKyCung', 'khon'); await xong();
+  for (const v of [...$('viec').options].map(o => o.value)) { doi('viec', v); await xong(); if (!sach()) loi.push('chữ hỏng việc ' + v); } kiem('Chạy đủ mọi việc', sach());
+  doi('viec', 'dongtho'); kiem('Việc tại chỗ hiện ô tọa', !$('o-toa').hidden); doi('toa', 'Tý'); await xong(); kiem('Có tọa thì mọi giờ xét theo cung tọa', [...w.document.querySelectorAll('.the strong')].filter(x => x.closest('.dau')).every(x => x.textContent === 'Bắc')); doi('toa', '');
+  doi('viec', 'cuoihoi'); kiem('Việc di chuyển ẩn ô tọa', $('o-toa').hidden); $('tuoi1').value = '1993'; doi('tuoi2', '1996'); await xong(); kiem('Nhập hai tuổi vẫn chạy', sach(), $('ketqua').querySelector('h2').textContent);
+  doi('noi', '108.2|Đà Nẵng'); await xong(); kiem('Giờ mặt trời Đà Nẵng làm lệch khung giờ', /\d\d:[1-9]\d|\d\d:0[1-9]/.test(w.document.querySelector('.dau b').textContent), w.document.querySelector('.dau b').textContent); doi('noi', '');
+  $('den').value = '2028-02-05'; doi('viec', 'chung'); await cho(() => !$('tiendo').innerHTML && /366|365/.test($('ketqua').textContent), 2000); kiem('Quét một năm', /365 ngày/.test($('ketqua').querySelector('h2').textContent), $('ketqua').querySelector('h2').textContent);
+  $('den').value = '2027-02-01'; doi('viec', 'chung'); kiem('Ngày sai thì báo rõ', /trước ngày bắt đầu/.test($('ketqua').textContent));
+  w.location.hash = '#xem-ngay'; await cho(() => !$('trang-xem-ngay').hidden); $('ngayxem').value = '2026-12-24'; $('ngayxem').onchange(); kiem('Xem ngày: 12 giờ x 8 hướng', w.document.querySelectorAll('.nhiet td button').length === 96 && sach());
+  const o = $('chitietngay').querySelector('[data-lam=dongthuan]'); o.click(); kiem('So 16 cách lập bàn', w.document.querySelectorAll('.nhat i').length === 16, $('chitietngay').querySelector('.dt p').textContent);
+  $('chitietngay').querySelector('svg [data-h="Nam"]').onclick(); kiem('Chạm hướng Nam đổi phần lý do', /^Nam:/.test($('chitietngay').querySelector('h3').textContent));
+  w.location.hash = '#lap-ban'; await cho(() => !$('trang-lap-ban').hidden); let ok = true; for (const [t, x] of [['2026-12-24T22:59', 'Tân Hợi'], ['2026-12-24T23:00', 'Nhâm Tý'], ['2026-12-25T00:30', 'Nhâm Tý'], ['2026-12-25T01:00', 'Quý Sửu']]) { $('luc').value = t; $('luc').onchange(); if (!$('chitietban').querySelector('h2').textContent.endsWith(x) || !/Tháng|25\/12\/2026|24\/12\/2026/.test($('chitietban').textContent)) ok = false; } kiem('Lập bàn: mốc 23 giờ đúng trụ', ok && sach());
+  w.location.hash = '#chon-gio'; await cho(() => !$('trang-chon-gio').hidden); $('tu').value = $('den').value = '2026-12-28'; $('tuoi1').value = $('tuoi2').value = ''; doi('hangmin', '1'); await xong(); const ty = [...w.document.querySelectorAll('.dau b')].map(x => x.textContent).find(x => x.includes('23:00 Chủ nhật'));
+  kiem('Giờ Tý ghi rõ bắt đầu từ đêm hôm trước', ty === 'Từ 23:00 Chủ nhật 27/12/2026 đến 01:00 Thứ hai 28/12/2026', ty);
+  w.location.hash = '#luat'; await cho(() => !$('trang-luat').hidden); kiem('Trang Luật', $('luat-noidung').querySelectorAll('details').length === 11 && $('khung-chon').hidden);
+  console.log(`\n${dat} đạt, ${loi.length} hỏng`, loi.join(' | ')); process.exit(loi.length ? 1 : 0);
+})();

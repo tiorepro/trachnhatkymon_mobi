@@ -1,0 +1,51 @@
+# TRẠCH NHẬT KỲ MÔN - TIEN.TQN
+
+Chọn ngày, giờ và hướng theo Kỳ Môn Độn Giáp. Trang tĩnh, không cần máy chủ, không cần cài đặt: mở `index.html` hoặc đặt cả thư mục lên GitHub Pages là chạy.
+
+## Các trang
+
+- **Chọn giờ**: chọn việc, khoảng ngày (tối đa 1 năm), tuổi, hướng hoặc tọa; app quét mọi giờ, xếp hạng và chỉ hướng. Mở từng giờ để xem la bàn, bàn chín cung, lý do và nguồn.
+- **Xem ngày**: 12 giờ x 8 hướng của một ngày.
+- **Lập bàn**: bàn của một thời điểm bất kỳ.
+- **Luật**: toàn bộ quy ước, điều kiện, chỗ diễn giải và chỗ chưa kiểm được.
+
+## Các file
+
+| File | Việc |
+|---|---|
+| `vendor/KyMonEngine.js` | Bộ an bàn của bot luận quẻ. Chỉ thêm 3 dòng để nhận cục từ ngoài; không truyền thì kết quả giống hệt bản gốc |
+| `vendor/KyMonCachCuc.js` | Cách cục của bot luận quẻ, giữ nguyên, chỉ để đối chiếu |
+| `vendor/3meta.js` | Thư viện lịch (MIT) |
+| `km-lich.js` | Tiết khí giờ Việt Nam, trí nhuận theo sách, âm lịch Việt Nam, giờ mặt trời |
+| `km-luat.js` | Luật chọn ngày, giờ, hướng |
+| `km-noidung.js` | Chữ của trang Luật |
+| `app.js`, `style.css`, `index.html` | Giao diện |
+| `tests/` | Kiểm thử, không cần khi chạy trang |
+
+`km-lich.js` và `km-luat.js` không đụng tới giao diện, nên khi chuyển sang bot Telegram dùng lại nguyên hai file này.
+
+```js
+const gio = KMLich.gioTrongNgay(KMLich.msNgay(2026, 12, 24))[5];            // giờ Tỵ
+const chon = { heThong: 'hado', diCung: 'chuyen', anCuc: 'phudau', kyCung: 'khon', triNhuanKieu: 'bot' };
+const kq = KMLuat.xetMotGio(gio, chon, { viec: 'xuathanh', tuoi: [1993], huong: null, toa: null });
+```
+
+## Bốn mục chọn
+
+| Mục | Giá trị |
+|---|---|
+| Hệ Thống | `hado` Hà Đồ Cửu Cung, `lacthu` Lạc Thư Cửu Cung |
+| Cách An | `chuyen` Chuyển Bàn, `phi` Phi Toàn Bàn |
+| Định Cục | `phudau` Trí Nhuận Pháp (Sách bổ), `trietbo` Triết Bổ Pháp |
+| Ký Khôn | `khon` Âm Dương Khôn, `can_khon` Dương Cấn - Âm Khôn |
+
+"Trí Nhuận Pháp (Sách bổ)" lấy tiết thật và nguyên theo phù đầu, như bot luận quẻ. Muốn có siêu thần và đặt nhuận thì dùng `triNhuanKieu: 'sach'` hoặc mục Nâng cao trên trang. Năm 2027 hai cách ra cục khác nhau ở 196 trên 365 ngày (lấy lúc 12 giờ).
+
+## Kiểm thử
+
+```
+sh tests/chay-het.sh        # 54 kiểm thử lịch, bàn, luật
+npm i jsdom && node tests/ui-test.js   # 19 kiểm thử giao diện
+```
+
+Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Phi Toàn Bàn bỏ qua cung 5 nên khác bảng của Pháp Khiếu quyển 7. Hà Đồ và Dương Cấn - Âm Khôn chưa có sách kiểm chứng.
