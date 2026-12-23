@@ -15,7 +15,8 @@
     ['Bốn mục chọn', bang(0, [
       ['Hệ Thống', 'Hà Đồ hoặc Lạc Thư. Đổi hệ là đổi vị trí cung, hướng la bàn, cửa gốc, sao gốc và ngũ hành của cửa. Hướng app chỉ ra luôn lấy theo hệ đang chọn.'],
       ['Cách An', 'Chuyển Bàn xoay sao và cửa theo vòng ngoài. Phi Toàn Bàn phi theo số cung, bỏ qua cung 5; giờ nào trực sử rơi trung cung thì cửa đóng và app không chọn giờ đó.'],
-      ['Định Cục: Trí Nhuận Pháp (Sách bổ)', 'Lấy tiết khí thật và nguyên theo phù đầu, đúng như bot luận quẻ. Các sách gọi phép này là sách bổ (拆補). Phép trí nhuận của Bảo Giám khác ở chỗ có siêu thần, tiếp khí và đặt nhuận; bật ở mục Nâng cao.'],
+      ['Định Cục: Trí Nhuận Pháp (Có đặt nhuận)', 'Mặc định của trang này, theo Bảo Giám. Cục đổi theo phù đầu, nên có thể vào tiết sớm (siêu thần) hoặc muộn (tiếp khí); vượt nhiều thì đặt nhuận. Vì vậy có ngày ra cục khác bot luận quẻ.'],
+      ['Định Cục: Trí Nhuận Pháp (Sách bổ)', 'Lấy tiết khí thật và nguyên theo phù đầu, đúng như bot luận quẻ. Các sách gọi phép này là sách bổ (拆補). Đổi sang cách này ở dòng ghi chú dưới bốn mục chọn hoặc ở mục Nâng cao.'],
       ['Định Cục: Triết Bổ Pháp', 'Đếm ngày từ hôm giao tiết: 5 ngày đầu thượng nguyên, 5 ngày sau trung nguyên, còn lại hạ nguyên. Cách này gần phép Mao Sơn, chỉ khác là đếm theo ngày chứ không theo đúng giờ giao tiết. Chữ triết bổ trong sách cũng là 拆補, tức phép sách bổ ở trên.'],
       ['Ký Khôn', 'Can và sao ở cung giữa gửi về Khôn 2 cho cả hai độn, hoặc dương độn gửi Cấn 8, âm độn gửi Khôn 2.']])],
     ['Cửa và sao cho từng việc', bang(0, K.VIEC.map(v => [v.ten, `Cửa chính: ${v.cua.join(', ')}${v.phu.length ? '. Cửa phụ: ' + v.phu.join(', ') : ''}${v.sao.length ? '. Sao: ' + v.sao.join(', ') : ''}${v.cach.length ? '. Cách hợp việc: ' + v.cach.join(', ') : ''}. ${v.ghi}`, v.nguon]))],
@@ -56,7 +57,8 @@
       ['Bàn ngày', 'Chưa dùng vì hai nguồn trái nhau về nhịp đổi cửa.'],
       ['Trí nhuận có đặt nhuận', 'Đặt nhuận sau Mang Chủng hoặc Đại Tuyết khi phù đầu vượt trước tiết từ 9 ngày. Với ngưỡng này, trong năm có lúc phù đầu vượt tới 13 ngày, trong khi Bảo Giám nói không quá 10.']])],
     ['Đã kiểm và chưa kiểm được', bang(0, [
-      ['Đã kiểm', 'Lạc Thư, Chuyển Bàn, Âm Dương Khôn: khớp 9 bàn có ngày giờ thật của Trương Chí Xuân và 11 ví dụ của Bảo Giám. Bàn của app giống hệt bot luận quẻ ở cả 16 tổ hợp.'],
+      ['Đã kiểm', 'Lạc Thư, Chuyển Bàn, Âm Dương Khôn: khớp 9 bàn có ngày giờ thật của Trương Chí Xuân và 11 ví dụ của Bảo Giám. Khi chọn sách bổ hoặc Triết Bổ Pháp, bàn của app giống hệt bot luận quẻ ở cả 16 tổ hợp.'],
+      ['Số cục có đặt nhuận', 'Khớp 8 trên 9 bàn của Trương Chí Xuân. Bàn ngày 15/4/2004 chỉ khớp khi tính sách bổ.'],
       ['Khác sách', 'Phi Toàn Bàn bỏ qua cung 5, còn Pháp Khiếu cho phi đủ chín cung. So các cách theo can với bảng 60 giờ của cục Dương 1 (Lạc Thư, Âm Dương Khôn): 32 giờ ra khác bảng.', 'PK7'],
       ['Chưa có sách kiểm chứng', 'Hà Đồ và Dương Cấn - Âm Khôn. App chỉ kiểm được rằng bàn đúng quy tắc của bot.'],
       ['Không ai chứng minh được', 'Hiệu quả thực tế của giờ được chọn. Ví dụ ứng nghiệm trong sách là lời người viết.']])],

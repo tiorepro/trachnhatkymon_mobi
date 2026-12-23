@@ -26,7 +26,7 @@ Chọn ngày, giờ và hướng theo Kỳ Môn Độn Giáp. Trang tĩnh, khôn
 
 ```js
 const gio = KMLich.gioTrongNgay(KMLich.msNgay(2026, 12, 24))[5];            // giờ Tỵ
-const chon = { heThong: 'hado', diCung: 'chuyen', anCuc: 'phudau', kyCung: 'khon', triNhuanKieu: 'bot' };
+const chon = { heThong: 'hado', diCung: 'chuyen', anCuc: 'phudau', kyCung: 'khon', triNhuanKieu: 'sach' };
 const kq = KMLuat.xetMotGio(gio, chon, { viec: 'xuathanh', tuoi: [1993], huong: null, toa: null });
 ```
 
@@ -36,16 +36,16 @@ const kq = KMLuat.xetMotGio(gio, chon, { viec: 'xuathanh', tuoi: [1993], huong: 
 |---|---|
 | Hệ Thống | `hado` Hà Đồ Cửu Cung, `lacthu` Lạc Thư Cửu Cung |
 | Cách An | `chuyen` Chuyển Bàn, `phi` Phi Toàn Bàn |
-| Định Cục | `phudau` Trí Nhuận Pháp (Sách bổ), `trietbo` Triết Bổ Pháp |
+| Định Cục | `phudau` Trí Nhuận Pháp, `trietbo` Triết Bổ Pháp |
 | Ký Khôn | `khon` Âm Dương Khôn, `can_khon` Dương Cấn - Âm Khôn |
 
-"Trí Nhuận Pháp (Sách bổ)" lấy tiết thật và nguyên theo phù đầu, như bot luận quẻ. Muốn có siêu thần và đặt nhuận thì dùng `triNhuanKieu: 'sach'` hoặc mục Nâng cao trên trang. Năm 2027 hai cách ra cục khác nhau ở 196 trên 365 ngày (lấy lúc 12 giờ).
+Trí Nhuận Pháp có hai cách tính. Trang mặc định có siêu thần và đặt nhuận như sách (`triNhuanKieu: 'sach'`). Sách bổ (`triNhuanKieu: 'bot'`) lấy tiết thật và nguyên theo phù đầu, như bot luận quẻ; bỏ trống `triNhuanKieu` cũng là sách bổ. Năm 2027 hai cách ra cục khác nhau ở 196 trên 365 ngày (lấy lúc 12 giờ).
 
 ## Kiểm thử
 
 ```
 sh tests/chay-het.sh        # 54 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 19 kiểm thử giao diện
+npm i jsdom && node tests/ui-test.js   # 21 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Phi Toàn Bàn bỏ qua cung 5 nên khác bảng của Pháp Khiếu quyển 7. Hà Đồ và Dương Cấn - Âm Khôn chưa có sách kiểm chứng.
