@@ -22,25 +22,25 @@
   $('noi').innerHTML = '<option value="">Giờ đồng hồ Việt Nam</option>' + NOI.map(n => `<option value="${n[1]}|${n[0]}">Giờ mặt trời, ${n[0]}</option>`).join('') + '<option value="khac">Giờ mặt trời, tự nhập kinh độ</option>';
   $('tu').value = iso(homNay()); $('den').value = iso(homNay() + 6 * L.NGAY);
   $('ngayxem').value = iso(homNay()); $('luc').value = L.chuoi(Date.now() + 7 * L.GIO).slice(0, 16).replace(' ', 'T');
-  const LUU = ['optHeThong', 'optDiCung', 'optAnCuc', 'optKyCung', 'viec', 'tuoi1', 'tuoi2', 'huong', 'toa', 'khung', 'hangmin', 'trinhuan', 'noi', 'kinhdo', 'chivuong'];
-  const KHOA = 'tnkm2'; // từ bản 1.1.0 mặc định có đặt nhuận: lấy lại lựa chọn đã lưu ở bản cũ, trừ cách tính trí nhuận
-  try { let d = JSON.parse(localStorage.getItem(KHOA) || 'null'); if (!d) { d = JSON.parse(localStorage.getItem('tnkm1') || '{}'); delete d.trinhuan; } for (const i of LUU) if (i in d) { const e = $(i); if (e.type === 'checkbox') e.checked = !!d[i]; else { const cu = e.value; e.value = d[i]; if (e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = cu; } } } catch (e) { /* không có bộ nhớ thì dùng mặc định */ }
+  const LUU = ['optHeThong', 'optDiCung', 'optAnCuc', 'optKyCung', 'viec', 'tuoi1', 'tuoi2', 'huong', 'toa', 'khung', 'hangmin', 'noi', 'kinhdo', 'chivuong'];
+  // Bản cũ lưu hai cách tính trí nhuận ở mục riêng (tnkm1 mặc định sách bổ, tnkm2 mặc định có đặt nhuận); nay cả ba cách nằm trong ô Định Cục
+  const KHOA = 'tnkm3', docLuu = k => JSON.parse(localStorage.getItem(k) || 'null');
+  try { let d = docLuu(KHOA); if (!d) { const b2 = docLuu('tnkm2'); d = b2 || docLuu('tnkm1') || {}; if (d.optAnCuc === 'phudau' && !(b2 && b2.trinhuan === 'bot')) d.optAnCuc = 'trinhuan'; } for (const i of LUU) if (i in d) { const e = $(i); if (e.type === 'checkbox') e.checked = !!d[i]; else { const cu = e.value; e.value = d[i]; if (e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = cu; } } } catch (e) { /* không có bộ nhớ thì dùng mặc định */ }
   const luu = () => { try { localStorage.setItem(KHOA, JSON.stringify(Object.fromEntries(LUU.map(i => [i, $(i).type === 'checkbox' ? $(i).checked : $(i).value])))); } catch (e) { /* bỏ qua */ } };
 
-  const layChon = () => ({ heThong: $('optHeThong').value, diCung: $('optDiCung').value, anCuc: $('optAnCuc').value, kyCung: $('optKyCung').value, triNhuanKieu: $('trinhuan').value });
+  const layChon = () => ({ heThong: $('optHeThong').value, diCung: $('optDiCung').value, anCuc: $('optAnCuc').value, kyCung: $('optKyCung').value });
   const layTc = () => { const v = K.viecTheo($('viec').value); return { viec: v.id, tuoi: ['tuoi1', 'tuoi2'].map(i => +$(i).value).filter(y => y >= 1900 && y <= 2100), huong: $('huong').value || null, toa: v.kieu === 'tai' && $('toa').value || null }; };
   const layKinhDo = () => { const v = $('noi').value; return !v ? null : v === 'khac' ? Math.max(60, Math.min(180, +$('kinhdo').value || 105)) : +v.split('|')[0]; };
 
   function capNhatNhan() {
     const c = layChon(), v = K.viecTheo($('viec').value);
-    $('optAnCuc').querySelector('[value=phudau]').textContent = c.triNhuanKieu === 'sach' ? 'Trí Nhuận Pháp (Có đặt nhuận)' : 'Trí Nhuận Pháp (Sách bổ)';
     $('viec-ghi').textContent = v.ghi;
     $('o-toa').hidden = v.kieu !== 'tai'; $('nhan-huong').textContent = v.kieu === 'tai' ? 'Phương cần tác động' : 'Hướng cần dùng';
     $('o-kinhdo').hidden = $('noi').value !== 'khac';
     const y = [];
-    if (c.anCuc === 'phudau') y.push(c.triNhuanKieu === 'sach' ? 'Có đặt nhuận: tính siêu thần, tiếp khí như sách trạch nhật, nên có ngày ra cục khác bot luận quẻ. <button type="button" data-tn="bot">Tính theo sách bổ như bot</button>' : 'Sách bổ: lấy đúng tiết khí thật, không đặt nhuận, như bot luận quẻ. <button type="button" data-tn="sach">Tính có đặt nhuận</button>');
+    y.push(c.anCuc === 'trinhuan' ? 'Có đặt nhuận: tính siêu thần, tiếp khí như sách trạch nhật, nên có ngày ra cục khác bot luận quẻ.' : c.anCuc === 'phudau' ? 'Sách bổ: lấy đúng tiết khí thật, không đặt nhuận, như bot luận quẻ.' : 'Triết Bổ: đếm từ hôm giao tiết, mỗi nguyên 5 ngày, như bot luận quẻ.');
     if (c.diCung === 'phi') y.push('Phi Toàn Bàn của bot bỏ qua cung 5, khác bảng của Pháp Khiếu.');
-    $('ghi-chon').innerHTML = y.join(' '); $('ghi-chon').hidden = !y.length;
+    $('ghi-chon').textContent = y.join(' ');
   }
 
   // ---------- La bàn tám hướng ----------
@@ -81,31 +81,32 @@
   }
 
   // ---------- Khối chi tiết của một giờ ----------
+  const TEN_CUC = { trinhuan: 'Có đặt nhuận', phudau: 'Sách bổ', trietbo: 'Triết Bổ' };
   function veChiTiet(o, r, chon, tc, dang) {
     const x = r.huong.find(h => h.huong === dang) || r.chinh, t = r.m.tru, cc = p => p.can + ' ' + p.chi, g = r.gio;
     const tot = x.kq.filter(k => k.muc === 'tot').concat(r.xetGio.kq.filter(k => k.muc === 'tot'), r.ngay.kq.filter(k => k.muc === 'tot'));
     const xau = x.kq.concat(r.xetGio.kq, r.ngay.kq).filter(k => k.muc !== 'tot' && !(k.muc === 'ghi' && !k.diem)), ghi = x.kq.concat(r.xetGio.kq, r.ngay.kq).filter(k => k.muc === 'ghi' && !k.diem);
     const thuTu = { loai: 0, nang: 1, vua: 2, nhe: 3, ghi: 4 }; xau.sort((a, b) => thuTu[a.muc] - thuTu[b.muc]);
-    const dc = K.doiChieuCuc(g.giua, g.hieuDungGiua), cuc = (r.m.isDuong ? 'Dương ' : 'Âm ') + r.ban.ju.soCuc, theoSach = chon.anCuc === 'phudau' && chon.triNhuanKieu === 'sach', kia = theoSach ? dc.phudau : dc.sach, khac = r.ban.ju.soCuc && kia !== cuc, tn = L.triNhuan(g.hieuDungGiua);
+    const dc = K.doiChieuCuc(g.giua, g.hieuDungGiua), cuc = (r.m.isDuong ? 'Dương ' : 'Âm ') + r.ban.ju.soCuc, theoSach = chon.anCuc === 'trinhuan', kia = ['trinhuan', 'phudau', 'trietbo'].filter(k => k !== chon.anCuc).map(k => `${TEN_CUC[k]} ra ${dc[k]}${k === 'trinhuan' && dc.nhuan ? ' (kỳ nhuận)' : ''}`).join(', '), tn = L.triNhuan(g.hieuDungGiua);
     const son = x.son.map(s => `${s} (${K.doCuaSon(s)}° đến ${(K.doCuaSon(s) + 15) % 360}°)`).join(', ');
     const nhan = r.ban.palaces[x.so - 1].patterns;
     o.innerHTML = `<div class="haicot"><div>${laBan(r, x.huong)}<p class="nho" style="text-align:center;margin-top:6px">Nam ở trên. Chạm vào một hướng để xem lý do.</p></div>
       <div><h3 style="margin-top:0">${x.huong}: ${K.HANG[x.hang]}${x.hang ? ', ' + x.diem + ' điểm' : ''}</h3><p style="margin:0">${esc(cauTomTat(r, x))}</p>
-      <div class="hop"><p><b>Sơn nên dùng:</b> ${son}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.join(', ')} vì là mộ của kỳ.` : ''}</p><p><b>Định cục:</b> đang dùng ${cuc}${theoSach ? ', có đặt nhuận' : ''}. ${theoSach ? 'Sách bổ như bot luận quẻ' : 'Trí nhuận có đặt nhuận'} ra ${kia}${!theoSach && dc.nhuan ? ' (kỳ nhuận)' : ''}${khac ? ', khác cục nên bàn sẽ khác' : ', trùng nhau'}.</p>${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
+      <div class="hop"><p><b>Sơn nên dùng:</b> ${son}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.join(', ')} vì là mộ của kỳ.` : ''}</p><p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
       ${x.cach.length ? `<h3>Cách tốt ở hướng này</h3><ul>${x.cach.map(k => `<li><span class="so">${k.diem ? '+' + k.diem : ''}</span><b>${k.ten}</b><br>${k.dk.join('; ')}.${k.hong ? ` Bị phá vì ${k.hong}, không tính.` : k.hop ? ' Hợp việc này.' : ''}${!k.chac ? ' Dị bản của một sách.' : ''} <em>Nguồn: ${k.nguon}</em></li>`).join('')}</ul>` : ''}
       <div class="haicot"><div><h3>Điểm tốt</h3>${tot.length ? `<ul>${tot.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div><div class="xau"><h3>Điểm kỵ</h3>${xau.length ? `<ul>${xau.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div></div>
       ${ghi.length ? `<h3>Ghi chú</h3><ul>${ghi.map(dong).join('')}</ul>` : ''}
       <h3>Bàn chín cung</h3>${ban9(r, x.huong)}
       <div class="haicot" style="margin-top:14px"><dl><dt>Bốn trụ</dt><dd>${[t.year, t.month, t.day, t.hour].map(cc).join(', ')}</dd><dt>Tiết khí</dt><dd>${r.ban.season.tietKhi}${theoSach ? `</dd><dt>Cục theo</dt><dd>${tn.tiet}, ${tn.nguyenName.toLowerCase()}${tn.nhuan ? ', kỳ nhuận' : tn.vuot > 0 ? `, vào sớm ${tn.vuot} ngày (siêu thần)` : tn.vuot < 0 ? `, vào muộn ${-tn.vuot} ngày (tiếp khí)` : ', vào đúng ngày tiết'}` : `, ${r.ban.ju.nguyenName.toLowerCase()}`}</dd><dt>Trực ngày</dt><dd>${r.ngay.truc}</dd><dt>Tuần thủ</dt><dd>${r.ban.tuanThu.ten}, ẩn ${r.m.anTuan}</dd></dl>
       <dl><dt>Không vong</dt><dd>${r.ban.tuanThu.khongVong.join(', ')}</dd><dt>Trực phù</dt><dd>cung ${r.m.trucPhu}, ${r.ban.zhiFu.sao}</dd><dt>Trực sử</dt><dd>${r.m.cuaDong ? 'cửa đóng' : `cửa ${r.m.cuaTrucSu}, cung ${r.m.trucSu}`}</dd>${g.lech ? `<dt>Giờ mặt trời</dt><dd>lệch ${g.lech > 0 ? '+' : ''}${Math.round(g.lech / L.PHUT)} phút</dd>` : ''}</dl></div>
-      <div class="nut"><button type="button" data-lam="dongthuan">So 16 cách lập bàn</button><button type="button" data-lam="chep">Chép phiếu kết quả</button></div><div class="dt"></div>
+      <div class="nut"><button type="button" data-lam="dongthuan">So 24 cách lập bàn</button><button type="button" data-lam="chep">Chép phiếu kết quả</button></div><div class="dt"></div>
       <details><summary>Nhãn cách cục của bot luận quẻ ở cung này</summary><p class="nho">Chỉ để đối chiếu, không tính điểm. ${nhan.length ? nhan.map(p => esc(p.ten) + (p.loai === 'cat' ? ' (tốt)' : p.loai === 'hung' ? ' (xấu)' : '')).join(', ') + '.' : 'Không có nhãn.'}</p></details>`;
     const chuyen = h => { veChiTiet(o, r, chon, tc, h); const n = o.querySelector(`svg [data-h="${h}"]`); if (n) n.focus({ preventScroll: true }); };
     o.querySelectorAll('svg [data-h]').forEach(n => { n.onclick = () => chuyen(n.dataset.h); n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chuyen(n.dataset.h); } }; });
     o.querySelector('[data-lam=dongthuan]').onclick = () => {
       const ds = K.dongThuan(g, chon, tc, x.huong), n = ds.filter(k => k.hang >= 2).length;
-      const ten = k => [k.heThong === 'hado' ? 'Hà Đồ' : 'Lạc Thư', k.diCung === 'phi' ? 'Phi' : 'Chuyển', k.anCuc === 'phudau' ? 'Trí Nhuận' : 'Triết Bổ', k.kyCung === 'khon' ? 'Âm Dương Khôn' : 'Dương Cấn'].join(', ');
-      o.querySelector('.dt').innerHTML = `<div class="hop"><p><b>${n} trên 16</b> tổ hợp của bốn mục chọn cũng cho ${x.huong} từ hạng Khá trở lên trong giờ này.</p><div class="nhat" aria-hidden="true">${ds.map(k => `<i class="h${k.hang}"></i>`).join('')}</div><details><summary>Xem từng tổ hợp</summary><ul>${ds.map(k => `<li><span class="so">${k.hang ? k.diem : ''}</span>${ten(k)}: <b>${K.HANG[k.hang]}</b></li>`).join('')}</ul></details></div>`;
+      const ten = k => [k.heThong === 'hado' ? 'Hà Đồ' : 'Lạc Thư', k.diCung === 'phi' ? 'Phi' : 'Chuyển', TEN_CUC[k.anCuc], k.kyCung === 'khon' ? 'Âm Dương Khôn' : 'Dương Cấn'].join(', ');
+      o.querySelector('.dt').innerHTML = `<div class="hop"><p><b>${n} trên ${ds.length}</b> tổ hợp của bốn mục chọn cũng cho ${x.huong} từ hạng Khá trở lên trong giờ này.</p><div class="nhat" aria-hidden="true">${ds.map(k => `<i class="h${k.hang}"></i>`).join('')}</div><details><summary>Xem từng tổ hợp</summary><ul>${ds.map(k => `<li><span class="so">${k.hang ? k.diem : ''}</span>${ten(k)}: <b>${K.HANG[k.hang]}</b></li>`).join('')}</ul></details></div>`;
     };
     o.querySelector('[data-lam=chep]').onclick = async e => {
       const n = e.currentTarget, txt = phieu(r, x);
@@ -218,9 +219,8 @@
   document.querySelectorAll('#nav a').forEach(a => a.onclick = e => { if (location.hash === a.hash) { e.preventDefault(); scrollTo(0, 0); } });
 
   const doi = () => { luu(); capNhatNhan(); kqTim = null; if (dangO === 'chon-gio') tim(); else tinhLai(); };
-  for (const i of ['optHeThong', 'optDiCung', 'optAnCuc', 'optKyCung', 'trinhuan', 'viec', 'huong', 'toa', 'khung', 'hangmin', 'noi', 'kinhdo', 'chivuong', 'tuoi1', 'tuoi2']) $(i).addEventListener('change', doi);
+  for (const i of ['optHeThong', 'optDiCung', 'optAnCuc', 'optKyCung', 'viec', 'huong', 'toa', 'khung', 'hangmin', 'noi', 'kinhdo', 'chivuong', 'tuoi1', 'tuoi2']) $(i).addEventListener('change', doi);
   for (const i of ['tu', 'den']) $(i).addEventListener('change', () => { nhanh(0); kqTim = null; tim(); });
-  $('ghi-chon').onclick = e => { const k = e.target.dataset.tn; if (k) { $('trinhuan').value = k; doi(); } };
   const nhanh = n => document.querySelectorAll('[data-ngay]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ngay === n));
   document.querySelectorAll('[data-ngay]').forEach(b => b.onclick = () => { const a = tuIso($('tu').value) || homNay(); $('tu').value = iso(a); $('den').value = iso(a + (+b.dataset.ngay - 1) * L.NGAY); nhanh(+b.dataset.ngay); tim(); });
   $('form').onsubmit = e => { e.preventDefault(); luu(); tim(true); };

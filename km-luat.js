@@ -56,10 +56,10 @@
   const viecTheo = id => VIEC.find(v => v.id === id) || VIEC[0];
 
   // ==================== LẬP BÀN THEO 4 MỤC CHỌN ====================
-  // chon = { heThong, diCung, anCuc, kyCung, triNhuanKieu: 'bot' | 'sach' }
+  // chon = { heThong, diCung, anCuc, kyCung }; anCuc: 'trinhuan' (có đặt nhuận) | 'phudau' (sách bổ, như bot) | 'trietbo'
   const tuyChonBan = (chon, ms) => {
     const o = { heThong: chon.heThong, diCung: chon.diCung, anCuc: chon.anCuc, kyCung: chon.kyCung };
-    if (chon.anCuc === 'phudau' && chon.triNhuanKieu === 'sach') o.cucNgoai = L.triNhuan(ms);
+    if (chon.anCuc === 'trinhuan') { o.anCuc = 'phudau'; o.cucNgoai = L.triNhuan(ms); }
     return o;
   };
   // ms: giờ đồng hồ; hieuDung: giờ dùng cho trụ ngày, trụ giờ (khác ms khi bật giờ mặt trời)
@@ -76,7 +76,7 @@
     return {
       phudau: ten(lapBan(ms, { ...coSo, anCuc: 'phudau' }, hd).ju),
       trietbo: ten(lapBan(ms, { ...coSo, anCuc: 'trietbo' }, hd).ju),
-      sach: ten(L.triNhuan(hd)), nhuan: L.triNhuan(hd).nhuan
+      trinhuan: ten(L.triNhuan(hd)), nhuan: L.triNhuan(hd).nhuan
     };
   }
 
@@ -362,11 +362,11 @@
   }
   const gioPhut = ms => { const t = L.tach(ms); return L.p2(t.h) + ':' + L.p2(t.p); };
 
-  // 16 tổ hợp của 4 mục chọn: bao nhiêu tổ hợp cũng cho hướng này từ hạng Khá trở lên
+  // 24 tổ hợp của 4 mục chọn: bao nhiêu tổ hợp cũng cho hướng này từ hạng Khá trở lên
   function dongThuan(gio, chon, tc, huong) {
     const kq = [];
-    for (const heThong of ['hado', 'lacthu']) for (const diCung of ['chuyen', 'phi']) for (const anCuc of ['phudau', 'trietbo']) for (const kyCung of ['khon', 'can_khon']) {
-      const x = xetMotGio(gio, { heThong, diCung, anCuc, kyCung, triNhuanKieu: chon.triNhuanKieu }, tc).huong.find(h => h.huong === huong);
+    for (const heThong of ['hado', 'lacthu']) for (const diCung of ['chuyen', 'phi']) for (const anCuc of ['trinhuan', 'phudau', 'trietbo']) for (const kyCung of ['khon', 'can_khon']) {
+      const x = xetMotGio(gio, { heThong, diCung, anCuc, kyCung }, tc).huong.find(h => h.huong === huong);
       kq.push({ heThong, diCung, anCuc, kyCung, hang: x.hang, diem: x.diem });
     }
     return kq;

@@ -62,9 +62,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:0}d
 .nhiet td{padding:0;text-align:center}.nhiet td button{width:100%;min-height:44px;padding:0;border:0;border-radius:6px;font-size:14px}
 .nhiet td:first-child{font-size:13px;line-height:1.25}.nhiet td:first-child b{font-size:15px}
 .chuyenngay{display:flex;gap:8px;align-items:stretch}.chuyenngay .o{flex:1}
-.nhat{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:6px 0}.nhat i{height:26px;border-radius:3px}.nhat .h0{border:1px dashed var(--vien)}
+.nhat{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:6px 0}.nhat i{height:26px;border-radius:3px}.nhat .h0{border:1px dashed var(--vien)}
 #luat-noidung details{border-top:1px solid var(--vien)}#luat-noidung summary{font-size:18px;color:var(--chu);padding:13px 0}#luat-noidung p{margin:0 0 10px;max-width:70ch}#luat-noidung details>*:last-child{margin-bottom:16px}
 footer{color:var(--mo);font-size:14px;padding-bottom:40px}
-@media(min-width:760px){.bon{grid-template-columns:repeat(4,minmax(0,1fr))}h1{font-size:28px}.haicot{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.lich button{min-height:52px}.ban9{font-size:16px}h2{font-size:32px}form{grid-template-columns:repeat(4,minmax(0,1fr))}form>.o.rong{grid-column:span 4}.luoi2{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.bon{grid-template-columns:minmax(0,1fr);gap:7px}.bon .o{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;padding:4px 12px}.bon .o span{font-size:15px}.o{padding-inline:10px}}
+@media(min-width:760px){h1{font-size:28px}.haicot{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.lich button{min-height:52px}.ban9{font-size:16px}h2{font-size:32px}form{grid-template-columns:repeat(4,minmax(0,1fr))}form>.o.rong{grid-column:span 4}.luoi2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Ô Định Cục và Ký Khôn cần đủ rộng để hiện trọn tên */
+@media(max-width:959px){.bon{gap:7px}.bon .o:nth-child(n+3){grid-column:1/-1}}
+@media(min-width:960px){.bon{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.3fr)}}
+@media(max-width:560px){.o{padding-inline:10px}}
 @media print{header nav,.mau,form,.sap,.nut,.lich,footer{display:none}}
