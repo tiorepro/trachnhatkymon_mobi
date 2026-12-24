@@ -256,6 +256,6 @@
   const buoc = n => { const m = tuIso($('ngayxem').value) || homNay(); $('ngayxem').value = iso(m + n * L.NGAY); xemNgay(); };
   $('ngay-truoc').onclick = () => buoc(-1); $('ngay-sau').onclick = () => buoc(1);
   $('baygio').onclick = () => { $('luc').value = L.chuoi(Date.now() + 7 * L.GIO).slice(0, 16).replace(' ', 'T'); lapMotBan(); };
-  $('ban').textContent = 'Bản ' + document.querySelector('meta[name=version]').content; // số phiên bản chỉ ghi ở thẻ meta trong index.html
+  { const m = document.querySelector('meta[name=version]'); if (m) $('ban').textContent = 'Bản ' + m.content; } // số phiên bản chỉ ghi ở thẻ meta trong index.html
   nhanh(7); capNhatNhan(); moTrang();
 }
