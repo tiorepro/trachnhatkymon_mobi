@@ -52,6 +52,15 @@ Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như 
 
 Mức trừ điểm và cách chia theo phương do app đặt, xem mục Nguồn trong trang Luật.
 
+## Thêm ở 1.8.4
+
+Hạng và điểm giữ nguyên như 1.8.3.
+
+- Số phiên bản hiện ở đầu trang, lấy từ thẻ `<meta name="version">` trong `index.html`. Khi ra bản mới thì đổi số ở thẻ này và ở các đuôi `?v=`; kiểm thử giao diện báo hỏng nếu hai nơi lệch nhau.
+- Ngày bị ô "Chỉ lấy ngày có can vượng hoặc tướng" bỏ qua không còn ghi là kỵ. `KMLuat.gomNgay(lyDo, gio, tiet, boLoc)` tách hai loại: `bo`, `phan` là kỵ; `loc`, `phanLoc` là do ô lọc.
+- Giờ vắt qua giao tiết mà một phần kỵ: `cat` của từng hướng (và của `xetMotGio` khi cả ngày kỵ ở phần kia) ghi khung còn dùng được `{ tu, den, kyTu, kyDen, lyDo, tiet }`, `KMLuat.cauCat(cat)` là câu giải thích. `KMLocNgay.timGio` cũng trả `cat`.
+- Nhãn "Đồng thuận" trên thẻ giờ: `KMLuat.dongThuanCuc(gio, chon, tc, huong)`.
+
 ## Thêm ở 1.8.3
 
 - Vượng suy của ba kỳ, theo Bảo Giám quyển 1 và Thống Tông (phàm lệ, quyển 2). `Kỳ bị chế` (cung khắc kỳ) là lỗi nặng như kỳ nhập mộ và làm hỏng cách tốt; kỳ đã nhập mộ thì không trừ lần nữa. `Kỳ được mùa` cộng 3, `Kỳ trái mùa` trừ 3, chỉ xét khi cửa dùng được.
@@ -77,8 +86,8 @@ const { gio, bo } = KMLocNgay.timGio({ tu, den, chon, tc: { viec: 'dongtho', tuo
 ## Kiểm thử
 
 ```
-sh tests/chay-het.sh        # 90 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 43 kiểm thử giao diện
+sh tests/chay-het.sh        # 95 kiểm thử lịch, bàn, luật
+npm i jsdom && node tests/ui-test.js   # 52 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.

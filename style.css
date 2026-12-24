@@ -8,7 +8,7 @@ html{scroll-padding-top:110px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 .band{padding:18px max(16px,calc((100vw - 980px)/2))}
 header{background:var(--man);color:#fff;position:sticky;top:0;z-index:5;padding:10px max(16px,calc((100vw - 980px)/2)) 0}
-h1{font-size:22px;line-height:1.2;margin:0;font-weight:800}h1 span{font-weight:500;font-size:14px;opacity:.85;margin-left:6px}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}h1 span{font-weight:500;font-size:13px;line-height:1.25;color:#f4d9de;text-align:right;flex:none}#ban{display:block;font-weight:700;color:#ffd257}
 nav{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px}
 nav a{color:#fff;text-decoration:none;text-align:center;padding:11px 2px;font-weight:600;font-size:15px;border-bottom:4px solid transparent;opacity:.8}
 nav a[aria-current]{border-color:var(--vang);opacity:1}
@@ -46,6 +46,7 @@ h2{font-size:25px;line-height:1.2;margin:20px 0 6px;font-weight:800;text-wrap:ba
 .diem{border-radius:10px;display:grid;place-content:center;text-align:center;font-weight:800;font-size:24px;line-height:1;min-height:64px}.diem small{font-size:13px;font-weight:600;margin-top:4px;line-height:1.1}
 .dau b{font-size:19px;line-height:1.25}.dau p{margin:2px 0 0}
 .chitiet{padding-top:10px}
+.dau .catgio{color:var(--nhan);font-weight:600;font-size:15px}.nhan-dt{display:inline-block;border:1px solid var(--h3);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;color:var(--nhan);margin:3px 0}
 .haicot{display:grid;gap:18px}
 svg{display:block;width:100%;max-width:400px;margin:auto;font-family:inherit}svg [data-h]{cursor:pointer}
 ul{margin:0;padding:0;list-style:none}li{padding:7px 0;border-top:1px solid var(--vien)}li:first-child{border:0}

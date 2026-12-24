@@ -442,7 +442,8 @@
 
   // ==================== XÉT MỘT GIỜ ====================
   // gio: phần tử của KMLich.gioTrongNgay; tc: { viec, tuoi:[], toa: tên sơn hoặc null, huong: tên hướng hoặc null }
-  function xetMotGio(gio, chon, tc) {
+  // Giờ vắt qua giao tiết: phần không chứa mốc đang tính (giua) có thể kỵ. Khi đó cat ghi khung còn dùng được, không đổi hạng hay điểm.
+  function xetMotGio(gio, chon, tc, motPhan) {
     const viec = viecTheo(tc.viec), tuoi = tc.tuoi || [];
     const b = lapBan(gio.giua, chon, gio.hieuDungGiua), m = docBan(b, chon);
     const ngay = xetNgay(m.tru, viec, tuoi), g = xetGio(m, viec, tuoi);
@@ -469,19 +470,40 @@
     let chinh = xep[0];
     if (batBuoc.length) chinh = batBuoc.slice().sort((a, z) => a.hang - z.hang || a.diem - z.diem)[0];
     if (tc.toa && chinh.hang && chinh.moSon.includes(tc.toa)) { chinh.kq.push({ ten: `Tọa ${tc.toa} là mộ của kỳ`, muc: 'nang', diem: -20, mota: 'Ất hoặc Bính ở phương Càn thì dùng Càn, Hợi và tránh Tuất.', nguon: 'PK2' }); chinh.hang = Math.min(chinh.hang, 1); chinh.diem = Math.max(0, chinh.diem - 20); }
-    return { gio, ban: b, m, ngay, xetGio: g, huong, xep, chinh, batBuoc, hang: chinh.hang, diem: chinh.diem, doiBan, viec, bo: ngay.bo || g.bo };
+    let cat = null; // cat của giờ: do ngày kỵ, mọi hướng như nhau. cat của từng hướng: thêm trường hợp phương hoặc tọa chỉ phạm kỵ ở phần kia
+    if (!motPhan && !ngay.bo && t && t.ms > gio.tu && t.ms < gio.den) {
+      const kiaTruoc = t.ms <= gio.giua, kiaTu = kiaTruoc ? gio.tu : t.ms, kiaDen = kiaTruoc ? t.ms : gio.den, giua = (kiaTu + kiaDen) / 2;
+      const kia = xetMotGio({ ...gio, giua, hieuDungGiua: giua + gio.lech }, chon, tc, true), loai = kq => kq.filter(k => k.muc === 'loai').map(k => k.ten);
+      const tao = ly => ly.length ? { tu: kiaTruoc ? t.ms : gio.tu, den: kiaTruoc ? gio.den : t.ms, kyTu: kiaTu, kyDen: kiaDen, kyTruoc: kiaTruoc, tiet: t.ten, lyDo: ly.join(', ') } : null;
+      cat = tao(loai(kia.ngay.kq));
+      for (const x of huong) x.cat = !x.hang ? null : cat || tao(loai(kia.huong.find(h => h.huong === x.huong).kq).filter(ten => / phạm /.test(ten)));
+      if (chinh.hang && !chinh.cat) chinh.cat = (batBuoc.find(x => x.cat) || {}).cat || null; // có cả tọa lẫn hướng thì chỉ cần một bên phạm
+    }
+    return { gio, ban: b, m, ngay, xetGio: g, huong, xep, chinh, batBuoc, hang: chinh.hang, diem: chinh.diem, doiBan, viec, cat, bo: ngay.bo || g.bo };
   }
+  const cauCat = c => `Từ ${gioPhut(c.kyTu)} đến ${gioPhut(c.kyDen)} kỵ: ${c.lyDo[0].toLowerCase() + c.lyDo.slice(1)}, vì ${c.kyTruoc ? 'chưa vào' : 'đã vào'} tiết ${c.tiet}.`;
   // Ngày giao tiết: trụ tháng (và năm, ở Lập Xuân) đổi giữa ngày, nên ngày có thể kỵ ở phần này mà dùng được ở phần kia.
   // gio: KMLich.gioTrongNgay(ms). Trả về tiết làm đổi tháng nằm trong ngày, hoặc null.
   const tietDoiThang = gio => L.tietTrongKhoang(gio[0].tu, gio[gio.length - 1].den).find(t => L.TIET.indexOf(t.ten) % 2 === 0) || null;
-  // gom lý do loại của từng giờ thành kết luận cho ngày. lyDo[i]: '' là giờ dùng được. Trả về { bo: cả ngày kỵ, phan: chỉ kỵ một phần }
-  function gomNgay(lyDo, gio, tiet) {
-    const co = lyDo.filter(Boolean); if (!co.length) return { bo: '', phan: '' };
-    if (co.length === lyDo.length) return { bo: [...new Set(co)].join('; '), phan: '' };
-    const h = L.tach(tiet.ms).h, luc = `${gioPhut(tiet.ms)}${h === 23 ? ' đêm trước' : ''}`;
-    return { bo: '', phan: `kỵ ${lyDo[0] ? 'trước' : 'sau'} ${luc} (${[...new Set(co)].join('; ')}), vì tiết ${tiet.ten} vào lúc đó` };
+  // Gom lý do bỏ của từng giờ thành kết luận cho ngày. lyDo[i]: lý do kỵ, '' là không kỵ. boLoc[i]: lý do bị ô lọc của người dùng bỏ qua, không phải kỵ.
+  // Trả về { bo: cả ngày kỵ, phan: chỉ kỵ một phần, loc: hết giờ vì ô lọc, phanLoc: ô lọc bỏ một phần }. Có thể có cả phan lẫn loc.
+  function gomNgay(lyDo, gio, tiet, boLoc = []) {
+    const kq = { bo: '', phan: '', loc: '', phanLoc: '' }, n = lyDo.length, gop = a => [...new Set(a.filter(Boolean))].join('; '), ky = lyDo.filter(Boolean).length, lc = boLoc.filter(Boolean).length;
+    if (!ky && !lc) return kq;
+    if (ky === n) { kq.bo = gop(lyDo); return kq; }
+    const luc = () => gioPhut(tiet.ms) + (L.tach(tiet.ms).h === 23 ? ' đêm trước' : '');
+    if (ky) kq.phan = `kỵ ${lyDo[0] ? 'trước' : 'sau'} ${luc()} (${gop(lyDo)}), vì tiết ${tiet.ten} vào lúc đó`;
+    if (lc && ky + lc === n) kq.loc = gop(boLoc);
+    else if (lc) kq.phanLoc = `${boLoc[0] ? 'trước' : 'sau'} ${luc()} (${gop(boLoc)})`;
+    return kq;
   }
   const gioPhut = ms => { const t = L.tach(ms); return L.p2(t.h) + ':' + L.p2(t.p); };
+
+  // Hai phép trí nhuận (có đặt nhuận, sách bổ) có cùng cho hướng này từ hạng Khá trở lên không, giữ nguyên ba mục kia.
+  // Có nhập tọa hoặc hướng thì mọi cung bắt buộc đều phải đạt. Chỉ để gắn nhãn, không dùng khi xếp hạng.
+  function dongThuanCuc(gio, chon, tc, huong) {
+    return ['trinhuan', 'phudau'].every(anCuc => { const r = xetMotGio(gio, { ...chon, anCuc }, tc, true); return (r.batBuoc.length ? r.batBuoc : r.huong.filter(h => h.huong === huong)).every(x => x.hang >= 2); });
+  }
 
   // 36 tổ hợp của 4 mục chọn: bao nhiêu tổ hợp cũng cho hướng này từ hạng Khá trở lên
   function dongThuan(gio, chon, tc, huong) {
@@ -493,5 +515,5 @@
     return kq;
   }
 
-  return { tietDoiThang, gomNgay, sonKy, daiNguyetKien, phuongKy, nguyetTuong, baPhepDi, VIEC_PHUONG, capKy, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
+  return { tietDoiThang, gomNgay, cauCat, dongThuanCuc, sonKy, daiNguyetKien, phuongKy, nguyetTuong, baPhepDi, VIEC_PHUONG, capKy, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
 }));

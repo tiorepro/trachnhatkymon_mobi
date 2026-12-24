@@ -13,6 +13,7 @@
   const ngayThu = ms => `${THU[L.tach(ms).thu]} ${dmy(ms)}`;
   // Giờ Tý bắt đầu từ đêm hôm trước nên phải ghi rõ hai ngày, tránh hiểu nhầm sang đêm hôm sau
   const khiNao = g => Math.floor(g.tu / L.NGAY) === Math.floor(g.den / L.NGAY) ? `${ngayThu(g.tu)}, ${khoang(g)}` : `Từ ${hm(g.tu)} ${ngayThu(g.tu)} đến ${hm(g.den)} ${ngayThu(g.den)}`;
+  const khung = (g, cat) => khiNao(cat || g); // giờ vắt qua giao tiết mà một phần kỵ thì chỉ ghi phần dùng được
   const am = ms => { const a = L.amLich(ms); return `${a.ngay}/${a.thang}${a.nhuan ? ' nhuận' : ''} âm lịch`; };
 
   // ---------- Điền các ô chọn, nhớ lựa chọn ----------
@@ -104,7 +105,7 @@
     const nhan = r.ban.palaces[x.so - 1].patterns;
     o.innerHTML = `<div class="haicot"><div>${laBan(r, x.huong)}<p class="nho" style="text-align:center;margin-top:6px">Nam ở trên. Chạm vào một hướng để xem lý do.</p></div>
       <div><h3 style="margin-top:0">${x.huong}: ${K.HANG[x.hang]}${x.hang ? ', ' + x.diem + ' điểm' : ''}</h3><p style="margin:0">${esc(cauTomTat(r, x))}</p>
-      <div class="hop"><p><b>Sơn nên dùng:</b> ${son || 'không có'}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.map(t => `${t.son} (${t.vi.join(', ')})`).join('; ')}.` : ''}</p>${x.canhBao.length ? `<p class="canhbao"><b>Cảnh báo phương:</b> ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => esc(k.mota)).join(' ')}</p>` : ''}<p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
+      <div class="hop"><p><b>Sơn nên dùng:</b> ${son || 'không có'}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.map(t => `${t.son} (${t.vi.join(', ')})`).join('; ')}.` : ''}</p>${x.canhBao.length ? `<p class="canhbao"><b>Cảnh báo phương:</b> ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => esc(k.mota)).join(' ')}</p>` : ''}<p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${x.cat ? `<p class="canhbao"><b>Chỉ dùng ${khoang(x.cat)}.</b> ${K.cauCat(x.cat)}</p>` : x.hang && r.chinh.cat && !r.batBuoc.length ? '<p>Hướng này dùng được cả giờ.</p>' : ''}${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
       ${x.cach.length ? `<h3>Cách tốt ở hướng này</h3><ul>${x.cach.map(k => `<li><span class="so">${k.diem ? '+' + k.diem : ''}</span><b>${k.ten}</b><br>${k.dk.join('; ')}.${k.hong ? ` Bị phá vì ${k.hong}, không tính.` : k.hop ? ' Hợp việc này.' : ''}${!k.chac ? ' Dị bản của một sách.' : ''} <em>Nguồn: ${k.nguon}</em></li>`).join('')}</ul>` : ''}
       <div class="haicot"><div><h3>Điểm tốt</h3>${tot.length ? `<ul>${tot.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div><div class="xau"><h3>Điểm kỵ</h3>${xau.length ? `<ul>${xau.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div></div>
       ${ghi.length ? `<h3>Ghi chú</h3><ul>${ghi.map(dong).join('')}</ul>` : ''}
@@ -127,7 +128,7 @@
   }
   function phieu(r, x) {
     const g = r.gio, t = r.m.tru, ngayTru = Math.floor((g.hieuDungTu + L.GIO) / L.NGAY) * L.NGAY, c = i => $(i).selectedOptions[0].textContent;
-    return ['TRẠCH NHẬT KỲ MÔN - TIEN.TQN', `Việc: ${r.viec.ten}`, `Thời gian: ${khiNao(g)}`, `Âm lịch: ${am(ngayTru)}, ngày ${t.day.can} ${t.day.chi}, giờ ${t.hour.can} ${t.hour.chi}`, `${r.viec.kieu === 'tai' ? 'Phương' : 'Hướng'}: ${x.huong}, sơn ${x.son.join(', ') || 'không có'}`, `Hạng: ${K.HANG[x.hang]}${x.hang ? ` (${x.diem} điểm)` : ''}`, `Lý do: ${cauTomTat(r, x)}`, ...(x.canhBao.length ? [`Cảnh báo phương: ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => k.mota).join(' ')}`] : []), `Bàn: ${mota(x)}`, `Cách lập: ${c('optHeThong')}, ${c('optDiCung')}, ${c('optAnCuc')}, ${c('optKyCung')}; ${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}`].join('\n');
+    return ['TRẠCH NHẬT KỲ MÔN - TIEN.TQN', `Việc: ${r.viec.ten}`, `Thời gian: ${khung(g, x.cat)}`, ...(x.cat ? [`Lưu ý: ${K.cauCat(x.cat)}`] : []), `Âm lịch: ${am(ngayTru)}, ngày ${t.day.can} ${t.day.chi}, giờ ${t.hour.can} ${t.hour.chi}`, `${r.viec.kieu === 'tai' ? 'Phương' : 'Hướng'}: ${x.huong}, sơn ${x.son.join(', ') || 'không có'}`, `Hạng: ${K.HANG[x.hang]}${x.hang ? ` (${x.diem} điểm)` : ''}`, `Lý do: ${cauTomTat(r, x)}`, ...(x.canhBao.length ? [`Cảnh báo phương: ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => k.mota).join(' ')}`] : []), `Bàn: ${mota(x)}`, `Cách lập: ${c('optHeThong')}, ${c('optDiCung')}, ${c('optAnCuc')}, ${c('optKyCung')}; ${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}`].join('\n');
   }
 
   // ---------- Trang Chọn giờ ----------
@@ -139,22 +140,23 @@
     const chon = layChon(), tc = layTc(), kd = layKinhDo(), [k0, k1] = $('khung').value.split('-').map(Number), min = +$('hangmin').value, vuong = $('chivuong').checked;
     const ngay = [], gio = [], n = (z - a) / L.NGAY + 1; const nay = homNay(), bayGio = Date.now() + 7 * L.GIO; let nghi = performance.now();
     for (let i = 0; i < n; i++) {
-      const ms = a + i * L.NGAY, nd = { ms, hang: 0, diem: 0, so: 0, bo: '', phan: '' }, gs = L.gioTrongNgay(ms, kd), tiet = K.tietDoiThang(gs), lyDo = [];
+      const ms = a + i * L.NGAY, nd = { ms, hang: 0, diem: 0, so: 0 }, gs = L.gioTrongNgay(ms, kd), tiet = K.tietDoiThang(gs), lyDo = [], boLoc = [];
       for (const g of gs) {
         if (g.i < k0 || g.i > k1 || (ms === nay && g.den <= bayGio)) continue; // bỏ giờ đã qua của hôm nay
         const r = K.xetMotGio(g, chon, tc);
-        const ly = r.ngay.bo ? r.ngay.kq.filter(x => x.muc === 'loai').map(x => x.ten).join(', ') : vuong && !['Vượng', 'Tướng'].includes(r.ngay.vuongSuy) ? 'Can ngày không vượng, tướng' : '';
-        lyDo.push(ly);
+        const ky = r.ngay.bo ? r.ngay.kq.filter(x => x.muc === 'loai').map(x => x.ten).join(', ') : '', loc = !ky && vuong && !['Vượng', 'Tướng'].includes(r.ngay.vuongSuy) ? `can ngày ${r.ngay.vuongSuy.toLowerCase()}` : '', ly = ky || loc;
+        lyDo.push(ky); boLoc.push(loc); // kỵ và bị ô lọc bỏ qua là hai chuyện khác nhau
         if (ly && !tiet) break; // ngày thường thì mọi giờ cùng kết luận; ngày giao tiết phải xét từng giờ
         if (ly) continue;
         if (!r.hang) continue;
+        const cat = r.chinh.cat || null; if (ms === nay && cat && cat.den <= bayGio) continue; // phần dùng được đã qua
         if (r.hang > nd.hang || (r.hang === nd.hang && r.diem > nd.diem)) { nd.hang = r.hang; nd.diem = r.diem; }
         if (r.hang >= min) {
           nd.so++; const x = r.chinh;
-          gio.push({ g, ms, hang: r.hang, diem: r.diem, huong: x.huong, tru: `ngày ${r.m.tru.day.can} ${r.m.tru.day.chi}, giờ ${r.m.tru.hour.can} ${r.m.tru.hour.chi}`, tom: `Cửa ${x.cung.cua}${x.ky.length ? ', kỳ ' + x.ky.join(', ') : ', không có kỳ'}, ${x.cung.than}${x.cach.some(k => k.diem) ? '. ' + x.cach.filter(k => k.diem).map(k => k.ten).join(', ') : ''}`, them: r.xep.filter(h => h !== x && h.hang >= min).map(h => h.huong) });
+          gio.push({ g, ms, cat, hang: r.hang, diem: r.diem, huong: x.huong, tru: `ngày ${r.m.tru.day.can} ${r.m.tru.day.chi}, giờ ${r.m.tru.hour.can} ${r.m.tru.hour.chi}`, tom: `Cửa ${x.cung.cua}${x.ky.length ? ', kỳ ' + x.ky.join(', ') : ', không có kỳ'}, ${x.cung.than}${x.cach.some(k => k.diem) ? '. ' + x.cach.filter(k => k.diem).map(k => k.ten).join(', ') : ''}`, them: r.xep.filter(h => h !== x && h.hang >= min).map(h => h.huong + (h.cat && !cat ? ` (chỉ ${khoang(h.cat)})` : cat && !h.cat ? ' (cả giờ)' : '')) });
         }
       }
-      Object.assign(nd, K.gomNgay(lyDo, gs, tiet)); ngay.push(nd);
+      Object.assign(nd, K.gomNgay(lyDo, gs, tiet, boLoc)); ngay.push(nd);
       if (performance.now() - nghi > 40) { td.innerHTML = `<i style="width:${Math.round((i + 1) / n * 100)}%"></i>`; await new Promise(r => setTimeout(r)); if (id !== luot) return; nghi = performance.now(); }
     }
     td.textContent = ''; kqTim = { ngay, gio, chon, tc, min }; hien = 20; ngayLoc = null; veKetQua();
@@ -163,25 +165,29 @@
   function veKetQua() {
     const { ngay, gio, tc, min } = kqTim, v = K.viecTheo(tc.viec), kq = $('ketqua');
     const ds = gio.filter(x => ngayLoc == null || x.ms === ngayLoc).sort((a, b) => sapXep === 'hang' ? b.hang - a.hang || b.diem - a.diem || a.g.tu - b.g.tu : a.g.tu - b.g.tu);
-    const boNgay = ngay.filter(x => x.bo).length, dem = h => gio.filter(x => x.hang === h).length;
+    const boNgay = ngay.filter(x => x.bo).length, locNgay = ngay.filter(x => x.loc).length, dem = h => gio.filter(x => x.hang === h).length;
     const tieude = gio.length ? `${gio.length} giờ dùng được trong ${ngay.length} ngày` : 'Không có giờ nào đạt trong khoảng này';
     const chiTietDem = [4, 3, 2, 1].filter(h => h >= min && dem(h)).map(h => `${dem(h)} ${K.HANG[h].toLowerCase()}`).join(', ');
     const lech = (L.tach(ngay[0].ms).thu + 6) % 7, nhieu = ngay.length > 62;
     const thang = []; for (const x of ngay) { const t = L.tach(x.ms), k = t.y + '-' + t.m; if (!thang.length || thang[thang.length - 1].k !== k) thang.push({ k, ten: `Tháng ${t.m}/${t.y}`, ds: [] }); thang[thang.length - 1].ds.push(x); }
-    const oNgay = x => `<button type="button" class="h${x.hang}" data-ms="${x.ms}" ${ngayLoc === x.ms ? 'aria-pressed="true"' : ''} title="${dmy(x.ms)}${x.bo || x.phan ? ': ' + (x.bo || x.phan) : ''}" aria-label="${dmy(x.ms)}: ${x.bo ? 'loại, ' + x.bo : K.HANG[x.hang]}${x.phan ? ', ' + x.phan : ''}">${L.tach(x.ms).d}<small>${x.bo ? 'kỵ' : x.so || '–'}</small></button>`;
+    // Ngày kỵ thì ghi kỵ; ngày không kỵ mà bị ô "Chỉ lấy ngày có can vượng hoặc tướng" bỏ qua thì ghi lọc
+    const ghiNgay = x => x.bo ? 'kỵ, ' + x.bo : x.loc ? (x.phan ? `${x.phan}; phần còn lại ô lọc bỏ qua, ${x.loc}` : `ô lọc bỏ qua, ${x.loc}, không phải ngày kỵ`) : [x.phan, x.phanLoc && `ô lọc bỏ qua ${x.phanLoc}`].filter(Boolean).join(', ');
+    const oNgay = x => `<button type="button" class="h${x.hang}" data-ms="${x.ms}" ${ngayLoc === x.ms ? 'aria-pressed="true"' : ''} title="${dmy(x.ms)}${ghiNgay(x) ? ': ' + ghiNgay(x) : ''}" aria-label="${dmy(x.ms)}: ${[x.bo || x.loc ? '' : K.HANG[x.hang], ghiNgay(x)].filter(Boolean).join(', ')}">${L.tach(x.ms).d}<small>${x.bo ? 'kỵ' : x.loc ? 'lọc' : x.so || '–'}</small></button>`;
     const dauTuan = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(t => `<b>${t}</b>`).join('');
     const lichHtml = (nhieu ? thang : [{ ten: '', ds: ngay }]).map(t => (t.ten ? `<h3>${t.ten}</h3>` : '') + `<div class="lich">${dauTuan}${'<span></span>'.repeat((L.tach(t.ds[0].ms).thu + 6) % 7)}${t.ds.map(oNgay).join('')}</div>`).join('');
-    kq.innerHTML = `<h2>${tieude}</h2><p style="margin:0">${v.ten}${chiTietDem ? ': ' + chiTietDem : ''}.${boNgay ? ` Đã bỏ ${boNgay} ngày kỵ.` : ''}${gio.length ? '' : ' Bạn thử nới khoảng ngày, hạ hạng thấp nhất hoặc bỏ bớt hướng, tọa.'}</p>
-      ${ngay.some(x => x.phan) ? `<p class="nho"><b>Ngày giao tiết, chỉ kỵ một phần:</b> ${ngay.filter(x => x.phan).map(x => `${dmy(x.ms)} ${x.phan}`).join('. ')}. Các giờ còn lại vẫn xét bình thường.</p>` : ''}
+    kq.innerHTML = `<h2>${tieude}</h2><p style="margin:0">${v.ten}${chiTietDem ? ': ' + chiTietDem : ''}.${boNgay ? ` Đã bỏ ${boNgay} ngày kỵ.` : ''}${locNgay ? ` Ô “Chỉ lấy ngày có can vượng hoặc tướng” bỏ qua ${boNgay ? 'thêm ' : ''}${locNgay} ngày.` : ''}${gio.length ? '' : ' Bạn thử nới khoảng ngày, hạ hạng thấp nhất hoặc bỏ bớt hướng, tọa' + (locNgay ? ', hoặc bỏ ô lọc can vượng, tướng.' : '.')}</p>
+      ${ngay.some(x => x.phan && !x.loc) ? `<p class="nho"><b>Ngày giao tiết, chỉ kỵ một phần:</b> ${ngay.filter(x => x.phan && !x.loc).map(x => `${dmy(x.ms)} ${x.phan}`).join('. ')}. Các giờ còn lại vẫn xét bình thường.</p>` : ''}
+      ${ngay.some(x => x.phanLoc || (x.phan && x.loc)) ? `<p class="nho"><b>Ngày giao tiết, ô lọc can vượng, tướng bỏ qua một phần:</b> ${ngay.filter(x => x.phanLoc || (x.phan && x.loc)).map(x => `${dmy(x.ms)} ${x.loc ? `phần không kỵ (${x.loc}), phần kia ${x.phan}` : x.phanLoc}`).join('. ')}. Phần bị lọc không phải là kỵ.</p>` : ''}
       ${nhieu ? `<details><summary>Xem lịch từng tháng</summary>${lichHtml}</details>` : lichHtml}
-      <p class="nho">Màu là hạng cao nhất của ngày, số nhỏ là số giờ đạt. Chạm vào ngày để lọc.${ngayLoc != null ? ' <button type="button" id="boloc" style="min-height:0;padding:2px 10px">Bỏ lọc ngày ' + dmy(ngayLoc) + '</button>' : ''}</p>
-      ${gio.length ? `<div class="sap" role="group" aria-label="Sắp xếp"><button type="button" data-sap="hang" aria-pressed="${sapXep === 'hang'}">Tốt nhất trước</button><button type="button" data-sap="ngay" aria-pressed="${sapXep === 'ngay'}">Theo ngày</button></div>` : ''}
-      ${ngayLoc != null && !ds.length ? `<p>${(x => x.bo ? 'Ngày này bị bỏ: ' + x.bo + '.' : 'Ngày này không có giờ đạt hạng đã chọn.')(ngay.find(x => x.ms === ngayLoc))}</p>` : ''}
+      <p class="nho">Màu là hạng cao nhất của ngày, số nhỏ là số giờ đạt.${locNgay ? ' Chữ “lọc” là ngày bị ô lọc bỏ qua, không phải ngày kỵ.' : ''} Chạm vào ngày để xem riêng ngày đó.${ngayLoc != null ? ' <button type="button" id="boloc" style="min-height:0;padding:2px 10px">Bỏ lọc ngày ' + dmy(ngayLoc) + '</button>' : ''}</p>
+      ${gio.length ? `<div class="sap" role="group" aria-label="Sắp xếp"><button type="button" data-sap="hang" aria-pressed="${sapXep === 'hang'}">Tốt nhất trước</button><button type="button" data-sap="ngay" aria-pressed="${sapXep === 'ngay'}">Theo ngày</button></div><p class="nho">Nhãn “Đồng thuận”: Có đặt nhuận và Sách bổ cùng cho hướng đó từ hạng Khá trở lên. Nhãn không đổi hạng hay điểm.</p>` : ''}
+      ${ngayLoc != null && !ds.length ? `<p>${(x => x.bo ? 'Ngày này kỵ: ' + x.bo + '.' : x.loc ? (x.phan ? `Ngày này ${x.phan}. Phần còn lại không kỵ, chỉ bị ô “Chỉ lấy ngày có can vượng hoặc tướng” bỏ qua, vì ${x.loc}.` : `Ngày này không kỵ. Ô “Chỉ lấy ngày có can vượng hoặc tướng” đang bật nên bỏ qua, vì ${x.loc}.`) : 'Ngày này không có giờ đạt hạng đã chọn.')(ngay.find(x => x.ms === ngayLoc))}</p>` : ''}
       <div id="ds"></div>`;
     const o = $('ds');
     ds.slice(0, hien).forEach((x, i) => {
+      if (x.dt == null) x.dt = K.dongThuanCuc(x.g, kqTim.chon, tc, x.huong);
       const d = document.createElement('div'); d.className = 'the';
-      d.innerHTML = `<button type="button" class="dau" aria-expanded="false"><span class="diem h${x.hang}">${x.diem}<small>${K.HANG[x.hang]}</small></span><span><b>${khiNao(x.g)}</b><p>${v.kieu === 'tai' ? 'Phương' : 'Hướng'} <strong>${x.huong}</strong>. ${x.tom}.</p><p class="nho">${am(x.ms)}, ${x.tru}${x.them.length ? `. Cũng dùng được: ${x.them.join(', ')}` : ''}</p></span></button><div class="chitiet" hidden></div>`;
+      d.innerHTML = `<button type="button" class="dau" aria-expanded="false"><span class="diem h${x.hang}">${x.diem}<small>${K.HANG[x.hang]}</small></span><span><b>${khung(x.g, x.cat)}</b>${x.cat ? `<p class="catgio">${K.cauCat(x.cat)}</p>` : ''}${x.dt ? '<p><span class="nhan-dt">Đồng thuận: Có đặt nhuận và Sách bổ</span></p>' : ''}<p>${v.kieu === 'tai' ? 'Phương' : 'Hướng'} <strong>${x.huong}</strong>. ${x.tom}.</p><p class="nho">${am(x.ms)}, ${x.tru}${x.them.length ? `. Cũng dùng được: ${x.them.join(', ')}` : ''}</p></span></button><div class="chitiet" hidden></div>`;
       const b = d.firstChild, c = d.lastChild;
       b.onclick = () => { const mo = c.hidden; c.hidden = !mo; b.setAttribute('aria-expanded', mo); if (mo && !c.innerHTML) veChiTiet(c, K.xetMotGio(x.g, kqTim.chon, tc), kqTim.chon, tc, x.huong); };
       o.append(d); if (i === 0 && ngayLoc == null) b.click();
@@ -203,9 +209,9 @@
     o.innerHTML = `<h2>${THU[L.tach(ms).thu]}, ngày ${t.day.can} ${t.day.chi}</h2><p style="margin:0">${am(ms)}, tháng ${t.month.can} ${t.month.chi}, năm ${t.year.can} ${t.year.chi}. Tiết ${r0.ban.season.tietKhi}, trực ${n.truc}. Xét cho việc: ${v.ten.toLowerCase()}.</p>
       ${tiet && a.chi !== z.chi ? `<div class="hop"><p><b>Ngày giao tiết ${tiet.ten}, lúc ${hm(tiet.ms)}${L.tach(tiet.ms).h === 23 ? ' đêm trước' : ''}:</b> trước đó tính theo tháng ${a.can} ${a.chi}, từ đó theo tháng ${z.can} ${z.chi}.${gom.phan ? ` Ngày này ${gom.phan}; phần còn lại dùng được.` : ''}</p></div>` : ''}
       ${n.bo ? `<div class="hop"><p><b>Ngày này nên bỏ:</b> ${n.kq.filter(x => x.muc === 'loai').map(x => esc(x.ten.toLowerCase() + ', ' + x.mota)).join(' ')} Kỳ Môn không cứu được ngày phạm điều cấm.</p></div>` : `<ul>${n.kq.map(dong).join('')}</ul>`}
-      <h3>Mười hai giờ, tám hướng</h3><table class="nhiet"><thead><tr><th scope="col">Giờ</th>${K.HUONG.map(h => `<th scope="col"><abbr title="${h}" style="text-decoration:none">${VT[h]}</abbr></th>`).join('')}</tr></thead><tbody>${rs.map((r, i) => `<tr><td><b>${r.gio.chi}</b><br>${hm(r.gio.tu)}${i ? '' : '<br>đêm trước'}</td>${K.HUONG.map(h => { const x = r.huong.find(k => k.huong === h); return `<td><button type="button" class="h${x.hang}" data-i="${i}" data-h="${h}" aria-label="Giờ ${r.gio.chi}, ${h}: ${K.HANG[x.hang]}${x.hang ? ' ' + x.diem : ''}">${x.hang ? x.diem : '·'}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table>
-      <p class="nho">Số là điểm, màu đậm là hạng cao, dấu chấm là không dùng. Chạm vào một ô để xem lý do và bàn.</p>`;
-    const mo = (i, h, cuon) => { const r = rs[i]; ct.innerHTML = `<h2>Giờ ${r.m.tru.hour.can} ${r.gio.chi}, ${khiNao(r.gio)}</h2><div></div>`; veChiTiet(ct.lastChild, r, chon, tc, h); if (cuon) ct.scrollIntoView(); };
+      <h3>Mười hai giờ, tám hướng</h3><table class="nhiet"><thead><tr><th scope="col">Giờ</th>${K.HUONG.map(h => `<th scope="col"><abbr title="${h}" style="text-decoration:none">${VT[h]}</abbr></th>`).join('')}</tr></thead><tbody>${rs.map((r, i) => `<tr><td><b>${r.gio.chi}</b><br>${r.cat ? `${hm(r.cat.tu)}–${hm(r.cat.den)}` : hm(r.gio.tu)}${i || (r.cat && r.cat.kyTruoc) ? '' : '<br>đêm trước'}</td>${K.HUONG.map(h => { const x = r.huong.find(k => k.huong === h); return `<td><button type="button" class="h${x.hang}" data-i="${i}" data-h="${h}" aria-label="Giờ ${r.gio.chi}, ${h}: ${K.HANG[x.hang]}${x.hang ? ' ' + x.diem : ''}${x.cat ? `, chỉ ${khoang(x.cat)}` : ''}">${x.hang ? x.diem + (x.cat && !r.cat ? '*' : '') : '·'}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table>
+      <p class="nho">Số là điểm, màu đậm là hạng cao, dấu chấm là không dùng.${rs.some(r => !r.cat && r.huong.some(x => x.cat)) ? ' Dấu * là hướng chỉ dùng được một phần của giờ, vì phần kia phạm phương kỵ.' : ''} Chạm vào một ô để xem lý do và bàn.</p>`;
+    const mo = (i, h, cuon) => { const r = rs[i]; ct.innerHTML = `<h2>Giờ ${r.m.tru.hour.can} ${r.gio.chi}, ${khung(r.gio, r.cat)}</h2><div></div>`; veChiTiet(ct.lastChild, r, chon, tc, h); if (cuon) ct.scrollIntoView(); };
     o.querySelectorAll('[data-i]').forEach(b => b.onclick = () => mo(+b.dataset.i, b.dataset.h, true));
     mo(tot, rs[tot].chinh.huong);
   }
@@ -217,7 +223,7 @@
     const g = L.gioTrongNgay(ngay)[Math.floor((hd + L.GIO - ngay) / (2 * L.GIO))];
     const gio = { ...g, lech, tu: g.hieuDungTu - lech, den: g.hieuDungTu + 2 * L.GIO - lech, giua: ms, hieuDungGiua: hd };
     const chon = layChon(), tc = layTc(), r = K.xetMotGio(gio, chon, tc), t = r.m.tru;
-    o.innerHTML = `<h2>${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}, giờ ${t.hour.can} ${t.hour.chi}</h2><p style="margin:0 0 12px">${khiNao(gio)}. Tính theo ngày ${am(ngay)}. Xét cho việc: ${r.viec.ten.toLowerCase()}.</p><div></div>`;
+    o.innerHTML = `<h2>${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}, giờ ${t.hour.can} ${t.hour.chi}</h2><p style="margin:0 0 12px">${khung(gio, r.cat)}. Tính theo ngày ${am(ngay)}. Xét cho việc: ${r.viec.ten.toLowerCase()}.</p><div></div>`;
     veChiTiet(o.lastChild, r, chon, tc, r.chinh.huong);
   }
 
@@ -250,5 +256,6 @@
   const buoc = n => { const m = tuIso($('ngayxem').value) || homNay(); $('ngayxem').value = iso(m + n * L.NGAY); xemNgay(); };
   $('ngay-truoc').onclick = () => buoc(-1); $('ngay-sau').onclick = () => buoc(1);
   $('baygio').onclick = () => { $('luc').value = L.chuoi(Date.now() + 7 * L.GIO).slice(0, 16).replace(' ', 'T'); lapMotBan(); };
+  $('ban').textContent = 'Bản ' + document.querySelector('meta[name=version]').content; // số phiên bản chỉ ghi ở thẻ meta trong index.html
   nhanh(7); capNhatNhan(); moTrang();
 }

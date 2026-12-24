@@ -39,7 +39,7 @@
         lyDo.push(r.ngay.bo ? r.ngay.kq.filter(x => x.muc === 'loai').map(x => x.ten).join(', ') : '');
         if (r.ngay.bo && !tiet) break;
         if (r.ngay.bo) continue; // ngày giao tiết: xét từng giờ
-        if (r.hang >= min) gio.push({ ms, ngay: khoa(ms), gio: g, hang: r.hang, diem: r.diem, huong: r.chinh.huong, diemNgay: n.diem, r });
+        if (r.hang >= min) gio.push({ ms, ngay: khoa(ms), gio: g, hang: r.hang, diem: r.diem, huong: r.chinh.huong, cat: r.chinh.cat || null, diemNgay: n.diem, r }); // cat: khung còn dùng được khi giờ vắt qua giao tiết
       }
       const k = K.gomNgay(lyDo, gs, tiet); // phan: chỉ một phần của ngày bị kỵ, giờ còn lại vẫn nằm trong gio
       if (k.bo || k.phan) bo.push({ ms, ngay: khoa(ms), boi: 'Kỳ Môn', lyDo: k.bo || k.phan, motPhan: !k.bo });

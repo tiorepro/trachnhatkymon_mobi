@@ -1,5 +1,5 @@
 // Kiểm thử module Trạch nhật Kỳ Môn.
-// Chạy hết: node tests/kiem-thu.js   ·   chạy riêng từng nhóm: node tests/kiem-thu.js 1 (nhóm 1 đến 12)
+// Chạy hết: node tests/kiem-thu.js   ·   chạy riêng từng nhóm: node tests/kiem-thu.js 1 (nhóm 1 đến 13)
 const nap = require('./nap.js');
 const c = nap(), goc = nap('tests/goc/KyMonEngine.goc.js');
 const L = c.KMLich, K = c.KMLuat, E = c.KyMonEngine, G = goc.KyMonEngine;
@@ -255,6 +255,33 @@ if (chay(12)) {
       for (const x of r.huong) { const co = q => x.kq.some(k => k.ten === q), suy = ['Tù', 'Tử'].includes(r.ngay.vuongSuy) || (co('Cửa trái mùa') && co('Cung chế cửa')) || (co('Kỳ trái mùa') && kySuy(x)); if (x.hang === 4) { con++; if (suy) sai++; } if (x.tran) { tran++; if (!suy || x.hang !== 3 || !x.chinh || !x.ky.length || !co('Trần Đại cát')) sai++; } } }
     kiem('Trần Đại cát: ngày hoặc cửa suy thì không lên Thượng cát, giờ khác không bị hạ oan', !sai && tran > 20 && con > 20, `${tran} hướng bị trần, ${con} còn Thượng cát, ${sai} sai`); }
   kiem('Lọc ngày: đủ 14 việc đều có mã việc của bot xem ngày', K.VIEC.every(v => N.VIEC_BOT[v.id])); }
+}
+
+// ---------- Bản 1.8.4: ô lọc khác với kỵ, giờ vắt qua giao tiết, nhãn đồng thuận ----------
+if (chay(13)) {
+  const chon = { heThong: 'hado', diCung: 'chuyen', anCuc: 'trinhuan', kyCung: 'khon' };
+  { // Dấu vân tay tính từ bản 1.8.3: hạng và điểm của mọi hướng không được đổi
+    let h = 2166136261, n = 0; const nap = s => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } };
+    for (const [heThong, diCung, anCuc, kyCung] of [['hado', 'chuyen', 'trinhuan', 'khon'], ['lacthu', 'phi9', 'phudau', 'can_khon']]) for (const viec of ['xuathanh', 'dongtho']) for (let t = Date.UTC(2027, 0, 1); t < Date.UTC(2028, 0, 1); t += L.NGAY) { const gs = L.gioTrongNgay(t); if (L.tach(t).d % 4 && !L.tietTrongKhoang(gs[0].tu, gs[11].den).length) continue;
+      for (const g of gs) { const r = K.xetMotGio(g, { heThong, diCung, anCuc, kyCung }, { viec, tuoi: [1993] }); n++; nap([r.hang, r.diem, r.chinh.huong, ...r.huong.map(x => x.hang + ':' + x.diem)].join()); } }
+    kiem('Hạng và điểm y như bản 1.8.3', n === 4896 && h === 3897510216, `${n} giờ x 8 hướng`); }
+  { // Giờ vắt qua giao tiết: dò lại từng 5 phút, không dựa vào cat
+    let sai = 0, n = 0, le = 0, ngan = 9e9; const dem = {}; const phamO = (g, ms, tc, h) => { const r = K.xetMotGio({ ...g, giua: ms, hieuDungGiua: ms + g.lech }, chon, tc, true); return r.ngay.bo || (r.batBuoc.length ? r.batBuoc : r.huong.filter(x => x.huong === h)).some(x => x.kq.some(k => k.muc === 'loai' && / phạm /.test(k.ten))); };
+    for (const [viec, tuoi, toa, kd] of [['xuathanh', [], null, null], ['xuathanh', [1993, 1996], null, null], ['chung', [], null, 108.2], ['dongtho', [], null, 102], ['antang', [1960], 'Tý', null]]) { const khoa = viec + tuoi.length + (kd || '');
+      for (let y = 2025; y <= 2040; y++) for (const t of L.tietTrongKhoang(Date.UTC(y, 0, 3), Date.UTC(y, 11, 30))) for (const d of [0, 1]) { const gs = L.gioTrongNgay((Math.floor(t.ms / L.NGAY) + d) * L.NGAY, kd), g = gs.find(g => t.ms > g.tu && t.ms < g.den); if (!g) continue; const tc = { viec, tuoi, toa }, r = K.xetMotGio(g, chon, tc), x = r.chinh; if (!r.hang) continue; n++;
+        const k = x.cat; if (k) { dem[khoa] = (dem[khoa] || 0) + 1; ngan = Math.min(ngan, k.den - k.tu); if (!(k.tu <= g.giua && g.giua <= k.den) || (k.tu !== t.ms && k.den !== t.ms)) sai++; }
+        for (let p = g.tu + L.PHUT; p < g.den; p += 5 * L.PHUT) { if (Math.abs(p - t.ms) < 1000) continue; le++; if (phamO(g, p, tc, x.huong) !== !!(k && p > k.kyTu && p < k.kyDen)) sai++; } } }
+    kiem('Giờ vắt qua giao tiết: khung còn lại không phạm kỵ, phần bị cắt thì kỵ, dò từng 5 phút 2025 đến 2040', !sai && dem.xuathanh0 === 9 && dem.dongtho0102 > 10 && ngan >= 60 * L.PHUT, `${n} giờ, ${le} mốc, bị cắt ${JSON.stringify(dem)}, ${sai} sai`);
+    const mau = (y, m, d, i) => K.xetMotGio(L.gioTrongNgay(L.msNgay(y, m, d))[i], chon, { viec: 'xuathanh', tuoi: [] }).chinh.cat, a = mau(2030, 11, 7, 8), b = mau(2033, 6, 5, 8);
+    kiem('Hai ca mẫu: 07/11/2030 giờ Thân còn đến 16:08, 05/06/2033 giờ Thân chỉ từ 15:13', K.cauCat(a) === 'Từ 16:08 đến 17:00 kỵ: ngày tứ phế, vì đã vào tiết Lập Đông.' && K.gioPhut(a.tu) === '15:00' && K.cauCat(b) === 'Từ 15:00 đến 15:13 kỵ: ngày phá tháng, vì chưa vào tiết Mang Chủng.' && K.gioPhut(b.den) === '17:00', K.cauCat(a) + ' / ' + K.cauCat(b)); }
+  { // gomNgay: kỵ và bị lọc không lẫn nhau
+    const gs = L.gioTrongNgay(L.msNgay(2030, 11, 7)), t = K.tietDoiThang(gs), day = (a, b) => gs.map((g, i) => i < 9 ? a : b), o = day('', ''), A = K.gomNgay(o, gs, t, day('', 'can ngày tù')), B = K.gomNgay(day('Ngày phá tháng', ''), gs, t, day('', 'can ngày tù')), C = K.gomNgay(o, gs, t, day('can ngày tù', 'can ngày tử')), D = K.gomNgay(day('', 'X'), gs, t, o), F = K.gomNgay(day('X', 'X'), gs, t, o), Z = K.gomNgay(o, gs, t, o), M = K.gomNgay(['Ngày phá tháng'], gs, null, ['']), N = K.gomNgay([''], gs, null, ['can ngày tù']);
+    kiem('Gom ngày: lọc một phần, kỵ kèm lọc, lọc cả ngày, kỵ một phần, kỵ cả ngày đều ra đúng loại', !A.bo && !A.phan && !A.loc && A.phanLoc === 'sau 16:08 (can ngày tù)' && !B.bo && /^kỵ trước 16:08/.test(B.phan) && B.loc === 'can ngày tù' && !B.phanLoc && C.loc === 'can ngày tù; can ngày tử' && !C.bo && !C.phan && /^kỵ sau 16:08/.test(D.phan) && !D.loc && F.bo === 'X' && !Object.values(Z).some(Boolean) && M.bo === 'Ngày phá tháng' && !M.loc && N.loc === 'can ngày tù' && !N.bo, JSON.stringify([A, B, C])); }
+  { // Đồng thuận: so với lưới 36 tổ hợp, giữ ba mục kia
+    let sai = 0, co = 0, n = 0; for (const o of [chon, { heThong: 'lacthu', diCung: 'phi9', anCuc: 'trietbo', kyCung: 'can_khon' }]) for (let t = Date.UTC(2027, 1, 1); t < Date.UTC(2027, 11, 1); t += 9 * L.NGAY) for (const g of L.gioTrongNgay(t)) { const tc = { viec: 'chung', tuoi: [] }, r = K.xetMotGio(g, o, tc); if (!r.hang) continue; n++; const h = r.chinh.huong, a = K.dongThuanCuc(g, o, tc, h);
+      const b = K.dongThuan(g, o, tc, h).filter(k => k.heThong === o.heThong && k.diCung === o.diCung && k.kyCung === o.kyCung && k.anCuc !== 'trietbo'); if (b.length !== 2 || a !== b.every(k => k.hang >= 2)) sai++; if (a) co++; }
+    const g = L.gioTrongNgay(L.msNgay(2027, 3, 10)); let hai = 0; for (const x of g) { const tc = { viec: 'dongtho', tuoi: [], toa: 'Mão', huong: 'Nam' }, k = K.dongThuanCuc(x, chon, tc, 'Nam'); if (k && !['trinhuan', 'phudau'].every(a => K.xetMotGio(x, { ...chon, anCuc: a }, tc).hang >= 2)) hai++; }
+    kiem('Đồng thuận: khớp lưới 36 tổ hợp, có tọa thì mọi cung bắt buộc phải đạt', !sai && !hai && co > 50 && co < n, `${co} trên ${n} giờ, ${sai} sai`); }
 }
 
 console.log(ghi.join('\n')); console.log(`\n${dat} đạt, ${hong} hỏng`); process.exitCode = hong ? 1 : 0;
