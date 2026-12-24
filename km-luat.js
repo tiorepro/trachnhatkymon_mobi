@@ -153,6 +153,7 @@
     if (GIO_MO.includes(cc)) them('Can giờ nhập mộ', 'loai', 0, `Giờ ${cc} là giờ can rơi mộ.`, 'BG, PK6, CQ4');
     if (cc === 'Kỷ Sửu') them('Can giờ nhập mộ', 'nang', -20, 'Giờ Kỷ Sửu, chỉ PK6 kể thêm nên app hạ chứ không loại.', 'PK6');
     if (xung(g.chi, d.chi)) them('Giờ phá ngày', 'loai', 0, `Giờ ${g.chi} xung ngày ${d.chi}.`, 'HK34');
+    if (g.chi !== d.chi && (hinh(g.chi, d.chi) || hinh(d.chi, g.chi))) them('Giờ hình ngày', 'nhe', -3, `Giờ ${g.chi} và ngày ${d.chi} tương hình.`, 'HK34');
     if (xung(g.chi, t.chi)) them('Giờ xung tháng', viec.lon ? 'nang' : 'nhe', viec.lon ? -20 : -3, `Giờ ${g.chi} xung tháng ${t.chi}, kỵ việc lớn.`, 'HK34');
     if (xung(g.chi, n.chi)) them('Giờ xung năm', viec.lon ? 'nang' : 'nhe', viec.lon ? -20 : -3, `Giờ ${g.chi} xung năm ${n.chi}, kỵ việc lớn.`, 'HK34');
     tuoi.forEach(y => {
@@ -222,9 +223,25 @@
     return kq;
   }
 
+  // ==================== PHƯƠNG KỴ KHI TU TẠO, AN TÁNG (HK34) ====================
+  // Tam sát, Tuế phá: "坐三煞、向太歲，此不能制者也，不可犯也"; Nguyệt phá: "山方皆凶，坐山尤凶，造葬皆不可犯".
+  const VIEC_PHUONG = ['dongtho', 'nhaptrach', 'antang'];
+  const PHUONG_CHINH = { 'Tý': 'Bắc', 'Mão': 'Đông', 'Ngọ': 'Nam', 'Dậu': 'Tây' };
+  // Thân Tý Thìn sát ở Nam, Tỵ Dậu Sửu ở Đông, Dần Ngọ Tuất ở Bắc, Hợi Mão Mùi ở Tây; năm sơn liền nhau, gồm Phục binh và Đại họa ở giữa
+  const PHUONG_SAT = ['Nam', 'Đông', 'Bắc', 'Tây'];
+  // Trả về { sơn: [tên điều kỵ, ...] }
+  function sonKy(chiNam, chiThang) {
+    const kq = {}, them = (s, t) => (kq[s] = kq[s] || []).push(t);
+    const giua = { 'Nam': 'Ngọ', 'Đông': 'Mão', 'Bắc': 'Tý', 'Tây': 'Dậu' }[PHUONG_SAT[CHI.indexOf(chiNam) % 4]], g = SON.indexOf(giua);
+    for (let i = -2; i <= 2; i++) them(SON[mod(g + i, 24)], 'Tam sát');
+    const doi = c => CHI[mod(CHI.indexOf(c) + 6, 12)];
+    them(doi(chiNam), 'Tuế phá'); them(doi(chiThang), 'Nguyệt phá');
+    return kq;
+  }
+
   // ==================== HƯỚNG ====================
   const THAN_TOT = ['Trực Phù', 'Thái Âm', 'Lục Hợp', 'Cửu Địa', 'Cửu Thiên'];
-  // tc: { toa: true khi cung này là cung tọa, batTiet: {Ất:huong,...} }
+  // tc: { toa: true khi cung này là cung tọa, sonToa: tên sơn tọa, batTiet: {Ất:huong,...} }
   function xetCung(m, c, viec, gio, ngay, tuoi, tc) {
     const kq = [], them = (ten, muc, diem, mota, nguon) => kq.push({ ten, muc, diem, mota, nguon });
     const g = m.tru.hour, gioCC = g.can + ' ' + g.chi, tang = viec.id === 'antang';
@@ -263,6 +280,16 @@
     let hong = null;
     if (c.so === m.trucPhu && c.chi.includes(hinhTai)) { them('Lục nghi kích hình', 'nang', -20, `Trực phù mang ${m.anTuan} đến cung có ${hinhTai}.`, 'BG, PK6, CQ4'); hong = 'kích hình'; }
     for (const [k, mo] of [['Ất', 'Mùi'], ['Bính', 'Tuất'], ['Đinh', 'Sửu']]) if (c.T.includes(k) && c.chi.includes(mo)) { them('Kỳ nhập mộ', 'nang', -20, `${k} đến cung có ${mo} là mộ.${k === 'Đinh' ? ' Lời chú trong BG lấy Càn, app theo PK6 và PK7.' : ''}`, 'BG, PK2, PK6'); hong = 'nhập mộ'; }
+    // Phương kỵ khi tu tạo, an táng: có tọa thì xét đúng sơn tọa, không thì xét cả phương
+    const sonTranh = {};
+    if (VIEC_PHUONG.includes(viec.id)) {
+      const kySon = sonKy(m.tru.year.chi, m.tru.month.chi), canCu = `Năm ${m.tru.year.chi}, tháng ${m.tru.month.chi}`, gom = a => [...new Set(a)].join(', ');
+      for (const s of sonCuaHuong(c.huong)) if (kySon[s]) sonTranh[s] = kySon[s];
+      const ds = Object.keys(sonTranh), giua = Object.keys(PHUONG_CHINH).find(x => PHUONG_CHINH[x] === c.huong);
+      if (tc.toa) { if (sonTranh[tc.sonToa]) them(`Tọa phạm ${gom(sonTranh[tc.sonToa])}`, 'loai', 0, `${canCu}: sơn ${tc.sonToa} là ${gom(sonTranh[tc.sonToa])}, sách cấm dùng làm tọa.`, 'HK34'); }
+      else if (giua && sonTranh[giua]) them(`Phương phạm ${gom(sonTranh[giua])}`, 'loai', 0, `${canCu}: ${gom(sonTranh[giua])} ở ${giua}, chính giữa phương ${c.huong}.`, 'HK34');
+      else if (ds.length) them('Phương có sơn kỵ', 'nhe', -3, `${canCu}: ${ds.map(s => `sơn ${s} là ${gom(sonTranh[s])}`).join('; ')}. Dùng các sơn còn lại của phương.`, 'HK34');
+    }
     // Cửa bức, cửa bị chế
     const hm = m.sys.NGU_HANH_MON[c.cua];
     if (hm && KHAC[hm] === c.hanh) { them('Cửa bức', 'nang', -20, `Cửa ${c.cua} (${hm}) khắc cung ${c.ten} (${c.hanhGhi}).`, 'BG, PK6'); hong = 'cửa bức'; }
@@ -299,7 +326,14 @@
     if (saoHop.length) { diem += 5; them(saoHop.join(', '), 'tot', 5, 'Sao hợp việc này.', viec.nguon); }
     if (c.sao.includes('Thiên Anh') && ['cuoihoi', 'xuathanh'].includes(viec.id)) them('Thiên Anh', 'ghi', 0, 'Sách trái nhau: PK6 cho dùng khi có kỳ môn, CQ35 thì không.', 'PK6, CQ35');
     const hs = m.b.heThong === 'lacthu' ? HANH_SAO_SACH[c.sao[0]] : m.sys.NGU_HANH_SAO[c.sao[0]];
-    if (hs && (SINH[hs] === thang || hs === thang)) { diem += 2; them(`Sao ${SINH[hs] === thang ? 'vượng' : 'tướng'} theo tháng`, 'tot', 2, `${c.sao[0]} (${hs}) trong tháng ${m.tru.month.chi} (${thang}).`, 'BG, CQ36'); }
+    const saoHung = { 'Thiên Bồng': 2, 'Thiên Nhuế': 2, 'Thiên Anh': 1, 'Thiên Trụ': 1 }[c.sao[0]] || 0, saoManh = hs && (SINH[hs] === thang || hs === thang);
+    if (saoHung && saoManh) {
+      const ma = `${c.sao[0]} (${hs}) ${SINH[hs] === thang ? 'vượng' : 'tướng'} trong tháng ${m.tru.month.chi} (${thang})`;
+      // PK6 cho Bồng, Nhuế dùng an táng và Nhuế dùng chữa bệnh khi có kỳ môn
+      if (saoHung === 2 && ky.length && (chinh || phu) && (tang || (viec.id === 'chuabenh' && c.sao[0] === 'Thiên Nhuế'))) them(c.sao[0], 'ghi', 0, `${ma}. BG kỵ, nhưng PK6 cho dùng việc này khi có kỳ và cửa.`, 'BG, PK6');
+      else if (saoHung === 2) them(`${c.sao[0]} đang mạnh`, 'vua', -8, `${ma}. Sao hung nặng, lúc mạnh thì sách bảo không dùng.`, 'BG');
+      else them(`${c.sao[0]} đang mạnh`, 'nhe', -3, `${ma}. Sao hung nhẹ; có kỳ và cửa thì vẫn dùng được.`, 'BG');
+    } else if (saoManh) { diem += 2; them(`Sao ${SINH[hs] === thang ? 'vượng' : 'tướng'} theo tháng`, 'tot', 2, `${c.sao[0]} (${hs}) trong tháng ${m.tru.month.chi} (${thang}).`, 'BG, CQ36'); }
     if (hm && (chinh || phu)) {
       if (hm === thang || SINH[thang] === hm) { diem += 3; them('Cửa được mùa', 'tot', 3, `Cửa ${c.cua} (${hm}) trong tháng ${thang}.`, 'BG'); }
       else if (KHAC[hm] === thang || KHAC[thang] === hm) them('Cửa trái mùa', 'nhe', -3, `Cửa ${c.cua} (${hm}) trong tháng ${thang}.`, 'BG');
@@ -325,9 +359,11 @@
     }
     diem = Math.max(0, Math.min(100, diem));
     // Sơn nên dùng trong cung: tránh Tuất khi Ất hoặc Bính ở phương Càn
-    let son = sonCuaHuong(c.huong), tranhSon = [];
-    if (c.huong === 'Tây Bắc' && (c.T.includes('Ất') || c.T.includes('Bính'))) { son = ['Càn', 'Hợi']; tranhSon = ['Tuất']; }
-    return { so: c.so, huong: c.huong, cung: c, hang, diem: hang ? diem : 0, kq, cach, ky, chinh, phu, hong, son, tranhSon };
+    let son = sonCuaHuong(c.huong), moSon = [];
+    if (c.huong === 'Tây Bắc' && (c.T.includes('Ất') || c.T.includes('Bính'))) moSon = ['Tuất'];
+    const tranhSon = son.filter(s => moSon.includes(s) || sonTranh[s]).map(s => ({ son: s, vi: (sonTranh[s] || []).concat(moSon.includes(s) ? ['mộ của kỳ'] : []) }));
+    son = son.filter(s => !tranhSon.some(x => x.son === s));
+    return { so: c.so, huong: c.huong, cung: c, hang, diem: hang ? diem : 0, kq, cach, ky, chinh, phu, hong, son, tranhSon, moSon };
   }
 
   // ==================== BÁT TIẾT TAM KỲ (HK8) ====================
@@ -360,13 +396,13 @@
       const k = batTietTamKy(L.idx60(m.tru.year.can, m.tru.year.chi), b.season.tietKhi, m.b.heThong).cung; batTiet = {};
       for (const x of KY) { const h = k[x] === 5 ? null : m.sys.CUNG_META[k[x]].huong; if (h) (batTiet[h] = batTiet[h] || []).push(x); }
     }
-    const huong = m.ds.map(c => xetCung(m, c, viec, g, ngay, tuoi, { toa: c.huong === huongToa, batTiet }));
+    const huong = m.ds.map(c => xetCung(m, c, viec, g, ngay, tuoi, { toa: c.huong === huongToa, sonToa: tc.toa, batTiet }));
     const xep = huong.slice().sort((a, z) => z.hang - a.hang || z.diem - a.diem);
     // Cung quyết định hạng của giờ: tọa và hướng nếu có nhập, không thì hướng tốt nhất
     const batBuoc = [huongToa, tc.huong].filter(Boolean).map(h => huong.find(x => x.huong === h));
     let chinh = xep[0];
     if (batBuoc.length) chinh = batBuoc.slice().sort((a, z) => a.hang - z.hang || a.diem - z.diem)[0];
-    if (tc.toa && chinh.hang && chinh.tranhSon.includes(tc.toa)) { chinh.kq.push({ ten: `Tọa ${tc.toa} là mộ của kỳ`, muc: 'nang', diem: -20, mota: 'Ất hoặc Bính ở phương Càn thì dùng Càn, Hợi và tránh Tuất.', nguon: 'PK2' }); chinh.hang = Math.min(chinh.hang, 1); chinh.diem = Math.max(0, chinh.diem - 20); }
+    if (tc.toa && chinh.hang && chinh.moSon.includes(tc.toa)) { chinh.kq.push({ ten: `Tọa ${tc.toa} là mộ của kỳ`, muc: 'nang', diem: -20, mota: 'Ất hoặc Bính ở phương Càn thì dùng Càn, Hợi và tránh Tuất.', nguon: 'PK2' }); chinh.hang = Math.min(chinh.hang, 1); chinh.diem = Math.max(0, chinh.diem - 20); }
     return { gio, ban: b, m, ngay, xetGio: g, huong, xep, chinh, batBuoc, hang: chinh.hang, diem: chinh.diem, doiBan, viec, bo: ngay.bo || g.bo };
   }
   const gioPhut = ms => { const t = L.tach(ms); return L.p2(t.h) + ':' + L.p2(t.p); };
@@ -381,5 +417,5 @@
     return kq;
   }
 
-  return { capKy, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
+  return { sonKy, VIEC_PHUONG, capKy, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
 }));

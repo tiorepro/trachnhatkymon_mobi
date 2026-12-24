@@ -105,7 +105,7 @@
     const nhan = r.ban.palaces[x.so - 1].patterns;
     o.innerHTML = `<div class="haicot"><div>${laBan(r, x.huong)}<p class="nho" style="text-align:center;margin-top:6px">Nam ở trên. Chạm vào một hướng để xem lý do.</p></div>
       <div><h3 style="margin-top:0">${x.huong}: ${K.HANG[x.hang]}${x.hang ? ', ' + x.diem + ' điểm' : ''}</h3><p style="margin:0">${esc(cauTomTat(r, x))}</p>
-      <div class="hop"><p><b>Sơn nên dùng:</b> ${son}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.join(', ')} vì là mộ của kỳ.` : ''}</p><p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
+      <div class="hop"><p><b>Sơn nên dùng:</b> ${son || 'không có'}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.map(t => `${t.son} (${t.vi.join(', ')})`).join('; ')}.` : ''}</p><p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
       ${x.cach.length ? `<h3>Cách tốt ở hướng này</h3><ul>${x.cach.map(k => `<li><span class="so">${k.diem ? '+' + k.diem : ''}</span><b>${k.ten}</b><br>${k.dk.join('; ')}.${k.hong ? ` Bị phá vì ${k.hong}, không tính.` : k.hop ? ' Hợp việc này.' : ''}${!k.chac ? ' Dị bản của một sách.' : ''} <em>Nguồn: ${k.nguon}</em></li>`).join('')}</ul>` : ''}
       <div class="haicot"><div><h3>Điểm tốt</h3>${tot.length ? `<ul>${tot.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div><div class="xau"><h3>Điểm kỵ</h3>${xau.length ? `<ul>${xau.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div></div>
       ${ghi.length ? `<h3>Ghi chú</h3><ul>${ghi.map(dong).join('')}</ul>` : ''}
@@ -128,7 +128,7 @@
   }
   function phieu(r, x) {
     const g = r.gio, t = r.m.tru, ngayTru = Math.floor((g.hieuDungTu + L.GIO) / L.NGAY) * L.NGAY, c = i => $(i).selectedOptions[0].textContent;
-    return ['TRẠCH NHẬT KỲ MÔN - TIEN.TQN', `Việc: ${r.viec.ten}`, `Thời gian: ${khiNao(g)}`, `Âm lịch: ${am(ngayTru)}, ngày ${t.day.can} ${t.day.chi}, giờ ${t.hour.can} ${t.hour.chi}`, `${r.viec.kieu === 'tai' ? 'Phương' : 'Hướng'}: ${x.huong}, sơn ${x.son.join(', ')}`, `Hạng: ${K.HANG[x.hang]}${x.hang ? ` (${x.diem} điểm)` : ''}`, `Lý do: ${cauTomTat(r, x)}`, `Bàn: ${mota(x)}`, `Cách lập: ${c('optHeThong')}, ${c('optDiCung')}, ${c('optAnCuc')}, ${c('optKyCung')}; ${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}`].join('\n');
+    return ['TRẠCH NHẬT KỲ MÔN - TIEN.TQN', `Việc: ${r.viec.ten}`, `Thời gian: ${khiNao(g)}`, `Âm lịch: ${am(ngayTru)}, ngày ${t.day.can} ${t.day.chi}, giờ ${t.hour.can} ${t.hour.chi}`, `${r.viec.kieu === 'tai' ? 'Phương' : 'Hướng'}: ${x.huong}, sơn ${x.son.join(', ') || 'không có'}`, `Hạng: ${K.HANG[x.hang]}${x.hang ? ` (${x.diem} điểm)` : ''}`, `Lý do: ${cauTomTat(r, x)}`, `Bàn: ${mota(x)}`, `Cách lập: ${c('optHeThong')}, ${c('optDiCung')}, ${c('optAnCuc')}, ${c('optKyCung')}; ${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}`].join('\n');
   }
 
   // ---------- Trang Chọn giờ ----------

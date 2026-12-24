@@ -43,11 +43,19 @@ Trên trang, chọn `chuyen` thì Ký Khôn tự về `khon`, chọn `phi9` thì
 
 Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như sách. Bot luận quẻ có hai cách còn lại: `phudau` là mục Trí Nhuận Pháp của bot, `trietbo` là mục Triết Bổ Pháp. Năm 2027, có đặt nhuận và sách bổ ra cục khác nhau ở 196 trên 365 ngày (lấy lúc 12 giờ).
 
+## Phương kỵ và sao hung (từ 1.7.0)
+
+- `KMLuat.sonKy(chiNăm, chiTháng)` trả về các sơn phạm Tam sát của năm, Tuế phá, Nguyệt phá (Hiệp Kỷ Biện Phương Thư quyển 34). Chỉ xét cho `dongtho`, `nhaptrach`, `antang`. Có tọa thì xét đúng sơn tọa; không có tọa thì loại phương phạm ở chính giữa, còn phương chỉ phạm sơn bên thì trừ điểm và báo sơn cần tránh.
+- Thiên Bồng, Thiên Nhuế, Thiên Anh, Thiên Trụ bị trừ khi mạnh theo tháng (Ngự Định Kỳ Môn Bảo Giám quyển 1), không được cộng điểm.
+- Giờ và ngày tương hình là lỗi nhẹ (Hiệp Kỷ quyển 34).
+
+Mức trừ điểm và cách chia theo phương do app đặt, xem mục Nguồn trong trang Luật.
+
 ## Kiểm thử
 
 ```
-sh tests/chay-het.sh        # 66 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 31 kiểm thử giao diện
+sh tests/chay-het.sh        # 73 kiểm thử lịch, bàn, luật
+npm i jsdom && node tests/ui-test.js   # 34 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.

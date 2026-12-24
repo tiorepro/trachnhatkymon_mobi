@@ -172,4 +172,32 @@ const chon9 = (he, ky) => ({ heThong: he, diCung: 'phi9', kyCung: ky });
 { let sai = 0; for (const [d, cuc, h] of [[1, 1, 1], [1, 1, 10], [-1, 5, 7], [-1, 6, 33]]) { const m = giaBan(d, cuc, L.canChi(h), chon9('lacthu', 'can_khon')); for (const p of TAM) { const t = xetTen(m, p), nen = m.cung[p].cua === CUA0.lacthu[DOI_LT[p]] || m.cung[p].sao[0] === 'Thiên ' + SAO0.lacthu[DOI_LT[p]]; if (t.includes('Phản ngâm') !== nen) sai++; } } kiem('Phi 9 cung: phản ngâm chỉ hạ đúng cung có sao hoặc cửa ở cung đối', !sai); }
 }
 
+// ---------- Bản 1.7.0: phương kỵ (HK34), sao hung (BG), giờ hình ngày ----------
+if (chay(11)) {
+{ const TS = { 'Thân,Tý,Thìn': 'Tỵ,Bính,Ngọ,Đinh,Mùi', 'Tỵ,Dậu,Sửu': 'Dần,Giáp,Mão,Ất,Thìn', 'Dần,Ngọ,Tuất': 'Hợi,Nhâm,Tý,Quý,Sửu', 'Hợi,Mão,Mùi': 'Thân,Canh,Dậu,Tân,Tuất' }, DOI = { 'Tý': 'Ngọ', 'Sửu': 'Mùi', 'Dần': 'Thân', 'Mão': 'Dậu', 'Thìn': 'Tuất', 'Tỵ': 'Hợi' }; for (const k of Object.keys(DOI)) DOI[DOI[k]] = k;
+  let ok = true; for (const nhom in TS) for (const y of nhom.split(',')) for (const t of L.CHI) { const s = K.sonKy(y, t), co = x => Object.keys(s).filter(k => s[k].includes(x)).sort().join(); if (co('Tam sát') !== TS[nhom].split(',').sort().join() || co('Tuế phá') !== DOI[y] || co('Nguyệt phá') !== DOI[t]) ok = false; }
+  kiem('Phương kỵ: Tam sát, Tuế phá, Nguyệt phá đúng sơn ở đủ 12 năm, 12 tháng', ok); }
+{ let bac = 0, toaTy = 0, toaCan = 0, khac = 0, sonLot = 0, dongBac = 0, saoSai = 0, bong = 0, mua = 0, tangGhi = 0, hinhGio = 0, hinhSai = 0, n = 0;
+  for (let d = 0; d < 330; d += 5) for (const g of L.gioTrongNgay(L.msNgay(2026, 2, 10) + d * L.NGAY)) { n++;
+    for (const he of ['hado', 'lacthu']) { const o = { heThong: he, diCung: 'chuyen', anCuc: 'trinhuan', kyCung: 'khon' }, t = (viec, toa) => ({ viec, tuoi: [], toa });
+      const a = K.xetMotGio(g, o, t('dongtho')), b = a.huong.find(x => x.huong === 'Bắc'), db = a.huong.find(x => x.huong === 'Đông Bắc');
+      if (b.hang || !b.kq.some(k => /^Phương phạm Tam sát, Tuế phá/.test(k.ten))) bac++;
+      if (db.son.includes('Sửu') || !db.son.includes('Cấn')) dongBac++;
+      const ky = K.sonKy(a.m.tru.year.chi, a.m.tru.month.chi); if (a.huong.some(x => x.son.some(s => ky[s]) || x.son.length + x.tranhSon.length !== 3)) sonLot++;
+      const ty = K.xetMotGio(g, o, t('nhaptrach', 'Tý')); if (ty.hang || !ty.chinh.kq.some(k => /^Tọa phạm Tam sát/.test(k.ten))) toaTy++;
+      const can = K.xetMotGio(g, o, t('antang', 'Cấn')).huong.find(x => x.huong === 'Đông Bắc'); if (can.kq.some(k => /phạm|sơn kỵ/.test(k.ten))) toaCan++;
+      const kt = K.xetMotGio(g, o, t('khaitruong')); if (kt.huong.some(x => x.kq.some(k => /^Phương/.test(k.ten)) || x.tranhSon.some(s => s.vi.some(v => v !== 'mộ của kỳ')))) khac++;
+      const th = a.m.tru.month.chi; for (const x of kt.huong) { const s = x.cung.sao[0], hung = ['Thiên Bồng', 'Thiên Nhuế', 'Thiên Anh', 'Thiên Trụ'].includes(s), cong = x.kq.some(k => /^Sao (vượng|tướng)/.test(k.ten)), tru = x.kq.find(k => k.ten === s + ' đang mạnh');
+        if (hung && cong) saoSai++; if (!hung && tru) saoSai++;
+        if (s === 'Thiên Bồng') { const manh = ['Hợi', 'Tý', 'Dần', 'Mão'].includes(th); bong++; if (!!tru !== manh || (tru && tru.diem !== -8)) mua++; } }
+      if (K.xetMotGio(g, o, t('antang')).huong.some(x => ['Thiên Bồng', 'Thiên Nhuế'].includes(x.cung.sao[0]) && x.ky.length && (x.chinh || x.phu) && x.kq.some(k => /đang mạnh/.test(k.ten)))) tangGhi++;
+      const h = a.xetGio.kq.some(k => k.ten === 'Giờ hình ngày'), D = a.m.tru.day.chi, G = a.m.tru.hour.chi; if (h) hinhGio++; if (h !== (D !== G && (K.hinh(D, G) || K.hinh(G, D)))) hinhSai++; } }
+  kiem('Động thổ năm Ngọ: phương Bắc luôn bị loại, phương Đông Bắc còn Cấn và tránh Sửu', !bac && !dongBac && !sonLot, `${n} giờ`);
+  kiem('Có tọa thì xét đúng sơn: tọa Tý năm Ngọ bị loại, tọa Cấn không bị vạ lây', !toaTy && !toaCan);
+  kiem('Phương kỵ chỉ xét cho động thổ, nhập trạch, an táng', !khac);
+  kiem('Sao hung không bao giờ được cộng điểm; Thiên Bồng chỉ bị trừ ở tháng Hợi, Tý, Dần, Mão', !saoSai && !mua && bong > 100, `${bong} lượt Thiên Bồng`);
+  kiem('An táng: Bồng, Nhuế có kỳ và cửa thì chỉ ghi chú, không trừ', !tangGhi);
+  kiem('Giờ hình ngày: đúng cặp tương hình, giờ trùng chi ngày không tính', hinhGio > 0 && !hinhSai, `${hinhGio} giờ`); }
+}
+
 console.log(ghi.join('\n')); console.log(`\n${dat} đạt, ${hong} hỏng`); process.exitCode = hong ? 1 : 0;

@@ -3,6 +3,7 @@
   'use strict';
   const K = root.KMLuat;
   const bang = (dau, dong) => `<ul>${dong.map(d => `<li><b>${d[0]}</b><br>${d[1]}${d[2] ? ` <em>${d[2]}</em>` : ''}</li>`).join('')}</ul>`;
+  const THAY = 'Từ kinh nghiệm và kiến thức riêng của Thầy', DG = 'App diễn giải';
   root.KMNoiDung = [
     ['App chọn giờ thế nào', `<p>Kỳ Môn chủ yếu chọn giờ và hướng, còn ngày phải tốt trước. App đi theo thứ tự đó: loại ngày xấu, loại giờ xấu, lập bàn cho từng giờ còn lại, rồi xét cả tám hướng.</p>
       <p>Mỗi hướng cần có cửa hợp việc. Có thêm kỳ (Ất, Bính, Đinh) và cách tốt thì lên hạng. Phạm điều kỵ thì xuống hạng hoặc bị loại.</p>` + bang(0, [
@@ -27,22 +28,28 @@
       ['Loại ngày', 'Ngày phá tháng, ngày tứ phế, ngày xung tuổi; ngày xung năm với việc lớn.', 'HK33, HK34, TCX'],
       ['Loại giờ', 'Ngũ bất ngộ (riêng an táng chỉ hạ), can giờ nhập mộ, giờ phá ngày, giờ xung tuổi.', 'BG, PK2, PK6, CQ4, HK34'],
       ['Lỗi nặng', 'Phục ngâm, phản ngâm khi không có kỳ và cửa che, giờ Kỷ Sửu, giờ xung tháng hoặc năm với việc lớn.', 'BG, PK6, CQ4, HK34'],
+      ['Lỗi nhẹ', 'Giờ và ngày tương hình.', 'HK34'],
       ['Lỗi vừa', 'Thiên võng (giờ can Quý), phản ngâm có che, can giờ khắc cửa Khai khi mở hàng, triệt lộ và tuần không khi xuất hành, bàn đổi giữa giờ.', 'BG, PK6, HK34, TCX'],
       ['Được cộng', 'Can ngày vượng hoặc tướng theo tháng, ngày giờ hợp tuổi, Thiên phụ thời.', 'HK34, TCX, PK6']])],
     ['Hướng bị loại hoặc bị hạ', bang(0, [
+      ['Phương kỵ khi động thổ, nhập trạch, an táng', 'Tam sát của năm (năm Dần Ngọ Tuất ở Bắc, Thân Tý Thìn ở Nam, Tỵ Dậu Sửu ở Đông, Hợi Mão Mùi ở Tây, mỗi năm chiếm năm sơn), Tuế phá và Nguyệt phá (sơn đối với chi năm, chi tháng). Có nhập tọa thì xét đúng sơn tọa, phạm là loại. Không nhập tọa thì loại phương nào phạm ở chính giữa; phương chỉ phạm ở sơn bên thì vẫn dùng được, trừ 3 điểm và app báo sơn cần tránh. Cách chia theo phương là app diễn giải. Chưa xét Tam sát của tháng.', 'HK34'],
       ['Loại hướng', 'Thanh Long đào tẩu (Ất trên Tân), Bạch Hổ xương cuồng (Tân trên Ất), Đằng Xà yêu kiều (Quý trên Đinh), Chu Tước đầu giang (Đinh trên Quý).', 'BG, PK6, CQ4'],
       ['Lỗi nặng', 'Bạch nhập Huỳnh, Huỳnh nhập Bạch, đại cách, tiểu cách, hình cách, phục cung, phi cung, phục can, phi can, kích hình, kỳ nhập mộ, cửa bức; hướng không vong khi xuất hành; cung tọa không vong hoặc gặp Bạch Hổ, Đằng Xà, Huyền Vũ.', 'BG, PK2, PK6, TCX'],
+      ['Sao hung lúc mạnh', 'Thiên Bồng, Thiên Nhuế mạnh theo tháng là lỗi vừa, Thiên Anh, Thiên Trụ là lỗi nhẹ. Sao mạnh khi tháng cùng hành với sao hoặc được sao sinh. Sao yếu thì hết hung nên không trừ. PK6 cho dùng Bồng, Nhuế khi an táng và Nhuế khi chữa bệnh nếu có kỳ và cửa, nên hai trường hợp đó chỉ ghi chú. Mức vừa, nhẹ do app đặt; riêng BG nói Bồng lúc mạnh thì tuyệt đối không dùng.', 'BG, PK6'],
       ['Lỗi vừa', 'Không vong với việc khác, Câu Trận hoặc Bạch Hổ, Canh trên can giờ, tháng, năm.', 'BG, PK6'],
       ['Lỗi nhẹ', 'Cung chế cửa, cửa trái mùa, thần xấu còn lại.', 'BG, PK6']])],
     ['Cách tốt', '<p>Cách tốt chỉ được tính khi hướng đó không phạm mộ, hình, bức (PK6). Dạng nhiều sách cùng nhận được 6 điểm, hợp việc được 10; dị bản của một sách được 3 hoặc 5 và không đủ để lên Thượng cát.</p>' + bang(0, Object.entries(K.mota7).map(([a, b]) => [a, b + '.'])) +
       '<p>Vân độn, Hổ độn và một dạng Tam kỳ đắc sử đều dùng Ất trên Tân, cũng là Thanh Long đào tẩu. App theo Bảo Giám: loại hướng đó, chỉ ghi tên cách để biết.</p>'],
-    ['Chỗ app diễn giải cho Hà Đồ', '<p>Sách viết luật cho Lạc Thư. Khi chọn Hà Đồ, app chuyển luật như sau. Đây là diễn giải của app, không có sách nào đã đọc xác nhận.</p>' + bang(0, [
-      ['Mộ và kích hình', 'Tính theo địa chi, không theo số cung. Ất mộ ở Mùi nên rơi cung 4 (Tây Nam), Bính ở Tuất cung 6, Đinh ở Sửu cung 8. Kích hình khớp bảng sẵn có của bot.'],
-      ['Cửa bức', 'Dùng ngũ hành cửa và cung của hệ Hà Đồ trong bot: Khai Thủy, Sinh Mộc, Đỗ Hỏa, Tử Kim. Hành cung: Khảm 1 Dương Thủy, Khôn 2 Âm Hỏa đới Thổ, Chấn 3 Dương Mộc, Tốn 4 Âm Kim, Càn 6 Âm Kim đới Thủy, Ly 7 Dương Hỏa, Cấn 8 Âm Mộc, Đoài 9 Dương Kim. Cung có hành đới thì xét khắc theo hành chính, tức Khôn là Thổ, Càn là Kim; hành còn lại chỉ ghi kèm.'],
-      ['Phong, Long, Vân, Hổ độn', 'Giữ theo tên quái: Tốn 4, Khảm 1, Khôn 2, Cấn 8.'],
-      ['Phản ngâm', 'Lấy cung đối của hệ đang chọn.'],
-      ['Bát tiết tam kỳ', 'Khởi ở cung cùng phương với sách (Hạ Chí khởi ở Nam, là Ly 7), rồi phi theo số cung Hà Đồ.'],
-      ['Hành của sao', 'Lạc Thư dùng hành của sách (Phụ Mộc, Nhậm Thổ). Sách nói chín sao lấy hành theo quái của cung gốc, nên Hà Đồ lấy theo cung gốc Hà Đồ: Bồng Thủy, Nhuế Thổ, Xung Mộc, Phụ Kim, Cầm Thổ, Tâm Kim, Anh Hỏa, Nhậm Mộc, Trụ Kim. Chỉ ảnh hưởng 2 điểm.']])],
+    ['Hệ Hà Đồ: phần của Thầy và phần app diễn giải', '<p>Hà Đồ là hệ riêng của Thầy, song song với Lạc Thư. Sách chỉ viết luật cho Lạc Thư, nên không có sách nào để đối chiếu phần này.</p><p><b>Quy ước của Thầy</b></p>' + bang(0, [
+      ['Phương và hành của cung', 'Khảm 1 Bắc, Dương Thủy. Khôn 2 Đông Nam, Âm Hỏa đới Thổ. Chấn 3 Đông, Dương Mộc. Tốn 4 Tây Nam, Âm Kim. Càn 6 Tây Bắc, Âm Kim đới Thủy. Ly 7 Nam, Dương Hỏa. Cấn 8 Đông Bắc, Âm Mộc. Đoài 9 Tây, Dương Kim.', THAY],
+      ['Hành chính và hành đới', 'Xét khắc theo hành chính, tức Khôn là Thổ, Càn là Kim; hành còn lại chỉ ghi kèm.', THAY],
+      ['Hành của cửa', 'Theo cặp số Hà Đồ: Hưu, Khai Thủy; Cảnh, Đỗ Hỏa; Thương, Sinh Mộc; Kinh, Tử Kim.', THAY],
+      ['Ký Khôn khi chọn Phi Toàn Bàn (9 cung)', 'Đi cùng Âm Dương Khôn. Lý do app nêu: Cấn 8 của Hà Đồ thuộc Mộc, chỉ Khôn 2 thuộc Thổ.', THAY + ', Thầy chọn theo gợi ý của app']]) + '<p><b>App tự diễn giải để dùng luật của sách</b></p>' + bang(0, [
+      ['Mộ và kích hình', 'Tính theo địa chi, không theo số cung. Ất mộ ở Mùi nên rơi cung 4 (Tây Nam), Bính ở Tuất cung 6, Đinh ở Sửu cung 8. Kích hình khớp bảng sẵn có của bot.', DG],
+      ['Phong, Long, Vân, Hổ độn', 'Giữ theo tên quái: Tốn 4, Khảm 1, Khôn 2, Cấn 8.', DG],
+      ['Phản ngâm', 'Lấy cung đối của hệ đang chọn.', DG],
+      ['Bát tiết tam kỳ', 'Khởi ở cung cùng phương với sách (Hạ Chí khởi ở Nam, là Ly 7), rồi phi theo số cung Hà Đồ.', DG],
+      ['Hành của sao', 'Bảo Giám nói chín sao lấy hành theo quái của cung gốc, nên Hà Đồ lấy theo cung gốc Hà Đồ: Bồng Thủy, Nhuế Thổ, Xung Mộc, Phụ Kim, Cầm Thổ, Tâm Kim, Anh Hỏa, Nhậm Mộc, Trụ Kim. Lạc Thư dùng hành của sách (Phụ Mộc, Nhậm Thổ). Dùng để xét sao mạnh yếu theo tháng.', DG + ', cách lấy hành theo BG']])],
     ['Chỗ app diễn giải cho Phi Toàn Bàn (9 cung)', '<p>Pháp Khiếu cho sẵn bảng 60 giờ nhưng không vẽ đủ từng bàn. App dựng quy tắc từ lời sách rồi dò ngược với bảng. Những chỗ dưới đây là cách hiểu khớp bảng nhất, chưa phải lời sách nói thẳng.</p>' + bang(0, [
       ['Trực sử rơi cung 5', 'Cửa trực sử đứng ở giữa, bảy cửa kia bay tiếp. Dư một cung không có cửa (cung 4 khi dương độn, cung 6 khi âm độn) và app không chọn hướng đó. Các hướng còn lại vẫn dùng được.'],
       ['Tuần thủ ở cung 5', 'Mượn cửa của cung ký. Giờ nào trực sử lại về cung 5 thì tám cửa ở nguyên chỗ, tính là phục ngâm.'],
@@ -72,7 +79,16 @@
       ['Phi Toàn Bàn (8 cung)', 'Giống hệt bot, nhưng khác bảng của Pháp Khiếu: riêng cục Dương 1 lệch 32 trên 60 giờ khi so các cách theo can.', 'PK7'],
       ['Chưa có sách kiểm chứng', 'Hà Đồ ở mọi cách an, và Dương Cấn - Âm Khôn khi dùng Chuyển Bàn. App chỉ kiểm được rằng bàn đúng quy tắc của bot.'],
       ['Không ai chứng minh được', 'Hiệu quả thực tế của giờ được chọn. Ví dụ ứng nghiệm trong sách là lời người viết.']])],
-    ['Nguồn', bang(0, [
-      ['BG', 'Ngự Định Kỳ Môn Bảo Giám, quyển 1.'], ['PK', 'Kỳ Môn Pháp Khiếu, quyển 1, 2, 6, 7, 8.'], ['CQ', 'Kỳ Môn Chỉ Quy, quyển 3, 4, 36; quyển 35 đọc tóm tắt.'], ['HK', 'Hiệp Kỷ Biện Phương Thư, quyển 8, 33, 34.'], ['TCX', 'Trương Chí Xuân, bài giảng về Kỳ Môn và trạch cát.']]) + '<p>Số đi sau ký hiệu là số quyển. Các sách đều đọc qua bản gõ lại trên mạng, chưa đối chiếu bản giấy.</p>']
+    ['Nguồn', '<p><b>Từ sách và tài liệu</b></p>' + bang(0, [
+      ['BG', 'Ngự Định Kỳ Môn Bảo Giám (御定奇門寶鑑, đời Thanh), quyển 1, gồm phàm lệ, thích nghĩa và Yên Ba Điếu Tẩu Ca. Dùng cho lập bàn xoay, đặt nhuận, cách tốt xấu, cửa bức, sao mạnh yếu và sao hung.'],
+      ['PK', 'Kỳ Môn Pháp Khiếu (奇門法竅, đời Thanh). Quyển 6: cửa, sao, thần cho từng việc và điều kiện các cách. Quyển 2: kỳ nhập mộ, chọn sơn, xuất hành. Quyển 7, 8: bảng 60 giờ của bàn phi. Quyển 1: đọc tóm tắt.'],
+      ['CQ', 'Kỳ Môn Chỉ Quy (奇門旨歸, Chu Hạo Văn, tựa năm 1883). Quyển 3, 4: điều kiện các cách. Quyển 35: việc hợp và kỵ của tám cửa, chín sao. Quyển 36: sao theo tháng.'],
+      ['HK', 'Hiệp Kỷ Biện Phương Thư (協紀辨方書, đời Thanh). Quyển 8: Bát tiết tam kỳ. Quyển 33: tuổi. Quyển 34: ngày vượng tướng, giờ phá, giờ hình, tuần không, Tam sát, Tuế phá, Nguyệt phá.'],
+      ['TCX', 'Trương Chí Xuân, bài giảng “Kỳ Môn và trạch cát”, bản học viên đăng năm 2007. Dùng cho tọa, thần địa bàn và 9 bàn mẫu có ngày giờ thật.']]) + '<p>Số đi sau ký hiệu là số quyển. Các sách đều đọc qua bản gõ lại trên mạng, chưa đối chiếu bản giấy.</p><p><b>Từ kiến thức của Thầy</b></p>' + bang(0, [
+      [THAY, 'Hệ Hà Đồ: phương và hành của cung, hành chính và hành đới, hành của cửa, cặp Ký Khôn với Phi Toàn Bàn (9 cung). Xem mục Hệ Hà Đồ.']]) + '<p><b>App tự đặt hoặc tự diễn giải</b></p>' + bang(0, [
+      ['Điểm và hạng', 'Thang 0 đến 100, mức trừ của lỗi nặng, vừa, nhẹ và năm hạng. Sách chỉ nói tốt xấu, không cho điểm.'],
+      ['Áp luật sách sang Hà Đồ', 'Mộ, kích hình, các độn, phản ngâm, Bát tiết tam kỳ và hành của sao. Xem mục Hệ Hà Đồ.'],
+      ['Phi Toàn Bàn (9 cung)', 'Các chỗ sách không nói thẳng, ghi ở mục riêng.'],
+      ['Các chỗ có chữ suy luận hoặc diễn giải', 'Ví dụ cửa cho việc chữa bệnh, cách định cung của lộc, mã, quý nhân.']])]
   ];
 }(typeof globalThis !== 'undefined' ? globalThis : this));
