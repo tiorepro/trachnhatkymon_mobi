@@ -96,7 +96,7 @@ if (chay(6)) {
 { const s = giaBan(1, 1, 'Bính Dần').sys, buc = []; for (const cua of ['Khai', 'Kinh', 'Hưu', 'Sinh', 'Tử', 'Cảnh', 'Thương', 'Đỗ']) for (let p = 1; p <= 9; p++) if (p !== 5 && { 'Mộc': 'Thổ', 'Thổ': 'Thủy', 'Thủy': 'Hỏa', 'Hỏa': 'Kim', 'Kim': 'Mộc' }[s.NGU_HANH_MON[cua]] === s.CUNG_META[p].hanh) buc.push(cua + p);
   kiem('Cửa bức ở Lạc Thư đúng bảng của sách', buc.sort().join() === ['Khai3', 'Khai4', 'Kinh3', 'Kinh4', 'Hưu9', 'Sinh1', 'Tử1', 'Cảnh6', 'Cảnh7', 'Thương2', 'Thương8', 'Đỗ2', 'Đỗ8'].sort().join(), buc.join(' ')); }
 { const s = giaBan(1, 1, 'Bính Dần', { heThong: 'hado' }).sys, M = s.CUNG_META, TAM8 = [1, 2, 3, 4, 6, 7, 8, 9];
-  kiem('Hà Đồ: hành cung đúng bảng người dùng chốt', TAM8.map(p => M[p].day).join() === 'Dương Thủy,Âm Hỏa đới Thổ,Dương Mộc,Âm Kim,Âm Kim đới Thủy,Dương Hỏa,Âm Mộc,Dương Kim' && TAM8.every(p => M[p].day.includes(M[p].hanh)));
+  kiem('Hà Đồ: hành cung đúng bảng người dùng chốt', TAM8.map(p => M[p].day).join() === 'Dương Thủy,Âm Hỏa đới Thổ,Dương Mộc,Âm Kim,Âm Kim đới Thủy,Dương Hỏa,Âm Mộc,Dương Kim' && TAM8.every(p => M[p].day.includes(M[p].hanh)) && M[2].hanh === 'Thổ' && M[6].hanh === 'Kim');
   kiem('Hà Đồ: tám cửa đều cùng hành chính hoặc hành đới với cung gốc', TAM8.every(p => M[p].day.includes(s.NGU_HANH_MON[s.MON_THEO_CUNG[p]])));
   kiem('Hà Đồ: hành sao là hành chính của cung gốc', [...TAM8, 5].every(p => s.NGU_HANH_SAO[s.SAO_THEO_CUNG[p]] === M[p].hanh));
   const l = giaBan(1, 1, 'Bính Dần').sys, SACH = { 'Thiên Bồng': 'Thủy', 'Thiên Nhuế': 'Thổ', 'Thiên Xung': 'Mộc', 'Thiên Phụ': 'Mộc', 'Thiên Cầm': 'Thổ', 'Thiên Tâm': 'Kim', 'Thiên Trụ': 'Kim', 'Thiên Nhậm': 'Thổ', 'Thiên Anh': 'Hỏa' };

@@ -96,7 +96,7 @@
       const T = [p.thienCanBan].concat(p.thienBanDongCung ? [trung] : []).filter(Boolean);
       const D = [p.diaBan].concat(p.cung === ky && !phi9 ? [trung] : []).filter(Boolean);
       cung[p.cung] = {
-        so: p.cung, ten: p.ten, huong: p.huong, hanh: p.hanh, day: sys.CUNG_META[p.cung].day || p.hanh, T, D, sao: [p.thienBan].concat(p.thienBanDongCung ? ['Thiên Cầm'] : []).filter(Boolean),
+        so: p.cung, ten: p.ten, huong: p.huong, hanh: p.hanh, day: sys.CUNG_META[p.cung].day || p.hanh, hanhGhi: /đới/.test(sys.CUNG_META[p.cung].day) ? `${sys.CUNG_META[p.cung].day}, hành chính ${p.hanh}` : sys.CUNG_META[p.cung].day || p.hanh, T, D, sao: [p.thienBan].concat(p.thienBanDongCung ? ['Thiên Cầm'] : []).filter(Boolean),
         cua: p.batMon, than: p.batThan, vong: p.khongVong.active, chi: CHI.filter(c => sys.CHI_CUNG[c] === p.cung), kyGui: p.cung === ky && !phi9
       };
     }
@@ -264,8 +264,8 @@
     for (const [k, mo] of [['Ất', 'Mùi'], ['Bính', 'Tuất'], ['Đinh', 'Sửu']]) if (c.T.includes(k) && c.chi.includes(mo)) { them('Kỳ nhập mộ', 'nang', -20, `${k} đến cung có ${mo} là mộ.${k === 'Đinh' ? ' Lời chú trong BG lấy Càn, app theo PK6 và PK7.' : ''}`, 'BG, PK2, PK6'); hong = 'nhập mộ'; }
     // Cửa bức, cửa bị chế
     const hm = m.sys.NGU_HANH_MON[c.cua];
-    if (hm && KHAC[hm] === c.hanh) { them('Cửa bức', 'nang', -20, `Cửa ${c.cua} (${hm}) khắc cung ${c.ten} (${c.day}).`, 'BG, PK6'); hong = 'cửa bức'; }
-    else if (hm && KHAC[c.hanh] === hm) them('Cung chế cửa', 'nhe', -3, `Cung ${c.ten} (${c.day}) khắc cửa ${c.cua} (${hm}).`, 'BG');
+    if (hm && KHAC[hm] === c.hanh) { them('Cửa bức', 'nang', -20, `Cửa ${c.cua} (${hm}) khắc cung ${c.ten} (${c.hanhGhi}).`, 'BG, PK6'); hong = 'cửa bức'; }
+    else if (hm && KHAC[c.hanh] === hm) them('Cung chế cửa', 'nhe', -3, `Cung ${c.ten} (${c.hanhGhi}) khắc cửa ${c.cua} (${hm}).`, 'BG');
     // Không vong
     if (c.vong) {
       if (tang) them('Không vong', 'ghi', 0, 'Cung trống theo tuần của giờ; sách không kỵ khi táng.', 'HK34');

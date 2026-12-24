@@ -28,10 +28,10 @@
   const SYS_HADO = {
     name: 'hado',
     // [TRẠCH NHẬT] Hành cung theo bảng Hà Đồ người dùng chốt 24/12/2026: Khôn 2 Âm Hỏa đới Thổ, Càn 6 Âm Kim đới Thủy.
-    // 'hanh' là hành chính, dùng khi xét sinh khắc; 'day' là tên đầy đủ để hiện ra.
+    // 'hanh' là hành chính, dùng khi xét sinh khắc (Khôn lấy Thổ, Càn lấy Kim); 'day' là tên đầy đủ để hiện ra.
     CUNG_META: {
       1: { ten: 'Khảm', huong: 'Bắc',       hanh: 'Thủy', day: 'Dương Thủy' },
-      2: { ten: 'Khôn', huong: 'Đông Nam',  hanh: 'Hỏa', day: 'Âm Hỏa đới Thổ' }, 
+      2: { ten: 'Khôn', huong: 'Đông Nam',  hanh: 'Thổ', day: 'Âm Hỏa đới Thổ' }, 
       3: { ten: 'Chấn', huong: 'Đông',      hanh: 'Mộc', day: 'Dương Mộc' },
       4: { ten: 'Tốn',  huong: 'Tây Nam',   hanh: 'Kim', day: 'Âm Kim' }, 
       5: { ten: 'Trung Cung', huong: 'Trung tâm', hanh: 'Thổ', day: 'Thổ' },
@@ -42,7 +42,7 @@
     },
     SAO_THEO_CUNG: { 1:'Thiên Bồng', 2:'Thiên Nhuế', 3:'Thiên Xung', 4:'Thiên Phụ', 5:'Thiên Cầm', 6:'Thiên Tâm', 7:'Thiên Anh', 8:'Thiên Nhậm', 9:'Thiên Trụ' },
     // [TRẠCH NHẬT] Hành sao lấy theo hành chính của cung gốc, đúng cách của sách (Yên Ba Điếu Tẩu Ca: chín sao theo tám quái).
-    NGU_HANH_SAO: { 'Thiên Bồng':'Thủy','Thiên Nhuế':'Hỏa','Thiên Xung':'Mộc','Thiên Phụ':'Kim','Thiên Cầm':'Thổ','Thiên Tâm':'Kim','Thiên Trụ':'Kim','Thiên Nhậm':'Mộc','Thiên Anh':'Hỏa' },
+    NGU_HANH_SAO: { 'Thiên Bồng':'Thủy','Thiên Nhuế':'Thổ','Thiên Xung':'Mộc','Thiên Phụ':'Kim','Thiên Cầm':'Thổ','Thiên Tâm':'Kim','Thiên Trụ':'Kim','Thiên Nhậm':'Mộc','Thiên Anh':'Hỏa' },
     MON_THEO_CUNG: { 1:'Hưu', 2:'Đỗ', 3:'Thương', 4:'Tử', 5:'', 6:'Khai', 7:'Cảnh', 8:'Sinh', 9:'Kinh' },
     NGU_HANH_MON: { 'Hưu':'Thủy','Sinh':'Mộc','Thương':'Mộc','Đỗ':'Hỏa','Cảnh':'Hỏa','Tử':'Kim','Kinh':'Kim','Khai':'Thủy' },
     VONG_QUAY: [1, 8, 3, 2, 7, 4, 9, 6],
