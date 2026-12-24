@@ -94,6 +94,7 @@
   }
 
   // ---------- Khối chi tiết của một giờ ----------
+  const NHAN_DT = { cung: 'Đồng thuận (cùng cục)', khac: 'Đồng thuận (khác cục)' }, nhanDt = k => k ? `<p><span class="nhan-dt ${k}">${NHAN_DT[k]}</span></p>` : '';
   const TEN_CUC = { trinhuan: 'Có đặt nhuận', phudau: 'Sách bổ', trietbo: 'Triết Bổ' };
   function veChiTiet(o, r, chon, tc, dang) {
     const x = r.huong.find(h => h.huong === dang) || r.chinh, t = r.m.tru, cc = p => p.can + ' ' + p.chi, g = r.gio;
@@ -101,11 +102,12 @@
     const xau = x.kq.concat(r.xetGio.kq, r.ngay.kq).filter(k => k.muc !== 'tot' && !(k.muc === 'ghi' && !k.diem)), ghi = x.kq.concat(r.xetGio.kq, r.ngay.kq).filter(k => k.muc === 'ghi' && !k.diem);
     const thuTu = { loai: 0, nang: 1, vua: 2, nhe: 3, ghi: 4 }; xau.sort((a, b) => thuTu[a.muc] - thuTu[b.muc]);
     const dc = K.doiChieuCuc(g.giua, g.hieuDungGiua), cuc = (r.m.isDuong ? 'Dương ' : 'Âm ') + r.ban.ju.soCuc, theoSach = chon.anCuc === 'trinhuan', kia = ['trinhuan', 'phudau', 'trietbo'].filter(k => k !== chon.anCuc).map(k => `${TEN_CUC[k]} ra ${dc[k]}${k === 'trinhuan' && dc.nhuan ? ' (kỳ nhuận)' : ''}`).join(', '), tn = L.triNhuan(g.hieuDungGiua);
+    const dt = x.hang ? K.dongThuanCuc(g, chon, tc, x.huong) : '', cauDt = dt ? `Có đặt nhuận (${dc.trinhuan}) và Sách bổ (${dc.phudau}) cùng cho ${r.batBuoc.length > 1 && r.batBuoc.includes(x) ? 'tọa và hướng đã chọn' : r.viec.kieu === 'tai' ? 'phương này' : 'hướng này'} từ hạng Khá trở lên` : '';
     const son = x.son.map(s => `${s} (${K.doCuaSon(s)}° đến ${(K.doCuaSon(s) + 15) % 360}°)`).join(', ');
     const nhan = r.ban.palaces[x.so - 1].patterns;
     o.innerHTML = `<div class="haicot"><div>${laBan(r, x.huong)}<p class="nho" style="text-align:center;margin-top:6px">Nam ở trên. Chạm vào một hướng để xem lý do.</p></div>
-      <div><h3 style="margin-top:0">${x.huong}: ${K.HANG[x.hang]}${x.hang ? ', ' + x.diem + ' điểm' : ''}</h3><p style="margin:0">${esc(cauTomTat(r, x))}</p>
-      <div class="hop"><p><b>Sơn nên dùng:</b> ${son || 'không có'}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.map(t => `${t.son} (${t.vi.join(', ')})`).join('; ')}.` : ''}</p>${x.canhBao.length ? `<p class="canhbao"><b>Cảnh báo phương:</b> ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => esc(k.mota)).join(' ')}</p>` : ''}<p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${x.cat ? `<p class="canhbao"><b>Chỉ dùng ${khoang(x.cat)}.</b> ${K.cauCat(x.cat)}</p>` : x.hang && r.chinh.cat && !r.batBuoc.length ? '<p>Hướng này dùng được cả giờ.</p>' : ''}${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
+      <div><h3 style="margin-top:0">${x.huong}: ${K.HANG[x.hang]}${x.hang ? ', ' + x.diem + ' điểm' : ''}</h3>${nhanDt(dt)}<p style="margin:0">${esc(cauTomTat(r, x))}</p>
+      <div class="hop"><p><b>Sơn nên dùng:</b> ${son || 'không có'}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.map(t => `${t.son} (${t.vi.join(', ')})`).join('; ')}.` : ''}</p>${x.canhBao.length ? `<p class="canhbao"><b>Cảnh báo phương:</b> ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => esc(k.mota)).join(' ')}</p>` : ''}<p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${dt ? `<p><b>${NHAN_DT[dt]}:</b> ${cauDt}.${dt === 'cung' ? ' Hai cách ra cùng một bàn nên đồng ý là đương nhiên.' : ' Hai bàn khác nhau mà vẫn cùng tốt.'}</p>` : ''}${x.cat ? `<p class="canhbao"><b>Chỉ dùng ${khoang(x.cat)}.</b> ${K.cauCat(x.cat)}</p>` : x.hang && r.chinh.cat && !r.batBuoc.length ? '<p>Hướng này dùng được cả giờ.</p>' : ''}${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
       ${x.cach.length ? `<h3>Cách tốt ở hướng này</h3><ul>${x.cach.map(k => `<li><span class="so">${k.diem ? '+' + k.diem : ''}</span><b>${k.ten}</b><br>${k.dk.join('; ')}.${k.hong ? ` Bị phá vì ${k.hong}, không tính.` : k.hop ? ' Hợp việc này.' : ''}${!k.chac ? ' Dị bản của một sách.' : ''} <em>Nguồn: ${k.nguon}</em></li>`).join('')}</ul>` : ''}
       <div class="haicot"><div><h3>Điểm tốt</h3>${tot.length ? `<ul>${tot.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div><div class="xau"><h3>Điểm kỵ</h3>${xau.length ? `<ul>${xau.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div></div>
       ${ghi.length ? `<h3>Ghi chú</h3><ul>${ghi.map(dong).join('')}</ul>` : ''}
@@ -122,17 +124,24 @@
       o.querySelector('.dt').innerHTML = `<div class="hop"><p><b>${n} trên ${ds.length}</b> tổ hợp của bốn mục chọn cũng cho ${x.huong} từ hạng Khá trở lên trong giờ này.</p><div class="nhat" aria-hidden="true">${ds.map(k => `<i class="h${k.hang}"></i>`).join('')}</div><details><summary>Xem từng tổ hợp</summary><ul>${ds.map(k => `<li><span class="so">${k.hang ? k.diem : ''}</span>${ten(k)}: <b>${K.HANG[k.hang]}</b></li>`).join('')}</ul></details></div>`;
     };
     o.querySelector('[data-lam=chep]').onclick = async e => {
-      const n = e.currentTarget, txt = phieu(r, x);
+      const n = e.currentTarget, txt = phieu(r, x, dt && `${NHAN_DT[dt]}: ${cauDt}`);
       try { await navigator.clipboard.writeText(txt); n.textContent = 'Đã chép'; } catch (er) { o.querySelector('.dt').innerHTML = `<textarea readonly rows="12" style="width:100%;font:inherit;font-size:16px;padding:10px;color:inherit;background:var(--mat);border:1px solid var(--vien);border-radius:10px">${esc(txt)}</textarea>`; const a = o.querySelector('textarea'); a.focus(); a.select(); }
     };
   }
-  function phieu(r, x) {
+  function phieu(r, x, dongThuan) {
     const g = r.gio, t = r.m.tru, ngayTru = Math.floor((g.hieuDungTu + L.GIO) / L.NGAY) * L.NGAY, c = i => $(i).selectedOptions[0].textContent;
-    return ['TRẠCH NHẬT KỲ MÔN - TIEN.TQN', `Việc: ${r.viec.ten}`, `Thời gian: ${khung(g, x.cat)}`, ...(x.cat ? [`Lưu ý: ${K.cauCat(x.cat)}`] : []), `Âm lịch: ${am(ngayTru)}, ngày ${t.day.can} ${t.day.chi}, giờ ${t.hour.can} ${t.hour.chi}`, `${r.viec.kieu === 'tai' ? 'Phương' : 'Hướng'}: ${x.huong}, sơn ${x.son.join(', ') || 'không có'}`, `Hạng: ${K.HANG[x.hang]}${x.hang ? ` (${x.diem} điểm)` : ''}`, `Lý do: ${cauTomTat(r, x)}`, ...(x.canhBao.length ? [`Cảnh báo phương: ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => k.mota).join(' ')}`] : []), `Bàn: ${mota(x)}`, `Cách lập: ${c('optHeThong')}, ${c('optDiCung')}, ${c('optAnCuc')}, ${c('optKyCung')}; ${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}`].join('\n');
+    return ['TRẠCH NHẬT KỲ MÔN - TIEN.TQN', `Việc: ${r.viec.ten}`, `Thời gian: ${khung(g, x.cat)}`, ...(x.cat ? [`Lưu ý: ${K.cauCat(x.cat)}`] : []), `Âm lịch: ${am(ngayTru)}, ngày ${t.day.can} ${t.day.chi}, giờ ${t.hour.can} ${t.hour.chi}`, `${r.viec.kieu === 'tai' ? 'Phương' : 'Hướng'}: ${x.huong}, sơn ${x.son.join(', ') || 'không có'}`, `Hạng: ${K.HANG[x.hang]}${x.hang ? ` (${x.diem} điểm)` : ''}`, ...(dongThuan ? [dongThuan] : []), `Lý do: ${cauTomTat(r, x)}`, ...(x.canhBao.length ? [`Cảnh báo phương: ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => k.mota).join(' ')}`] : []), `Bàn: ${mota(x)}`, `Cách lập: ${c('optHeThong')}, ${c('optDiCung')}, ${c('optAnCuc')}, ${c('optKyCung')}; ${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}`].join('\n');
   }
 
   // ---------- Trang Chọn giờ ----------
-  let luot = 0, kqTim = null, sapXep = 'hang', hien = 20, ngayLoc = null;
+  let luot = 0, kqTim = null, sapXep = 'hang', hien = 20, ngayLoc = null, chiDt = false; // chiDt: chỉ hiện giờ đồng thuận, luôn tắt khi mở trang
+  // Nhãn đồng thuận chỉ tính khi cần: thẻ nào hiện thì tính thẻ đó, bật nút lọc mới tính cho mọi giờ
+  const tinhDt = (x, chon, tc) => x.dt == null ? (x.dt = K.dongThuanCuc(x.g, chon, tc, x.huong, x.hang)) : x.dt;
+  async function tinhHetDt({ gio, chon, tc }) {
+    const id = luot, td = $('tiendo'); let nghi = performance.now();
+    for (let i = 0; i < gio.length; i++) { tinhDt(gio[i], chon, tc); if (performance.now() - nghi > 40) { td.innerHTML = `<i style="width:${Math.round((i + 1) / gio.length * 100)}%"></i>`; await new Promise(r => setTimeout(r)); if (id !== luot) return false; nghi = performance.now(); } }
+    td.textContent = ''; return true;
+  }
   async function tim(cuon) {
     const id = ++luot, a = tuIso($('tu').value), z = tuIso($('den').value), kq = $('ketqua'), td = $('tiendo');
     const loi = isNaN(a) || isNaN(z) ? 'Bạn chọn đủ ngày bắt đầu và ngày kết thúc nhé.' : z < a ? 'Ngày kết thúc đang trước ngày bắt đầu.' : z - a > 366 * L.NGAY ? 'Mỗi lần tìm nhiều nhất một năm.' : L.tach(a).y < 1905 || L.tach(z).y > 2095 ? 'App tính được từ năm 1905 đến 2095.' : '';
@@ -159,35 +168,41 @@
       Object.assign(nd, K.gomNgay(lyDo, gs, tiet, boLoc)); ngay.push(nd);
       if (performance.now() - nghi > 40) { td.innerHTML = `<i style="width:${Math.round((i + 1) / n * 100)}%"></i>`; await new Promise(r => setTimeout(r)); if (id !== luot) return; nghi = performance.now(); }
     }
-    td.textContent = ''; kqTim = { ngay, gio, chon, tc, min }; hien = 20; ngayLoc = null; veKetQua();
+    const kt = { ngay, gio, chon, tc, min }; if (chiDt && !await tinhHetDt(kt)) return;
+    td.textContent = ''; kqTim = kt; hien = 20; ngayLoc = null; veKetQua();
     if (cuon) kq.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   }
   function veKetQua() {
-    const { ngay, gio, tc, min } = kqTim, v = K.viecTheo(tc.viec), kq = $('ketqua');
+    const { chon, tc, min } = kqTim, dat = kqTim.gio, gio = chiDt ? dat.filter(x => tinhDt(x, chon, tc)) : dat, an = dat.length - gio.length;
+    // Đang lọc giờ đồng thuận thì số giờ và màu của từng ngày cũng tính lại theo các giờ còn hiện
+    const theoNgay = {}; if (chiDt) for (const x of dat) { const t = theoNgay[x.ms] = theoNgay[x.ms] || { so: 0, hang: 0, an: 0 }; if (x.dt) { t.so++; t.hang = Math.max(t.hang, x.hang); } else t.an++; }
+    const ngay = chiDt ? kqTim.ngay.map(x => ({ ...x, so: 0, hang: 0, an: 0, ...theoNgay[x.ms] })) : kqTim.ngay;
+    const v = K.viecTheo(tc.viec), kq = $('ketqua');
     const ds = gio.filter(x => ngayLoc == null || x.ms === ngayLoc).sort((a, b) => sapXep === 'hang' ? b.hang - a.hang || b.diem - a.diem || a.g.tu - b.g.tu : a.g.tu - b.g.tu);
     const boNgay = ngay.filter(x => x.bo).length, locNgay = ngay.filter(x => x.loc).length, dem = h => gio.filter(x => x.hang === h).length;
-    const tieude = gio.length ? `${gio.length} giờ dùng được trong ${ngay.length} ngày` : 'Không có giờ nào đạt trong khoảng này';
+    const tieude = gio.length ? `${gio.length} giờ ${chiDt ? 'đồng thuận' : 'dùng được'} trong ${ngay.length} ngày` : an ? 'Không có giờ nào đồng thuận trong khoảng này' : 'Không có giờ nào đạt trong khoảng này';
     const chiTietDem = [4, 3, 2, 1].filter(h => h >= min && dem(h)).map(h => `${dem(h)} ${K.HANG[h].toLowerCase()}`).join(', ');
     const lech = (L.tach(ngay[0].ms).thu + 6) % 7, nhieu = ngay.length > 62;
     const thang = []; for (const x of ngay) { const t = L.tach(x.ms), k = t.y + '-' + t.m; if (!thang.length || thang[thang.length - 1].k !== k) thang.push({ k, ten: `Tháng ${t.m}/${t.y}`, ds: [] }); thang[thang.length - 1].ds.push(x); }
     // Ngày kỵ thì ghi kỵ; ngày không kỵ mà bị ô "Chỉ lấy ngày có can vượng hoặc tướng" bỏ qua thì ghi lọc
-    const ghiNgay = x => x.bo ? 'kỵ, ' + x.bo : x.loc ? (x.phan ? `${x.phan}; phần còn lại ô lọc bỏ qua, ${x.loc}` : `ô lọc bỏ qua, ${x.loc}, không phải ngày kỵ`) : [x.phan, x.phanLoc && `ô lọc bỏ qua ${x.phanLoc}`].filter(Boolean).join(', ');
-    const oNgay = x => `<button type="button" class="h${x.hang}" data-ms="${x.ms}" ${ngayLoc === x.ms ? 'aria-pressed="true"' : ''} title="${dmy(x.ms)}${ghiNgay(x) ? ': ' + ghiNgay(x) : ''}" aria-label="${dmy(x.ms)}: ${[x.bo || x.loc ? '' : K.HANG[x.hang], ghiNgay(x)].filter(Boolean).join(', ')}">${L.tach(x.ms).d}<small>${x.bo ? 'kỵ' : x.loc ? 'lọc' : x.so || '–'}</small></button>`;
+    const ghiNgay = x => x.bo ? 'kỵ, ' + x.bo : x.loc ? (x.phan ? `${x.phan}; phần còn lại ô lọc bỏ qua, ${x.loc}` : `ô lọc bỏ qua, ${x.loc}, không phải ngày kỵ`) : [x.an && `${x.an} giờ đang ẩn vì chưa đồng thuận`, x.phan, x.phanLoc && `ô lọc bỏ qua ${x.phanLoc}`].filter(Boolean).join(', ');
+    const oNgay = x => `<button type="button" class="h${x.hang}" data-ms="${x.ms}" ${ngayLoc === x.ms ? 'aria-pressed="true"' : ''} title="${dmy(x.ms)}${ghiNgay(x) ? ': ' + ghiNgay(x) : ''}" aria-label="${dmy(x.ms)}: ${[x.bo || x.loc ? '' : chiDt ? (x.so ? `${x.so} giờ đồng thuận, cao nhất ${K.HANG[x.hang]}` : 'không có giờ đồng thuận') : K.HANG[x.hang], ghiNgay(x)].filter(Boolean).join(', ')}">${L.tach(x.ms).d}<small>${x.bo ? 'kỵ' : x.loc ? 'lọc' : x.so || '–'}</small></button>`;
     const dauTuan = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(t => `<b>${t}</b>`).join('');
     const lichHtml = (nhieu ? thang : [{ ten: '', ds: ngay }]).map(t => (t.ten ? `<h3>${t.ten}</h3>` : '') + `<div class="lich">${dauTuan}${'<span></span>'.repeat((L.tach(t.ds[0].ms).thu + 6) % 7)}${t.ds.map(oNgay).join('')}</div>`).join('');
-    kq.innerHTML = `<h2>${tieude}</h2><p style="margin:0">${v.ten}${chiTietDem ? ': ' + chiTietDem : ''}.${boNgay ? ` Đã bỏ ${boNgay} ngày kỵ.` : ''}${locNgay ? ` Ô “Chỉ lấy ngày có can vượng hoặc tướng” bỏ qua ${boNgay ? 'thêm ' : ''}${locNgay} ngày.` : ''}${gio.length ? '' : ' Bạn thử nới khoảng ngày, hạ hạng thấp nhất hoặc bỏ bớt hướng, tọa' + (locNgay ? ', hoặc bỏ ô lọc can vượng, tướng.' : '.')}</p>
+    kq.innerHTML = `<h2>${tieude}</h2><p style="margin:0">${v.ten}${chiTietDem ? ': ' + chiTietDem : ''}.${boNgay ? ` Đã bỏ ${boNgay} ngày kỵ.` : ''}${locNgay ? ` Ô “Chỉ lấy ngày có can vượng hoặc tướng” bỏ qua ${boNgay ? 'thêm ' : ''}${locNgay} ngày.` : ''}${dat.length ? '' : ' Bạn thử nới khoảng ngày, hạ hạng thấp nhất hoặc bỏ bớt hướng, tọa' + (locNgay ? ', hoặc bỏ ô lọc can vượng, tướng.' : '.')}</p>
+      ${chiDt && dat.length ? `<div class="hop"><p>${gio.length ? `<b>Đang chỉ hiện giờ đồng thuận:</b> ${gio.filter(x => x.dt === 'cung').length} giờ cùng cục, ${gio.filter(x => x.dt === 'khac').length} giờ khác cục. ` : ''}${an ? `Đang ẩn ${an} giờ chưa đồng thuận. Đó không phải giờ xấu: theo ${TEN_CUC[chon.anCuc]} chúng vẫn đạt hạng bạn chọn. Tắt nút “Chỉ giờ đồng thuận” để xem lại.` : 'Không có giờ nào bị ẩn.'}</p></div>` : ''}
       ${ngay.some(x => x.phan && !x.loc) ? `<p class="nho"><b>Ngày giao tiết, chỉ kỵ một phần:</b> ${ngay.filter(x => x.phan && !x.loc).map(x => `${dmy(x.ms)} ${x.phan}`).join('. ')}. Các giờ còn lại vẫn xét bình thường.</p>` : ''}
       ${ngay.some(x => x.phanLoc || (x.phan && x.loc)) ? `<p class="nho"><b>Ngày giao tiết, ô lọc can vượng, tướng bỏ qua một phần:</b> ${ngay.filter(x => x.phanLoc || (x.phan && x.loc)).map(x => `${dmy(x.ms)} ${x.loc ? `phần không kỵ (${x.loc}), phần kia ${x.phan}` : x.phanLoc}`).join('. ')}. Phần bị lọc không phải là kỵ.</p>` : ''}
       ${nhieu ? `<details><summary>Xem lịch từng tháng</summary>${lichHtml}</details>` : lichHtml}
-      <p class="nho">Màu là hạng cao nhất của ngày, số nhỏ là số giờ đạt.${locNgay ? ' Chữ “lọc” là ngày bị ô lọc bỏ qua, không phải ngày kỵ.' : ''} Chạm vào ngày để xem riêng ngày đó.${ngayLoc != null ? ' <button type="button" id="boloc" style="min-height:0;padding:2px 10px">Bỏ lọc ngày ' + dmy(ngayLoc) + '</button>' : ''}</p>
-      ${gio.length ? `<div class="sap" role="group" aria-label="Sắp xếp"><button type="button" data-sap="hang" aria-pressed="${sapXep === 'hang'}">Tốt nhất trước</button><button type="button" data-sap="ngay" aria-pressed="${sapXep === 'ngay'}">Theo ngày</button></div><p class="nho">Nhãn “Đồng thuận”: Có đặt nhuận và Sách bổ cùng cho hướng đó từ hạng Khá trở lên. Nhãn không đổi hạng hay điểm.</p>` : ''}
-      ${ngayLoc != null && !ds.length ? `<p>${(x => x.bo ? 'Ngày này kỵ: ' + x.bo + '.' : x.loc ? (x.phan ? `Ngày này ${x.phan}. Phần còn lại không kỵ, chỉ bị ô “Chỉ lấy ngày có can vượng hoặc tướng” bỏ qua, vì ${x.loc}.` : `Ngày này không kỵ. Ô “Chỉ lấy ngày có can vượng hoặc tướng” đang bật nên bỏ qua, vì ${x.loc}.`) : 'Ngày này không có giờ đạt hạng đã chọn.')(ngay.find(x => x.ms === ngayLoc))}</p>` : ''}
+      <p class="nho">${chiDt ? 'Màu và số nhỏ chỉ tính các giờ đồng thuận.' : 'Màu là hạng cao nhất của ngày, số nhỏ là số giờ đạt.'}${locNgay ? ' Chữ “lọc” là ngày bị ô lọc bỏ qua, không phải ngày kỵ.' : ''} Chạm vào ngày để xem riêng ngày đó.${ngayLoc != null ? ' <button type="button" id="boloc" style="min-height:0;padding:2px 10px">Bỏ lọc ngày ' + dmy(ngayLoc) + '</button>' : ''}</p>
+      ${dat.length ? `<div class="sap" role="group" aria-label="Sắp xếp"><button type="button" data-sap="hang" aria-pressed="${sapXep === 'hang'}">Tốt nhất trước</button><button type="button" data-sap="ngay" aria-pressed="${sapXep === 'ngay'}">Theo ngày</button><button type="button" id="chidt" aria-pressed="${chiDt}">Chỉ giờ đồng thuận</button></div><p class="nho">“Đồng thuận”: Có đặt nhuận và Sách bổ cùng cho hướng đó từ hạng Khá trở lên. “Cùng cục” là hai cách ra cùng một bàn nên đồng ý là đương nhiên; “khác cục” là hai bàn khác nhau mà vẫn cùng tốt. Nhãn không đổi hạng hay điểm.</p>` : ''}
+      ${ngayLoc != null && !ds.length ? `<p>${(x => x.bo ? 'Ngày này kỵ: ' + x.bo + '.' : x.loc ? (x.phan ? `Ngày này ${x.phan}. Phần còn lại không kỵ, chỉ bị ô “Chỉ lấy ngày có can vượng hoặc tướng” bỏ qua, vì ${x.loc}.` : `Ngày này không kỵ. Ô “Chỉ lấy ngày có can vượng hoặc tướng” đang bật nên bỏ qua, vì ${x.loc}.`) : x.an ? `Ngày này có ${x.an} giờ đạt hạng đã chọn nhưng đang ẩn vì chưa đồng thuận. Đó không phải giờ xấu.` : 'Ngày này không có giờ đạt hạng đã chọn.')(ngay.find(x => x.ms === ngayLoc))}</p>` : ''}
       <div id="ds"></div>`;
     const o = $('ds');
     ds.slice(0, hien).forEach((x, i) => {
-      if (x.dt == null) x.dt = K.dongThuanCuc(x.g, kqTim.chon, tc, x.huong);
+      tinhDt(x, chon, tc);
       const d = document.createElement('div'); d.className = 'the';
-      d.innerHTML = `<button type="button" class="dau" aria-expanded="false"><span class="diem h${x.hang}">${x.diem}<small>${K.HANG[x.hang]}</small></span><span><b>${khung(x.g, x.cat)}</b>${x.cat ? `<p class="catgio">${K.cauCat(x.cat)}</p>` : ''}${x.dt ? '<p><span class="nhan-dt">Đồng thuận: Có đặt nhuận và Sách bổ</span></p>' : ''}<p>${v.kieu === 'tai' ? 'Phương' : 'Hướng'} <strong>${x.huong}</strong>. ${x.tom}.</p><p class="nho">${am(x.ms)}, ${x.tru}${x.them.length ? `. Cũng dùng được: ${x.them.join(', ')}` : ''}</p></span></button><div class="chitiet" hidden></div>`;
+      d.innerHTML = `<button type="button" class="dau" aria-expanded="false"><span class="diem h${x.hang}">${x.diem}<small>${K.HANG[x.hang]}</small></span><span><b>${khung(x.g, x.cat)}</b>${x.cat ? `<p class="catgio">${K.cauCat(x.cat)}</p>` : ''}${nhanDt(x.dt)}<p>${v.kieu === 'tai' ? 'Phương' : 'Hướng'} <strong>${x.huong}</strong>. ${x.tom}.</p><p class="nho">${am(x.ms)}, ${x.tru}${x.them.length ? `. Cũng dùng được: ${x.them.join(', ')}` : ''}</p></span></button><div class="chitiet" hidden></div>`;
       const b = d.firstChild, c = d.lastChild;
       b.onclick = () => { const mo = c.hidden; c.hidden = !mo; b.setAttribute('aria-expanded', mo); if (mo && !c.innerHTML) veChiTiet(c, K.xetMotGio(x.g, kqTim.chon, tc), kqTim.chon, tc, x.huong); };
       o.append(d); if (i === 0 && ngayLoc == null) b.click();
@@ -195,6 +210,7 @@
     if (ds.length > hien) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rong'; b.style.width = '100%'; b.textContent = `Xem thêm ${Math.min(20, ds.length - hien)} trong ${ds.length - hien} giờ còn lại`; b.onclick = () => { hien += 20; veKetQua(); }; o.append(b); }
     kq.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { const m = +b.dataset.ms; ngayLoc = ngayLoc === m ? null : m; hien = 20; veKetQua(); $('ds').scrollIntoView({ block: 'nearest' }); });
     kq.querySelectorAll('[data-sap]').forEach(b => b.onclick = () => { sapXep = b.dataset.sap; veKetQua(); });
+    if ($('chidt')) $('chidt').onclick = async () => { chiDt = !chiDt; hien = 20; $('chidt').setAttribute('aria-pressed', chiDt); const kt = kqTim; if (kt && chiDt) await tinhHetDt(kt); if (!kt || kqTim !== kt) return; /* đang tìm lại thì tìm xong sẽ tự lọc */ veKetQua(); $('chidt').focus({ preventScroll: true }); };
     if ($('boloc')) $('boloc').onclick = () => { ngayLoc = null; veKetQua(); };
   }
 

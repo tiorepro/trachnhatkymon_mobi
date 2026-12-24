@@ -52,6 +52,14 @@ Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như 
 
 Mức trừ điểm và cách chia theo phương do app đặt, xem mục Nguồn trong trang Luật.
 
+## Thêm ở 1.8.5
+
+Hạng và điểm giữ nguyên như 1.8.4.
+
+- `KMLuat.dongThuanCuc(gio, chon, tc, huong, hangNay)` trả về `''`, `'cung'` (đồng thuận, cùng cục) hoặc `'khac'` (đồng thuận, khác cục). `hangNay` là hạng đã biết theo `chon`, không bắt buộc, chỉ để tính nhanh hơn.
+- Nhãn có trên thẻ giờ, chi tiết giờ, phiếu chép và trang Xem ngày.
+- Nút "Chỉ giờ đồng thuận" ở trang Chọn giờ, mặc định tắt và không lưu lại khi đóng trang.
+
 ## Thêm ở 1.8.4
 
 Hạng và điểm giữ nguyên như 1.8.3.
@@ -59,7 +67,7 @@ Hạng và điểm giữ nguyên như 1.8.3.
 - Số phiên bản hiện ở đầu trang, lấy từ thẻ `<meta name="version">` trong `index.html`. Khi ra bản mới thì đổi số ở thẻ này và ở các đuôi `?v=`; kiểm thử giao diện báo hỏng nếu hai nơi lệch nhau.
 - Ngày bị ô "Chỉ lấy ngày có can vượng hoặc tướng" bỏ qua không còn ghi là kỵ. `KMLuat.gomNgay(lyDo, gio, tiet, boLoc)` tách hai loại: `bo`, `phan` là kỵ; `loc`, `phanLoc` là do ô lọc.
 - Giờ vắt qua giao tiết mà một phần kỵ: `cat` của từng hướng (và của `xetMotGio` khi cả ngày kỵ ở phần kia) ghi khung còn dùng được `{ tu, den, kyTu, kyDen, lyDo, tiet }`, `KMLuat.cauCat(cat)` là câu giải thích. `KMLocNgay.timGio` cũng trả `cat`.
-- Nhãn "Đồng thuận" trên thẻ giờ: `KMLuat.dongThuanCuc(gio, chon, tc, huong)`.
+- Nhãn "Đồng thuận" trên thẻ giờ (từ 1.8.5 có hai mức).
 
 ## Thêm ở 1.8.3
 
@@ -86,8 +94,8 @@ const { gio, bo } = KMLocNgay.timGio({ tu, den, chon, tc: { viec: 'dongtho', tuo
 ## Kiểm thử
 
 ```
-sh tests/chay-het.sh        # 95 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 52 kiểm thử giao diện
+sh tests/chay-het.sh        # 96 kiểm thử lịch, bàn, luật
+npm i jsdom && node tests/ui-test.js   # 61 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.

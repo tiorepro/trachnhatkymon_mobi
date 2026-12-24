@@ -499,10 +499,16 @@
   }
   const gioPhut = ms => { const t = L.tach(ms); return L.p2(t.h) + ':' + L.p2(t.p); };
 
-  // Hai phép trí nhuận (có đặt nhuận, sách bổ) có cùng cho hướng này từ hạng Khá trở lên không, giữ nguyên ba mục kia.
-  // Có nhập tọa hoặc hướng thì mọi cung bắt buộc đều phải đạt. Chỉ để gắn nhãn, không dùng khi xếp hạng.
-  function dongThuanCuc(gio, chon, tc, huong) {
-    return ['trinhuan', 'phudau'].every(anCuc => { const r = xetMotGio(gio, { ...chon, anCuc }, tc, true); return (r.batBuoc.length ? r.batBuoc : r.huong.filter(h => h.huong === huong)).every(x => x.hang >= 2); });
+  // Nhãn đồng thuận: hai phép trí nhuận (có đặt nhuận, sách bổ) có cùng cho hướng này từ hạng Khá trở lên không, giữ nguyên ba mục kia.
+  // Trả về '' là không, 'cung' là đồng thuận mà hai phép ra cùng một cục (cùng độn, cùng số), 'khac' là khác cục mà vẫn cùng tốt.
+  // Hướng nằm trong tọa, hướng bắt buộc thì mọi cung bắt buộc đều phải đạt. hangNay: hạng đã biết theo chon, có thì đỡ phải lập lại bàn.
+  // Chỉ để gắn nhãn và lọc hiển thị, không dùng khi xếp hạng.
+  function dongThuanCuc(gio, chon, tc, huong, hangNay) {
+    const hai = ['trinhuan', 'phudau'], biet = hangNay != null && hai.includes(chon.anCuc); if (biet && hangNay < 2) return '';
+    const dat = anCuc => { const r = xetMotGio(gio, { ...chon, anCuc }, tc, true), bb = r.batBuoc.some(x => x.huong === huong); return (bb ? r.batBuoc : r.huong.filter(h => h.huong === huong)).every(x => x.hang >= 2); };
+    const a = L.triNhuan(gio.hieuDungGiua), b = lapBan(gio.giua, { ...chon, anCuc: 'phudau' }, gio.hieuDungGiua).ju, cung = a.isDuong === b.isDuong && a.soCuc === b.soCuc;
+    const can = cung ? (biet ? [] : ['trinhuan']) : biet ? hai.filter(k => k !== chon.anCuc) : hai; // cùng cục là cùng bàn, xét một lần là đủ
+    return can.every(dat) ? (cung ? 'cung' : 'khac') : '';
   }
 
   // 36 tổ hợp của 4 mục chọn: bao nhiêu tổ hợp cũng cho hướng này từ hạng Khá trở lên

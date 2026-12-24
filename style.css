@@ -46,7 +46,7 @@ h2{font-size:25px;line-height:1.2;margin:20px 0 6px;font-weight:800;text-wrap:ba
 .diem{border-radius:10px;display:grid;place-content:center;text-align:center;font-weight:800;font-size:24px;line-height:1;min-height:64px}.diem small{font-size:13px;font-weight:600;margin-top:4px;line-height:1.1}
 .dau b{font-size:19px;line-height:1.25}.dau p{margin:2px 0 0}
 .chitiet{padding-top:10px}
-.dau .catgio{color:var(--nhan);font-weight:600;font-size:15px}.nhan-dt{display:inline-block;border:1px solid var(--h3);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;color:var(--nhan);margin:3px 0}
+.dau .catgio{color:var(--nhan);font-weight:600;font-size:15px}.nhan-dt{display:inline-block;border:1px solid var(--h3);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;color:var(--nhan);margin:3px 0}.nhan-dt.khac{background:var(--h2);color:var(--h2c)}
 .haicot{display:grid;gap:18px}
 svg{display:block;width:100%;max-width:400px;margin:auto;font-family:inherit}svg [data-h]{cursor:pointer}
 ul{margin:0;padding:0;list-style:none}li{padding:7px 0;border-top:1px solid var(--vien)}li:first-child{border:0}
