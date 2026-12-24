@@ -19,6 +19,7 @@ Chọn ngày, giờ và hướng theo Kỳ Môn Độn Giáp. Trang tĩnh, khôn
 | `km-lich.js` | Tiết khí giờ Việt Nam, trí nhuận theo sách, âm lịch Việt Nam, giờ mặt trời |
 | `km-luat.js` | Luật chọn ngày, giờ, hướng |
 | `km-noidung.js` | Chữ của trang Luật |
+| `km-locngay.js` | Lọc ngày bằng kết quả của bot xem ngày rồi mới chọn giờ. Soạn sẵn cho bot Telegram, trang chưa nạp file này |
 | `app.js`, `style.css`, `index.html` | Giao diện |
 | `tests/` | Kiểm thử, không cần khi chạy trang |
 
@@ -51,13 +52,25 @@ Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như 
 
 Mức trừ điểm và cách chia theo phương do app đặt, xem mục Nguồn trong trang Luật.
 
+## Thêm ở 1.8.0
+
+- `KMLuat.phuongKy(năm, chiTháng)`: Đại nguyệt kiến (loại), Thái Tuế, Ngũ Hoàng của năm và tháng (chỉ cảnh báo, nằm trong `canhBao` của từng hướng). Phương lấy theo Lạc Thư ở cả hai hệ. Nguồn: Hiệp Kỷ quyển 34, Pháp Khiếu quyển 2.
+- `KMLuat.baPhepDi(tiết, chiTháng, chiGiờ)`: thiên tam môn, địa tứ hộ, thiên mã cho `xuathanh` (Bảo Giám quyển 1, Pháp Khiếu quyển 6). Chỉ cộng khi hướng đã có cửa dùng được.
+- `phi9`: trực sử đếm tới cung 5 thì cửa đứng ở cung 4 (dương) hoặc 6 (âm), không còn cung trống cửa.
+- `KMLocNgay`: đọc kết quả `CR_run` của bot xem ngày (đã thử với bản 1.22.4). Bot xem ngày tính theo năm âm lịch, khoảng ngày vắt qua Tết thì chạy hai năm và đưa cả hai kết quả vào.
+
+```js
+const loc = KMLocNgay.taoBoLoc(CR_run({ viec: KMLocNgay.VIEC_BOT.dongtho, viewYear: 2027, months: null, births: [1993] }, duLieu)); // thêm 'chon' để chỉ lấy ngày bot chọn ra
+const { gio, bo } = KMLocNgay.timGio({ tu, den, chon, tc: { viec: 'dongtho', tuoi: [1993], hangMin: 3 }, loc });
+```
+
 ## Kiểm thử
 
 ```
-sh tests/chay-het.sh        # 73 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 34 kiểm thử giao diện
+sh tests/chay-het.sh        # 84 kiểm thử lịch, bàn, luật
+npm i jsdom && node tests/ui-test.js   # 37 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.
 
-`phi` bỏ qua cung 5 như bot nên khác bảng của Pháp Khiếu. `phi9` dựng theo Pháp Khiếu: sao và can bay đủ chín cung, tám cửa bay bỏ cung 5, thần xoay vòng ngoài. Đã dò với 5 trong 18 bảng 60 giờ (Dương 1, Dương 5, Âm 1, Âm 5, Âm 6), chép tay ở `tests/bang-phap-khieu.js`; muốn khớp bảng thì chọn `lacthu` và `can_khon`. Trang Luật ghi rõ chỗ nào là diễn giải.
+`phi` bỏ qua cung 5 như bot nên khác bảng của Pháp Khiếu. `phi9` dựng theo Pháp Khiếu: sao và can bay đủ chín cung, tám cửa bay bỏ cung 5, thần xoay vòng ngoài. Đã dò với đủ 18 bảng 60 giờ, chép tay ở `tests/bang-phap-khieu.js`; muốn khớp bảng thì chọn `lacthu` và `can_khon`. Trang Luật ghi rõ chỗ nào là diễn giải.

@@ -51,7 +51,7 @@ svg{display:block;width:100%;max-width:400px;margin:auto;font-family:inherit}svg
 ul{margin:0;padding:0;list-style:none}li{padding:7px 0;border-top:1px solid var(--vien)}li:first-child{border:0}
 li em{font-style:normal;color:var(--mo);font-size:14px}li .so{float:right;font-weight:600;margin-left:10px;font-variant-numeric:tabular-nums}
 .xau b{color:var(--nhan)}
-.hop{background:var(--mat);border-radius:12px;padding:12px 14px;margin:12px 0}.hop p{margin:0 0 6px}.hop p:last-child{margin:0}
+.hop{background:var(--mat);border-radius:12px;padding:12px 14px;margin:12px 0}.hop p{margin:0 0 6px}.hop p:last-child{margin:0}.hop .canhbao b{color:var(--nhan)}
 .ban9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:14px;line-height:1.35}
 .ban9 div{border:1px solid var(--vien);border-radius:8px;padding:7px 6px;min-height:150px;display:flex;flex-direction:column}
 .ban9 .dang{border:3px solid var(--vang);padding:5px 4px}

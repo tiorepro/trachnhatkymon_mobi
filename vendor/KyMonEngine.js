@@ -245,7 +245,7 @@
 
   // [TRẠCH NHẬT] Phi Toàn Bàn (9 cung), thêm cho module trạch nhật theo bảng 60 giờ của Pháp Khiếu quyển 7 và 8.
   // Sao và can bay đều qua đủ chín cung, Thiên Cầm bay như một sao thật. Tám cửa bay theo số cung và bỏ qua cung 5;
-  // riêng khi trực sử đến cung 5 thì cửa trực sử đứng ở giữa, bảy cửa kia bay tiếp từ cung kế, dư một cung không có cửa.
+  // trực sử đến cung 5 thì cửa trực sử đứng ở cung 4 khi dương độn, cung 6 khi âm độn, bảy cửa kia bay tiếp: suy từ đủ 18 bảng.
   // Tuần thủ ở cung 5 thì mượn cửa của cung ký; giờ đó trực sử về cung 5 thì tám cửa ở nguyên chỗ cũ.
   // Thần không ở đây: vẫn xoay vòng ngoài như Chuyển Bàn (tinhBatThan), trực phù ở cung 5 thì khởi từ cung ký.
   function tinhPhi9(db, cungGoc, canGio, canTuanThu, isDuong, chiGio, chiTuanThu, cungKyTrung, sys) {
@@ -258,13 +258,13 @@
     const den = w(cungGoc + d * buoc), nha = cungGoc === 5 ? cungKyTrung : cungGoc, i0 = TAM.indexOf(nha);
     if (den === 5 && cungGoc === 5) { for (const c of TAM) batMon[c] = sys.MON_THEO_CUNG[c]; }
     else {
-      let c = den;
+      let c = den === 5 ? (isDuong ? 4 : 6) : den;
       for (let t = 0; t < 8; t++) {
         batMon[c] = sys.MON_THEO_CUNG[TAM[((i0 + d * t) % 8 + 8) % 8]];
         c = w(c + d); if (c === 5) c = w(c + d);
       }
     }
-    return { thienBan, thienCanBan, cungDichSao: q, batMon };
+    return { thienBan, thienCanBan, cungDichSao: q, batMon, quaGiua: den === 5 && cungGoc !== 5 };
   }
 
   function laySaoTaiCung(tb, cung) {
@@ -524,6 +524,7 @@
     const zhiShi = { cung: 1, ten: '', mon: tsMon, isCuaDong: isCuaDong };
     if (isCuaDong) { zhiShi.cung = 5; zhiShi.ten = 'Trung Cung'; }
     else { for (let i=1; i<=9; i++) { if (batMon[i] === tsMon) { zhiShi.cung = i; zhiShi.ten = sys.CUNG_META[i].ten; break; } } }
+    if (phi9 && phi9.quaGiua) zhiShi.quaGiua = true; // trực sử đến cung 5, cửa đứng ở cung bên
     const thapCan = tinhThapCanKhacUng(thienCanBan, diaBan);
     const monBucChe = tinhMonBucChe(batMon, sys);
     const dichMa = tinhDichMa(chiNgay, sys); 

@@ -107,7 +107,7 @@
     TH.forEach((t, i) => { thanDia[thu[mod(thu.indexOf(gocThuc) + (isDuong ? i : -i), 8)]] = t; });
     const tru = b.fourPillars, an = p => p.can === 'Giáp' ? NGHI[p.chi] : p.can;
     return {
-      b, sys, isDuong, ky, cung, ds: ten, anTuan, goc: gocThuc, gocThu: goc, trucPhu: b.zhiFu.cung, trucSu: b.zhiShi.isCuaDong ? 0 : b.zhiShi.cung, cuaDong: b.zhiShi.isCuaDong,
+      b, sys, isDuong, ky, cung, ds: ten, anTuan, goc: gocThuc, gocThu: goc, trucPhu: b.zhiFu.cung, trucSu: b.zhiShi.isCuaDong ? 0 : b.zhiShi.cung, suQuaGiua: !!b.zhiShi.quaGiua, cuaDong: b.zhiShi.isCuaDong,
       cuaTrucSu: b.zhiShi.mon, tru, an: { nam: an(tru.year), thang: an(tru.month), ngay: an(tru.day), gio: an(tru.hour) }, thanDia, phi: chon.diCung === 'phi', phi9,
       giua: phi9 ? { T: giua.thienCanBan, D: trung, sao: giua.thienBan, cua: giua.batMon } : null
     };
@@ -239,17 +239,42 @@
     return kq;
   }
 
+  const huongLT = so => ['', 'Bắc', 'Tây Nam', 'Đông', 'Đông Nam', '', 'Tây Bắc', 'Tây', 'Đông Bắc', 'Nam'][so]; // phương của số cung theo Lạc Thư
+  const doiHuong = h => HUONG[mod(HUONG.indexOf(h) + 4, 8)];
+  // Đại nguyệt kiến: "子年正月起艮，逆飛九宮，三年一周" (HK34). Khởi tháng Dần ở cung 8, 5, 2 theo nhóm năm, mỗi tháng lùi một cung.
+  // Khớp các tháng "hoàn vị" HK34 kể và phép nguyệt bạch của PK2 mục 51. Trả về số cung; 5 = vào giữa.
+  function daiNguyetKien(chiNam, chiThang) {
+    const khoi = [8, 5, 2][CHI.indexOf(chiNam) % 3]; // Tý Ngọ Mão Dậu 8; Sửu Thìn Mùi Tuất 5; Dần Tỵ Thân Hợi 2
+    return mod(khoi - 1 - mod(CHI.indexOf(chiThang) - 2, 12), 9) + 1;
+  }
+  // Ngũ Hoàng bay thuận từ sao vào giữa. Năm: thượng nguyên Giáp Tý (1864) khởi 1, mỗi năm lùi một (PK2 mục 50).
+  const nguHoang = giua => mod(10 - giua - 1, 9) + 1;
+  const saoNam = nam => mod(1864 - nam, 9) + 1;
+  // nam: năm của trụ năm (đổi ở Lập Xuân). Phương lấy theo Lạc Thư ở cả hai hệ: các tháng hoàn vị trong HK34 chỉ đúng với phương Lạc Thư.
+  function phuongKy(nam, chiThang) {
+    const chiNam = CHI[mod(nam - 4, 12)], dnk = daiNguyetKien(chiNam, chiThang), hn = nguHoang(saoNam(nam)), ht = nguHoang(dnk);
+    return { chiNam, chiThang, son: sonKy(chiNam, chiThang), nguyetKien: huongLT(dnk), hoanVi: huongLT(dnk) === huongCuaSon(chiThang), thaiTue: chiNam, hoangNam: huongLT(hn), hoangThang: huongLT(ht) }; // '' = ở giữa
+  }
+
+  // ==================== BA PHÉP CHỌN HƯỚNG ĐI (BG, PK6) ====================
+  // Thiên tam môn: đặt nguyệt tướng lên giờ, xem Mão, Mùi, Dậu rơi phương nào; Mão cũng là Thiên mã.
+  // Địa tứ hộ: đặt chi tháng (Kiến) lên giờ, lấy Trừ, Định, Nguy, Khai.
+  const nguyetTuong = tiet => { const i = L.TIET.indexOf(tiet), k = mod((i % 2 ? i : i - 1), 24); return CHI[mod(-(k - 1) / 2, 12)]; }; // đổi ở trung khí: Vũ Thủy Hợi, Xuân Phân Tuất...
+  function baPhepDi(tiet, chiThang, chiGio) {
+    const g = CHI.indexOf(chiGio), lech = g - CHI.indexOf(nguyetTuong(tiet)), o = c => CHI[mod(CHI.indexOf(c) + lech, 12)];
+    return { tuong: nguyetTuong(tiet), thienMon: { [o('Mão')]: 'Thái Xung (Mão)', [o('Mùi')]: 'Tiểu Cát (Mùi)', [o('Dậu')]: 'Tòng Khôi (Dậu)' }, thienMa: o('Mão'), diaHo: { [CHI[mod(g + 1, 12)]]: 'Trừ', [CHI[mod(g + 4, 12)]]: 'Định', [CHI[mod(g + 7, 12)]]: 'Nguy', [CHI[mod(g + 10, 12)]]: 'Khai' } };
+  }
+
   // ==================== HƯỚNG ====================
   const THAN_TOT = ['Trực Phù', 'Thái Âm', 'Lục Hợp', 'Cửu Địa', 'Cửu Thiên'];
-  // tc: { toa: true khi cung này là cung tọa, sonToa: tên sơn tọa, batTiet: {Ất:huong,...} }
+  // tc: { toa: true khi cung này là cung tọa, sonToa: tên sơn tọa, batTiet: {Ất:huong,...}, pk: phuongKy(), di: baPhepDi() }
   function xetCung(m, c, viec, gio, ngay, tuoi, tc) {
     const kq = [], them = (ten, muc, diem, mota, nguon) => kq.push({ ten, muc, diem, mota, nguon });
     const g = m.tru.hour, gioCC = g.can + ' ' + g.chi, tang = viec.id === 'antang';
     const chinh = viec.cua.includes(c.cua), phu = viec.phu.includes(c.cua), ky = KY.filter(k => c.T.includes(k));
     const cap = (t, d) => c.T.includes(t) && c.D.includes(d);
     let diem = 0;
-    if (!c.cua && m.phi9) them('Không có cửa', 'loai', 0, `Trực sử (cửa ${m.cuaTrucSu}) đứng ở trung cung nên cung này trống cửa.`, 'PK7, diễn giải');
-    else if (!c.cua) them('Cửa đóng', 'loai', 0, 'Trực sử rơi trung cung nên bàn phi không có cửa ở giờ này.', 'bộ an bàn');
+    if (!c.cua) them('Cửa đóng', 'loai', 0, 'Trực sử rơi trung cung nên bàn phi không có cửa ở giờ này.', 'bộ an bàn');
     else if (chinh) { diem += 45; them(`Cửa ${c.cua}`, 'tot', 45, viec.id === 'chung' ? 'Một trong ba cửa tốt.' : 'Cửa chính của việc này.', viec.nguon); }
     else if (phu) { diem += 32; them(`Cửa ${c.cua}`, 'tot', 32, c.cua === 'Tử' ? 'Cửa phụ, chỉ dùng để đưa tang.' : 'Cửa phụ: tốt chung nhưng không phải cửa sách lấy cho việc này.', viec.nguon); }
     else them(`Cửa ${c.cua}`, 'loai', 0, CAT_MON.includes(c.cua) ? 'Cửa tốt nhưng không hợp việc này.' : 'Không phải cửa dùng cho việc này.', viec.nguon);
@@ -281,14 +306,34 @@
     if (c.so === m.trucPhu && c.chi.includes(hinhTai)) { them('Lục nghi kích hình', 'nang', -20, `Trực phù mang ${m.anTuan} đến cung có ${hinhTai}.`, 'BG, PK6, CQ4'); hong = 'kích hình'; }
     for (const [k, mo] of [['Ất', 'Mùi'], ['Bính', 'Tuất'], ['Đinh', 'Sửu']]) if (c.T.includes(k) && c.chi.includes(mo)) { them('Kỳ nhập mộ', 'nang', -20, `${k} đến cung có ${mo} là mộ.${k === 'Đinh' ? ' Lời chú trong BG lấy Càn, app theo PK6 và PK7.' : ''}`, 'BG, PK2, PK6'); hong = 'nhập mộ'; }
     // Phương kỵ khi tu tạo, an táng: có tọa thì xét đúng sơn tọa, không thì xét cả phương
-    const sonTranh = {};
-    if (VIEC_PHUONG.includes(viec.id)) {
-      const kySon = sonKy(m.tru.year.chi, m.tru.month.chi), canCu = `Năm ${m.tru.year.chi}, tháng ${m.tru.month.chi}`, gom = a => [...new Set(a)].join(', ');
-      for (const s of sonCuaHuong(c.huong)) if (kySon[s]) sonTranh[s] = kySon[s];
+    const sonTranh = {}, canhBao = [], pk = tc.pk, bao = (ten, mota, nguon) => { them(ten, 'ghi', 0, mota, nguon); canhBao.push(ten); };
+    if (pk && VIEC_PHUONG.includes(viec.id)) {
+      const canCu = `Năm ${pk.chiNam}, tháng ${pk.chiThang}`, gom = a => [...new Set(a)].join(', '), ba = sonCuaHuong(c.huong);
+      for (const s of ba) if (pk.son[s]) sonTranh[s] = pk.son[s].slice();
       const ds = Object.keys(sonTranh), giua = Object.keys(PHUONG_CHINH).find(x => PHUONG_CHINH[x] === c.huong);
       if (tc.toa) { if (sonTranh[tc.sonToa]) them(`Tọa phạm ${gom(sonTranh[tc.sonToa])}`, 'loai', 0, `${canCu}: sơn ${tc.sonToa} là ${gom(sonTranh[tc.sonToa])}, sách cấm dùng làm tọa.`, 'HK34'); }
       else if (giua && sonTranh[giua]) them(`Phương phạm ${gom(sonTranh[giua])}`, 'loai', 0, `${canCu}: ${gom(sonTranh[giua])} ở ${giua}, chính giữa phương ${c.huong}.`, 'HK34');
       else if (ds.length) them('Phương có sơn kỵ', 'nhe', -3, `${canCu}: ${ds.map(s => `sơn ${s} là ${gom(sonTranh[s])}`).join('; ')}. Dùng các sơn còn lại của phương.`, 'HK34');
+      // Đại nguyệt kiến chiếm cả phương: kỵ ở phương, ở tọa và ở hướng nhà
+      const nk = pk.nguyetKien, hv = pk.hoanVi ? ' Tháng này nó về đúng chỗ của tháng (hoàn vị), lúc nặng nhất.' : '';
+      if (nk && (nk === c.huong || (tc.toa && nk === doiHuong(c.huong)))) {
+        them(`${tc.toa ? (nk === c.huong ? 'Tọa' : 'Hướng nhà') : 'Phương'} phạm Đại nguyệt kiến`, 'loai', 0, `${canCu}: Đại nguyệt kiến ở ${nk}.${hv}`, 'HK34');
+        if (nk === c.huong) for (const s of ba) (sonTranh[s] = sonTranh[s] || []).push('Đại nguyệt kiến');
+      }
+      if (!nk && viec.id !== 'antang') bao('Đại nguyệt kiến ở giữa', `${canCu}: Đại nguyệt kiến vào trung cung, nên tránh động thổ ở giữa nhà. Các phương khác không phạm.`, 'HK34');
+      // Thái Tuế chỉ cảnh báo: "太歲可坐不可向"
+      if (tc.toa ? tc.sonToa === pk.thaiTue : ba.includes(pk.thaiTue)) bao('Thái Tuế', `Thái Tuế ở sơn ${pk.thaiTue}. Sách cho đặt tọa nhưng không cho xoay hướng về đó, và không phá dỡ, đào hầm, đào ao ở đó.${['Tý', 'Ngọ', 'Mão', 'Dậu'].includes(pk.chiNam) ? ` Riêng năm ${pk.chiNam}, sách nói đặt tọa ở đó cũng không tốt.` : ''}`, 'HK34');
+    }
+    if (pk && (VIEC_PHUONG.includes(viec.id) || viec.id === 'xuathanh')) {
+      const hg = [pk.hoangNam === c.huong && 'năm', pk.hoangThang === c.huong && 'tháng'].filter(Boolean).join(' và ');
+      if (hg) bao(`Ngũ Hoàng của ${hg}`, `Ngũ Hoàng của ${hg} ở ${c.huong}. PK2 dặn nên tránh dù hướng có kỳ môn; app chỉ cảnh báo theo lựa chọn của Thầy.`, 'PK2, HK34');
+    }
+    // Ba phép chọn hướng đi: chỉ cộng khi hướng đã có cửa dùng được
+    if (tc.di) {
+      const tot = chinh || phu, cong = (ten, d, mota) => { if (tot) { diem += d; them(ten, 'tot', d, mota, 'BG, PK6'); } else them(ten, 'ghi', 0, mota + ' Hướng này không có cửa tốt nên không cộng; sách chỉ dùng cách này khi gấp, không kịp chọn cửa.', 'BG, PK6'); };
+      for (const s of c.chi) if (tc.di.thienMon[s]) cong('Thiên tam môn', 3, `${tc.di.thienMon[s]} đến phương ${s}, nguyệt tướng ${tc.di.tuong}. Đi đúng sơn ${s}.`);
+      for (const s of c.chi) if (tc.di.diaHo[s]) cong('Địa tứ hộ', 3, `${tc.di.diaHo[s]} đến phương ${s}. Đi đúng sơn ${s}.`);
+      if (c.chi.includes(tc.di.thienMa)) { if (c.vong) them('Thiên mã', 'ghi', 0, `Thiên mã đến phương ${tc.di.thienMa} nhưng gặp không vong nên không cộng.`, 'PK6'); else cong('Thiên mã', 2, `Thiên mã đến phương ${tc.di.thienMa}.`); }
     }
     // Cửa bức, cửa bị chế
     const hm = m.sys.NGU_HANH_MON[c.cua];
@@ -363,7 +408,7 @@
     if (c.huong === 'Tây Bắc' && (c.T.includes('Ất') || c.T.includes('Bính'))) moSon = ['Tuất'];
     const tranhSon = son.filter(s => moSon.includes(s) || sonTranh[s]).map(s => ({ son: s, vi: (sonTranh[s] || []).concat(moSon.includes(s) ? ['mộ của kỳ'] : []) }));
     son = son.filter(s => !tranhSon.some(x => x.son === s));
-    return { so: c.so, huong: c.huong, cung: c, hang, diem: hang ? diem : 0, kq, cach, ky, chinh, phu, hong, son, tranhSon, moSon };
+    return { so: c.so, huong: c.huong, cung: c, hang, diem: hang ? diem : 0, kq, cach, ky, chinh, phu, hong, son, tranhSon, moSon, canhBao };
   }
 
   // ==================== BÁT TIẾT TAM KỲ (HK8) ====================
@@ -396,7 +441,9 @@
       const k = batTietTamKy(L.idx60(m.tru.year.can, m.tru.year.chi), b.season.tietKhi, m.b.heThong).cung; batTiet = {};
       for (const x of KY) { const h = k[x] === 5 ? null : m.sys.CUNG_META[k[x]].huong; if (h) (batTiet[h] = batTiet[h] || []).push(x); }
     }
-    const huong = m.ds.map(c => xetCung(m, c, viec, g, ngay, tuoi, { toa: c.huong === huongToa, sonToa: tc.toa, batTiet }));
+    const nam0 = L.tach(gio.giua).y, namTru = L.canChiNam(nam0) === L.idx60(m.tru.year.can, m.tru.year.chi) ? nam0 : nam0 - 1;
+    const pk = phuongKy(namTru, m.tru.month.chi), di = viec.id === 'xuathanh' ? baPhepDi(b.season.tietKhi, m.tru.month.chi, m.tru.hour.chi) : null;
+    const huong = m.ds.map(c => xetCung(m, c, viec, g, ngay, tuoi, { toa: c.huong === huongToa, sonToa: tc.toa, batTiet, pk, di }));
     const xep = huong.slice().sort((a, z) => z.hang - a.hang || z.diem - a.diem);
     // Cung quyết định hạng của giờ: tọa và hướng nếu có nhập, không thì hướng tốt nhất
     const batBuoc = [huongToa, tc.huong].filter(Boolean).map(h => huong.find(x => x.huong === h));
@@ -417,5 +464,5 @@
     return kq;
   }
 
-  return { sonKy, VIEC_PHUONG, capKy, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
+  return { sonKy, daiNguyetKien, phuongKy, nguyetTuong, baPhepDi, VIEC_PHUONG, capKy, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
 }));

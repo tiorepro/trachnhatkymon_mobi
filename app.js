@@ -57,14 +57,13 @@
     const d = (g, k) => { const a = (g - 90) * Math.PI / 180; return [200 + k * Math.cos(a), 200 + k * Math.sin(a)].map(x => x.toFixed(1)).join(' '); };
     return `<svg viewBox="0 0 400 400" role="group" aria-label="La bàn tám hướng, Nam ở trên">` + r.huong.map(h => {
       const g = GOC[h.huong], a = d(g, 128).split(' '), on = h.huong === dang;
-      return `<g data-h="${h.huong}" tabindex="0" role="button" aria-label="${h.huong}: ${K.HANG[h.hang]}${h.hang ? ', ' + h.diem + ' điểm' : ''}"><path d="M${d(g - 21.5, 72)}L${d(g - 21.5, on ? 196 : 186)}A${on ? 196 : 186} ${on ? 196 : 186} 0 0 1 ${d(g + 21.5, on ? 196 : 186)}L${d(g + 21.5, 72)}A72 72 0 0 0 ${d(g - 21.5, 72)}Z" fill="${h.hang ? `var(--h${h.hang})` : 'var(--mat)'}" stroke="${on ? 'var(--vang)' : 'none'}" stroke-width="5"/><text x="${+a[0] + (h.huong === 'Đông Nam' ? -7 : h.huong === 'Tây Nam' ? 7 : 0)}" y="${a[1] - 14}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--h${h.hang}c)">${h.huong}</text><text x="${a[0]}" y="${+a[1] + 8}" text-anchor="middle" font-size="19" font-weight="800" fill="var(--h${h.hang}c)">${h.cung.cua || (r.m.phi9 ? 'trống' : 'đóng')}</text><text x="${a[0]}" y="${+a[1] + 28}" text-anchor="middle" font-size="17" fill="var(--h${h.hang}c)">${h.hang ? h.diem : 'không'}</text></g>`;
+      return `<g data-h="${h.huong}" tabindex="0" role="button" aria-label="${h.huong}: ${K.HANG[h.hang]}${h.hang ? ', ' + h.diem + ' điểm' : ''}"><path d="M${d(g - 21.5, 72)}L${d(g - 21.5, on ? 196 : 186)}A${on ? 196 : 186} ${on ? 196 : 186} 0 0 1 ${d(g + 21.5, on ? 196 : 186)}L${d(g + 21.5, 72)}A72 72 0 0 0 ${d(g - 21.5, 72)}Z" fill="${h.hang ? `var(--h${h.hang})` : 'var(--mat)'}" stroke="${on ? 'var(--vang)' : 'none'}" stroke-width="5"/><text x="${+a[0] + (h.huong === 'Đông Nam' ? -7 : h.huong === 'Tây Nam' ? 7 : 0)}" y="${a[1] - 14}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--h${h.hang}c)">${h.huong}</text><text x="${a[0]}" y="${+a[1] + 8}" text-anchor="middle" font-size="19" font-weight="800" fill="var(--h${h.hang}c)">${h.cung.cua || 'đóng'}</text><text x="${a[0]}" y="${+a[1] + 28}" text-anchor="middle" font-size="17" fill="var(--h${h.hang}c)">${h.hang ? h.diem : 'không'}</text></g>`;
     }).join('') + `<text x="200" y="190" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">${r.m.isDuong ? 'Dương' : 'Âm'} ${r.ban.ju.soCuc}</text><text x="200" y="213" text-anchor="middle" font-size="16" fill="currentColor">giờ ${r.m.tru.hour.can} ${r.m.tru.hour.chi}</text></svg>`;
   }
 
   // ---------- Diễn giải ----------
   const DA = { loai: 'loại', nang: 'nặng', vua: 'vừa', nhe: 'nhẹ' };
-  const r9 = x => x.kq.some(k => k.ten === 'Không có cửa');
-  const mota = x => `${x.huong}: ${x.cung.cua ? 'cửa ' + x.cung.cua : r9(x) ? 'không có cửa' : 'cửa đóng'}, ${x.cung.T.join(' và ')} trên ${x.cung.D.join(' và ')}, ${x.cung.sao.map(s => s.replace('Thiên ', '')).join(' và ')}, ${x.cung.than}`;
+  const mota = x => `${x.huong}: ${x.cung.cua ? 'cửa ' + x.cung.cua : 'cửa đóng'}, ${x.cung.T.join(' và ')} trên ${x.cung.D.join(' và ')}, ${x.cung.sao.map(s => s.replace('Thiên ', '')).join(' và ')}, ${x.cung.than}`;
   function cauTomTat(r, x) {
     const v = r.viec, noi = r.batBuoc.length && v.kieu === 'tai' ? `Cung ${x.huong}` : v.kieu === 'tai' ? `Phương ${x.huong}` : `Hướng ${x.huong}`, ds = [];
     if (!x.hang) {
@@ -84,12 +83,12 @@
     return `<div class="ban9">` + thu.map(c => {
       const p = r.ban.palaces[c - 1];
       if (c === 5 && r.m.giua) {
-        const q = r.m.giua, nh = [r.m.trucPhu === 5 && 'Trực phù', r.m.trucSu === 5 && 'Trực sử'].filter(Boolean);
+        const q = r.m.giua, nh = [r.m.trucPhu === 5 && 'Trực phù', r.m.suQuaGiua && `Trực sử đến đây, cửa đứng cung ${r.m.trucSu}`].filter(Boolean);
         return `<div><span>${q.sao.replace('Thiên ', '')}</span>${q.cua ? `<strong>${q.cua}</strong>` : ''}<span class="can">T: ${q.T}</span><span class="can">Đ: ${q.D}</span><small>Trung cung 5${nh.length ? '<br>' + nh.join(', ') : ''}</small></div>`;
       }
       if (c === 5) return `<div><span class="can">Đ: ${p.diaBan}</span><span>gửi về cung ${r.m.ky}</span><small>Trung cung 5</small></div>`;
       const x = r.huong.find(h => h.so === c), q = x.cung, nh = [c === r.m.trucPhu && 'Trực phù', c === r.m.trucSu && 'Trực sử', q.vong && 'Không vong', p.isDichMa && 'Dịch mã'].filter(Boolean);
-      return `<div class="h${x.hang}${x.huong === dang ? ' dang' : ''}" style="${x.hang ? '' : 'color:inherit'}"><span>${q.than}</span><span>${q.sao.map(s => s.replace('Thiên ', '')).join(', ')}</span><strong>${q.cua || (r.m.phi9 ? 'Không cửa' : 'Đóng')}</strong><span class="can">T: ${q.T.join(', ')}</span><span class="can">Đ: ${q.D.join(', ')}</span><small>${p.huong}, ${p.ten} ${c}${r.ban.heThong === 'hado' ? '<br>' + q.day : ''}${nh.length ? '<br>' + nh.join(', ') : ''}</small></div>`;
+      return `<div class="h${x.hang}${x.huong === dang ? ' dang' : ''}" style="${x.hang ? '' : 'color:inherit'}"><span>${q.than}</span><span>${q.sao.map(s => s.replace('Thiên ', '')).join(', ')}</span><strong>${q.cua || 'Đóng'}</strong><span class="can">T: ${q.T.join(', ')}</span><span class="can">Đ: ${q.D.join(', ')}</span><small>${p.huong}, ${p.ten} ${c}${r.ban.heThong === 'hado' ? '<br>' + q.day : ''}${nh.length ? '<br>' + nh.join(', ') : ''}</small></div>`;
     }).join('') + `</div>`;
   }
 
@@ -105,13 +104,13 @@
     const nhan = r.ban.palaces[x.so - 1].patterns;
     o.innerHTML = `<div class="haicot"><div>${laBan(r, x.huong)}<p class="nho" style="text-align:center;margin-top:6px">Nam ở trên. Chạm vào một hướng để xem lý do.</p></div>
       <div><h3 style="margin-top:0">${x.huong}: ${K.HANG[x.hang]}${x.hang ? ', ' + x.diem + ' điểm' : ''}</h3><p style="margin:0">${esc(cauTomTat(r, x))}</p>
-      <div class="hop"><p><b>Sơn nên dùng:</b> ${son || 'không có'}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.map(t => `${t.son} (${t.vi.join(', ')})`).join('; ')}.` : ''}</p><p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
+      <div class="hop"><p><b>Sơn nên dùng:</b> ${son || 'không có'}.${x.tranhSon.length ? ` Tránh ${x.tranhSon.map(t => `${t.son} (${t.vi.join(', ')})`).join('; ')}.` : ''}</p>${x.canhBao.length ? `<p class="canhbao"><b>Cảnh báo phương:</b> ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => esc(k.mota)).join(' ')}</p>` : ''}<p><b>Định cục:</b> đang dùng ${cuc}, theo ${$('optAnCuc').selectedOptions[0].textContent}. ${kia}.</p>${r.doiBan ? `<p><b>Bàn đổi lúc ${hm(r.doiBan.luc)}</b>${r.doiBan.tiet ? ' vì vào tiết ' + r.doiBan.tiet : ''}.</p>` : ''}</div></div></div>
       ${x.cach.length ? `<h3>Cách tốt ở hướng này</h3><ul>${x.cach.map(k => `<li><span class="so">${k.diem ? '+' + k.diem : ''}</span><b>${k.ten}</b><br>${k.dk.join('; ')}.${k.hong ? ` Bị phá vì ${k.hong}, không tính.` : k.hop ? ' Hợp việc này.' : ''}${!k.chac ? ' Dị bản của một sách.' : ''} <em>Nguồn: ${k.nguon}</em></li>`).join('')}</ul>` : ''}
       <div class="haicot"><div><h3>Điểm tốt</h3>${tot.length ? `<ul>${tot.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div><div class="xau"><h3>Điểm kỵ</h3>${xau.length ? `<ul>${xau.map(dong).join('')}</ul>` : '<p>Không có.</p>'}</div></div>
       ${ghi.length ? `<h3>Ghi chú</h3><ul>${ghi.map(dong).join('')}</ul>` : ''}
       <h3>Bàn chín cung</h3>${ban9(r, x.huong)}
       <div class="haicot" style="margin-top:14px"><dl><dt>Bốn trụ</dt><dd>${[t.year, t.month, t.day, t.hour].map(cc).join(', ')}</dd><dt>Tiết khí</dt><dd>${r.ban.season.tietKhi}${theoSach ? `</dd><dt>Cục theo</dt><dd>${tn.tiet}, ${tn.nguyenName.toLowerCase()}${tn.nhuan ? ', kỳ nhuận' : tn.vuot > 0 ? `, vào sớm ${tn.vuot} ngày (siêu thần)` : tn.vuot < 0 ? `, vào muộn ${-tn.vuot} ngày (tiếp khí)` : ', vào đúng ngày tiết'}` : `, ${r.ban.ju.nguyenName.toLowerCase()}`}</dd><dt>Trực ngày</dt><dd>${r.ngay.truc}</dd><dt>Tuần thủ</dt><dd>${r.ban.tuanThu.ten}, ẩn ${r.m.anTuan}</dd></dl>
-      <dl><dt>Không vong</dt><dd>${r.ban.tuanThu.khongVong.join(', ')}</dd><dt>Trực phù</dt><dd>cung ${r.m.trucPhu}, ${r.ban.zhiFu.sao}</dd><dt>Trực sử</dt><dd>${r.m.cuaDong ? 'cửa đóng' : `cửa ${r.m.cuaTrucSu}, cung ${r.m.trucSu}`}</dd>${g.lech ? `<dt>Giờ mặt trời</dt><dd>lệch ${g.lech > 0 ? '+' : ''}${Math.round(g.lech / L.PHUT)} phút</dd>` : ''}</dl></div>
+      <dl><dt>Không vong</dt><dd>${r.ban.tuanThu.khongVong.join(', ')}</dd><dt>Trực phù</dt><dd>cung ${r.m.trucPhu}, ${r.ban.zhiFu.sao}</dd><dt>Trực sử</dt><dd>${r.m.cuaDong ? 'cửa đóng' : `cửa ${r.m.cuaTrucSu}, cung ${r.m.trucSu}${r.m.suQuaGiua ? ' (đếm tới cung 5)' : ''}`}</dd>${g.lech ? `<dt>Giờ mặt trời</dt><dd>lệch ${g.lech > 0 ? '+' : ''}${Math.round(g.lech / L.PHUT)} phút</dd>` : ''}</dl></div>
       <div class="nut"><button type="button" data-lam="dongthuan">So 36 cách lập bàn</button><button type="button" data-lam="chep">Chép phiếu kết quả</button></div><div class="dt"></div>
       <details><summary>Nhãn cách cục của bot luận quẻ ở cung này</summary><p class="nho">Chỉ để đối chiếu, không tính điểm. ${nhan.length ? nhan.map(p => esc(p.ten) + (p.loai === 'cat' ? ' (tốt)' : p.loai === 'hung' ? ' (xấu)' : '')).join(', ') + '.' : 'Không có nhãn.'}</p></details>`;
     const chuyen = h => { veChiTiet(o, r, chon, tc, h); const n = o.querySelector(`svg [data-h="${h}"]`); if (n) n.focus({ preventScroll: true }); };
@@ -128,7 +127,7 @@
   }
   function phieu(r, x) {
     const g = r.gio, t = r.m.tru, ngayTru = Math.floor((g.hieuDungTu + L.GIO) / L.NGAY) * L.NGAY, c = i => $(i).selectedOptions[0].textContent;
-    return ['TRẠCH NHẬT KỲ MÔN - TIEN.TQN', `Việc: ${r.viec.ten}`, `Thời gian: ${khiNao(g)}`, `Âm lịch: ${am(ngayTru)}, ngày ${t.day.can} ${t.day.chi}, giờ ${t.hour.can} ${t.hour.chi}`, `${r.viec.kieu === 'tai' ? 'Phương' : 'Hướng'}: ${x.huong}, sơn ${x.son.join(', ') || 'không có'}`, `Hạng: ${K.HANG[x.hang]}${x.hang ? ` (${x.diem} điểm)` : ''}`, `Lý do: ${cauTomTat(r, x)}`, `Bàn: ${mota(x)}`, `Cách lập: ${c('optHeThong')}, ${c('optDiCung')}, ${c('optAnCuc')}, ${c('optKyCung')}; ${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}`].join('\n');
+    return ['TRẠCH NHẬT KỲ MÔN - TIEN.TQN', `Việc: ${r.viec.ten}`, `Thời gian: ${khiNao(g)}`, `Âm lịch: ${am(ngayTru)}, ngày ${t.day.can} ${t.day.chi}, giờ ${t.hour.can} ${t.hour.chi}`, `${r.viec.kieu === 'tai' ? 'Phương' : 'Hướng'}: ${x.huong}, sơn ${x.son.join(', ') || 'không có'}`, `Hạng: ${K.HANG[x.hang]}${x.hang ? ` (${x.diem} điểm)` : ''}`, `Lý do: ${cauTomTat(r, x)}`, ...(x.canhBao.length ? [`Cảnh báo phương: ${x.kq.filter(k => x.canhBao.includes(k.ten)).map(k => k.mota).join(' ')}`] : []), `Bàn: ${mota(x)}`, `Cách lập: ${c('optHeThong')}, ${c('optDiCung')}, ${c('optAnCuc')}, ${c('optKyCung')}; ${r.m.isDuong ? 'Dương' : 'Âm'} độn cục ${r.ban.ju.soCuc}`].join('\n');
   }
 
   // ---------- Trang Chọn giờ ----------
