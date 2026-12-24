@@ -326,7 +326,9 @@
     }
     if (pk && (VIEC_PHUONG.includes(viec.id) || viec.id === 'xuathanh')) {
       const hg = [pk.hoangNam === c.huong && 'năm', pk.hoangThang === c.huong && 'tháng'].filter(Boolean).join(' và ');
-      if (hg) bao(`Ngũ Hoàng của ${hg}`, `Ngũ Hoàng của ${hg} ở ${c.huong}. PK2 dặn nên tránh dù hướng có kỳ môn; app chỉ cảnh báo theo lựa chọn của Thầy.`, 'PK2, HK34');
+      const mt = `Ngũ Hoàng của ${hg} ở ${c.huong}. PK2 dặn nên tránh dù phương có kỳ môn`;
+      if (hg && viec.id === 'xuathanh') bao(`Ngũ Hoàng của ${hg}`, mt + '; việc xuất hành thì app chỉ cảnh báo.', 'PK2');
+      else if (hg) { them(`${tc.toa ? 'Tọa' : 'Phương'} phạm Ngũ Hoàng`, 'loai', 0, mt + '.', 'PK2'); for (const s of sonCuaHuong(c.huong)) (sonTranh[s] = sonTranh[s] || []).push('Ngũ Hoàng'); }
     }
     // Ba phép chọn hướng đi: chỉ cộng khi hướng đã có cửa dùng được
     if (tc.di) {

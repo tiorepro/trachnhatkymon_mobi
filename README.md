@@ -54,7 +54,7 @@ Mức trừ điểm và cách chia theo phương do app đặt, xem mục Nguồ
 
 ## Thêm ở 1.8.0
 
-- `KMLuat.phuongKy(năm, chiTháng)`: Đại nguyệt kiến (loại), Thái Tuế, Ngũ Hoàng của năm và tháng (chỉ cảnh báo, nằm trong `canhBao` của từng hướng). Phương lấy theo Lạc Thư ở cả hai hệ. Nguồn: Hiệp Kỷ quyển 34, Pháp Khiếu quyển 2.
+- `KMLuat.phuongKy(năm, chiTháng)`: Đại nguyệt kiến (loại), Ngũ Hoàng của năm và tháng (từ 1.8.1: loại ở `dongtho`, `nhaptrach`, `antang`; `xuathanh` chỉ cảnh báo), Thái Tuế (chỉ cảnh báo). Cảnh báo nằm trong `canhBao` của từng hướng. Phương lấy theo Lạc Thư ở cả hai hệ. Nguồn: Hiệp Kỷ quyển 34, Pháp Khiếu quyển 2.
 - `KMLuat.baPhepDi(tiết, chiTháng, chiGiờ)`: thiên tam môn, địa tứ hộ, thiên mã cho `xuathanh` (Bảo Giám quyển 1, Pháp Khiếu quyển 6). Chỉ cộng khi hướng đã có cửa dùng được.
 - `phi9`: trực sử đếm tới cung 5 thì cửa đứng ở cung 4 (dương) hoặc 6 (âm), không còn cung trống cửa.
 - `KMLocNgay`: đọc kết quả `CR_run` của bot xem ngày (đã thử với bản 1.22.4). Bot xem ngày tính theo năm âm lịch, khoảng ngày vắt qua Tết thì chạy hai năm và đưa cả hai kết quả vào.
@@ -68,7 +68,7 @@ const { gio, bo } = KMLocNgay.timGio({ tu, den, chon, tc: { viec: 'dongtho', tuo
 
 ```
 sh tests/chay-het.sh        # 84 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 37 kiểm thử giao diện
+npm i jsdom && node tests/ui-test.js   # 38 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.

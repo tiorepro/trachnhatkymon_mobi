@@ -182,11 +182,11 @@ if (chay(11)) {
     for (const he of ['hado', 'lacthu']) { const o = { heThong: he, diCung: 'chuyen', anCuc: 'trinhuan', kyCung: 'khon' }, t = (viec, toa) => ({ viec, tuoi: [], toa });
       const a = K.xetMotGio(g, o, t('dongtho')), b = a.huong.find(x => x.huong === 'Bắc'), db = a.huong.find(x => x.huong === 'Đông Bắc');
       if (b.hang || !b.kq.some(k => /^Phương phạm Tam sát, Tuế phá/.test(k.ten))) bac++;
-      const nk = K.phuongKy(2026, a.m.tru.month.chi).nguyetKien; // tháng Đại nguyệt kiến ở Đông Bắc hoặc Tây Nam thì xét ở nhóm 12
-      if (db.son.includes('Sửu') || (nk !== 'Đông Bắc' && !db.son.includes('Cấn'))) dongBac++;
+      const pk6 = K.phuongKy(2026, a.m.tru.month.chi), nk = pk6.nguyetKien, nhDB = pk6.hoangThang === 'Đông Bắc'; // tháng Đại nguyệt kiến ở Đông Bắc hoặc Tây Nam thì xét ở nhóm 12
+      if (db.son.includes('Sửu') || (nk !== 'Đông Bắc' && !nhDB && !db.son.includes('Cấn'))) dongBac++;
       const ky = K.sonKy(a.m.tru.year.chi, a.m.tru.month.chi); if (a.huong.some(x => x.son.some(s => ky[s]) || x.son.length + x.tranhSon.length !== 3)) sonLot++;
       const ty = K.xetMotGio(g, o, t('nhaptrach', 'Tý')); if (ty.hang || !ty.chinh.kq.some(k => /^Tọa phạm Tam sát/.test(k.ten))) toaTy++;
-      const can = K.xetMotGio(g, o, t('antang', 'Cấn')).huong.find(x => x.huong === 'Đông Bắc'); if (!['Đông Bắc', 'Tây Nam'].includes(nk) && can.kq.some(k => /phạm|sơn kỵ/.test(k.ten))) toaCan++;
+      const can = K.xetMotGio(g, o, t('antang', 'Cấn')).huong.find(x => x.huong === 'Đông Bắc'); if (!['Đông Bắc', 'Tây Nam'].includes(nk) && !nhDB && can.kq.some(k => /phạm|sơn kỵ/.test(k.ten))) toaCan++;
       const kt = K.xetMotGio(g, o, t('khaitruong')); if (kt.huong.some(x => x.kq.some(k => /^Phương/.test(k.ten)) || x.tranhSon.some(s => s.vi.some(v => v !== 'mộ của kỳ')))) khac++;
       const th = a.m.tru.month.chi; for (const x of kt.huong) { const s = x.cung.sao[0], hung = ['Thiên Bồng', 'Thiên Nhuế', 'Thiên Anh', 'Thiên Trụ'].includes(s), cong = x.kq.some(k => /^Sao (vượng|tướng)/.test(k.ten)), tru = x.kq.find(k => k.ten === s + ' đang mạnh');
         if (hung && cong) saoSai++; if (!hung && tru) saoSai++;
@@ -218,13 +218,15 @@ if (chay(12)) {
   for (let d = 0; d < 400; d += 7) for (const g of L.gioTrongNgay(L.msNgay(2026, 1, 20) + d * L.NGAY)) { n++; for (const he of ['hado', 'lacthu']) { const o = { heThong: he, diCung: 'chuyen', anCuc: 'trinhuan', kyCung: 'khon' };
     const a = K.xetMotGio(g, o, { viec: 'dongtho', tuoi: [] }), y = a.m.tru.year.chi, t = a.m.tru.month.chi, nam = [2025, 2026, 2027].find(x => L.CHI[(x - 4) % 12] === y), p = K.phuongKy(nam, t), noi = a.huong.filter(x => x.kq.some(k => k.ten === 'Phương phạm Đại nguyệt kiến')).map(x => x.huong).join();
     if (noi !== p.nguyetKien) sot++; if (a.huong.some(x => x.huong === p.nguyetKien && x.hang)) loai++; if ((p.nguyetKien === '') !== a.huong.every(x => x.canhBao.includes('Đại nguyệt kiến ở giữa'))) giua++;
-    for (const x of a.huong) { if (x.canhBao.some(c => x.kq.find(k => k.ten === c).diem || x.kq.find(k => k.ten === c).muc !== 'ghi')) canhDiem++; if (x.canhBao.includes('Thái Tuế') !== (K.huongCuaSon(y) === x.huong)) canh++; if (x.canhBao.some(c => /^Ngũ Hoàng/.test(c)) !== [p.hoangNam, p.hoangThang].includes(x.huong)) canh++; }
+    for (const x of a.huong) { if (x.canhBao.some(c => x.kq.find(k => k.ten === c).diem || x.kq.find(k => k.ten === c).muc !== 'ghi')) canhDiem++; if (x.canhBao.includes('Thái Tuế') !== (K.huongCuaSon(y) === x.huong)) canh++; const nh = [p.hoangNam, p.hoangThang].includes(x.huong); if (x.canhBao.some(c => /^Ngũ/.test(c)) || x.kq.some(k => k.ten === 'Phương phạm Ngũ Hoàng') !== nh || (nh && x.hang)) canh++; }
     if (p.nguyetKien) { const doi = K.HUONG[(K.HUONG.indexOf(p.nguyetKien) + 4) % 8], b = K.xetMotGio(g, o, { viec: 'antang', tuoi: [], toa: K.sonCuaHuong(doi)[1] }), c = K.xetMotGio(g, o, { viec: 'antang', tuoi: [], toa: K.sonCuaHuong(p.nguyetKien)[0] }); if (b.hang || !b.chinh.kq.some(k => k.ten === 'Hướng nhà phạm Đại nguyệt kiến') || c.hang || !c.chinh.kq.some(k => k.ten === 'Tọa phạm Đại nguyệt kiến')) huongNha++; }
     const e = K.xetMotGio(g, o, { viec: 'xuathanh', tuoi: [] }), b3 = K.baPhepDi(a.ban.season.tietKhi, t, a.m.tru.hour.chi); if (e.huong.some(x => x.kq.some(k => /nguyệt kiến|Thái Tuế|Tam sát/.test(k.ten)))) vaLay++;
+    for (const x of e.huong) { const cb = x.kq.find(k => /^Ngũ Hoàng của/.test(k.ten)); if (!!cb !== [p.hoangNam, p.hoangThang].includes(x.huong) || (cb && (cb.muc !== 'ghi' || cb.diem))) canh++; }
+    for (const v of K.VIEC_PHUONG) { const s = K.sonCuaHuong(p.hoangNam)[1], z = K.xetMotGio(g, o, { viec: v, tuoi: [], toa: s }); if (z.hang || !z.chinh.kq.some(k => k.ten === 'Tọa phạm Ngũ Hoàng')) canh++; }
     for (const x of e.huong) for (const k of x.kq) if (TEN.includes(k.ten)) { di++; if (k.diem && !(x.chinh || x.phu)) diSai++; if (k.ten === 'Thiên tam môn' && !K.sonCuaHuong(x.huong).some(s => b3.thienMon[s])) diSai++; }
     if (K.xetMotGio(g, o, { viec: 'chung', tuoi: [] }).huong.some(x => x.canhBao.length || x.kq.some(k => TEN.includes(k.ten)))) vaLay++; } }
   kiem('Đại nguyệt kiến: phương phạm luôn bị loại; tọa ở đó hoặc nhà hướng về đó cũng bị loại; vào giữa thì chỉ nhắc', !sot && !loai && !giua && !huongNha, `${n} giờ, hai hệ`);
-  kiem('Thái Tuế, Ngũ Hoàng: báo đúng phương, chỉ cảnh báo, không trừ điểm', !canh && !canhDiem);
+  kiem('Ngũ Hoàng: loại đúng phương và đúng tọa ở ba việc, xuất hành chỉ cảnh báo; Thái Tuế chỉ cảnh báo, không trừ điểm', !canh && !canhDiem);
   kiem('Ba phép đi: chỉ có ở việc xuất hành, chỉ cộng khi hướng có cửa dùng được', di > 500 && !diSai && !vaLay, `${di} lượt`); }
 { // Lọc ngày: kết quả giả theo đúng khuôn CR_run của bot xem ngày
   const N = c.KMLocNgay, e = (s, f, d) => ({ day: { solarStr: s }, fails: f.map(t => ({ id: '1', t })), score: d }), A = e('02/03/2027', [], 80), B = e('03/03/2027', ['Tam Nương'], 20), C = e('04/03/2027', [], 50), kq = { months: [{ all: [A, B, C], days: [A] }] }, ms = i => L.msNgay(2027, 3, i);
