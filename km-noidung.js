@@ -38,11 +38,11 @@
       '<p>Vân độn, Hổ độn và một dạng Tam kỳ đắc sử đều dùng Ất trên Tân, cũng là Thanh Long đào tẩu. App theo Bảo Giám: loại hướng đó, chỉ ghi tên cách để biết.</p>'],
     ['Chỗ app diễn giải cho Hà Đồ', '<p>Sách viết luật cho Lạc Thư. Khi chọn Hà Đồ, app chuyển luật như sau. Đây là diễn giải của app, không có sách nào đã đọc xác nhận.</p>' + bang(0, [
       ['Mộ và kích hình', 'Tính theo địa chi, không theo số cung. Ất mộ ở Mùi nên rơi cung 4 (Tây Nam), Bính ở Tuất cung 6, Đinh ở Sửu cung 8. Kích hình khớp bảng sẵn có của bot.'],
-      ['Cửa bức', 'Dùng ngũ hành cửa và cung của hệ Hà Đồ trong bot: Khai Thủy, Sinh Mộc, Đỗ Hỏa, Tử Kim; cung 2 Thổ, cung 4 Kim, cung 8 Mộc. Vì vậy hướng bị bức khác Lạc Thư.'],
+      ['Cửa bức', 'Dùng ngũ hành cửa và cung của hệ Hà Đồ trong bot: Khai Thủy, Sinh Mộc, Đỗ Hỏa, Tử Kim. Hành cung: Khảm 1 Dương Thủy, Khôn 2 Âm Hỏa đới Thổ, Chấn 3 Dương Mộc, Tốn 4 Âm Kim, Càn 6 Âm Kim đới Thủy, Ly 7 Dương Hỏa, Cấn 8 Âm Mộc, Đoài 9 Dương Kim. Cung có hành đới thì xét khắc theo hành chính, tức Khôn là Hỏa, Càn là Kim.'],
       ['Phong, Long, Vân, Hổ độn', 'Giữ theo tên quái: Tốn 4, Khảm 1, Khôn 2, Cấn 8.'],
       ['Phản ngâm', 'Lấy cung đối của hệ đang chọn.'],
-      ['Bát tiết tam kỳ', 'Phi theo số cung như sách rồi đọc hướng theo hệ đang chọn.'],
-      ['Hành của sao', 'Lạc Thư dùng hành của sách (Phụ Mộc, Nhậm Thổ). Hà Đồ giữ hành của bot (Phụ Thổ, Nhậm Thủy). Chỉ ảnh hưởng 2 điểm.']])],
+      ['Bát tiết tam kỳ', 'Khởi ở cung cùng phương với sách (Hạ Chí khởi ở Nam, là Ly 7), rồi phi theo số cung Hà Đồ.'],
+      ['Hành của sao', 'Lạc Thư dùng hành của sách (Phụ Mộc, Nhậm Thổ). Sách nói chín sao lấy hành theo quái của cung gốc, nên Hà Đồ lấy theo cung gốc Hà Đồ: Bồng Thủy, Nhuế Hỏa (đới Thổ), Xung Mộc, Phụ Kim, Cầm Thổ, Tâm Kim (đới Thủy), Anh Hỏa, Nhậm Mộc, Trụ Kim. Chỉ ảnh hưởng 2 điểm.']])],
     ['Chỗ app diễn giải cho Phi Toàn Bàn (9 cung)', '<p>Pháp Khiếu cho sẵn bảng 60 giờ nhưng không vẽ đủ từng bàn. App dựng quy tắc từ lời sách rồi dò ngược với bảng. Những chỗ dưới đây là cách hiểu khớp bảng nhất, chưa phải lời sách nói thẳng.</p>' + bang(0, [
       ['Trực sử rơi cung 5', 'Cửa trực sử đứng ở giữa, bảy cửa kia bay tiếp. Dư một cung không có cửa (cung 4 khi dương độn, cung 6 khi âm độn) và app không chọn hướng đó. Các hướng còn lại vẫn dùng được.'],
       ['Tuần thủ ở cung 5', 'Mượn cửa của cung ký. Giờ nào trực sử lại về cung 5 thì tám cửa ở nguyên chỗ, tính là phục ngâm.'],

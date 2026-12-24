@@ -85,7 +85,7 @@
       }
       if (c === 5) return `<div><span class="can">Đ: ${p.diaBan}</span><span>gửi về cung ${r.m.ky}</span><small>Trung cung 5</small></div>`;
       const x = r.huong.find(h => h.so === c), q = x.cung, nh = [c === r.m.trucPhu && 'Trực phù', c === r.m.trucSu && 'Trực sử', q.vong && 'Không vong', p.isDichMa && 'Dịch mã'].filter(Boolean);
-      return `<div class="h${x.hang}${x.huong === dang ? ' dang' : ''}" style="${x.hang ? '' : 'color:inherit'}"><span>${q.than}</span><span>${q.sao.map(s => s.replace('Thiên ', '')).join(', ')}</span><strong>${q.cua || (r.m.phi9 ? 'Không cửa' : 'Đóng')}</strong><span class="can">T: ${q.T.join(', ')}</span><span class="can">Đ: ${q.D.join(', ')}</span><small>${p.huong}, ${p.ten} ${c}${nh.length ? '<br>' + nh.join(', ') : ''}</small></div>`;
+      return `<div class="h${x.hang}${x.huong === dang ? ' dang' : ''}" style="${x.hang ? '' : 'color:inherit'}"><span>${q.than}</span><span>${q.sao.map(s => s.replace('Thiên ', '')).join(', ')}</span><strong>${q.cua || (r.m.phi9 ? 'Không cửa' : 'Đóng')}</strong><span class="can">T: ${q.T.join(', ')}</span><span class="can">Đ: ${q.D.join(', ')}</span><small>${p.huong}, ${p.ten} ${c}${r.ban.heThong === 'hado' ? '<br>' + q.day : ''}${nh.length ? '<br>' + nh.join(', ') : ''}</small></div>`;
     }).join('') + `</div>`;
   }
 

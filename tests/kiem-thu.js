@@ -34,8 +34,14 @@ const xetTen = (m, so) => { const v = K.viecTheo('chung'), g = K.xetGio(m, v, []
 
 // 1. Bản an bàn trong module giống hệt bản của bot luận quẻ, đủ 16 tổ hợp
 if (chay(1)) {
+// Hà Đồ: hành cung 2, 6 và hành sao khác bản gốc của bot theo bảng người dùng chốt, nên bỏ các phần suy ra từ hành trước khi so. Lạc Thư so nguyên vẹn.
+const NHAN_HANH = ['Sao Sinh Cung', 'Sao Khắc Cung', 'Môn Sinh Cung', 'Môn Bức Cung', 'Cung Chế Môn', 'Thượng Hạ Bác Chiến'];
+const gon = (b, o) => { if (o.heThong !== 'hado') return b; const x = JSON.parse(JSON.stringify(b)), loc = ds => ds.filter(p => !NHAN_HANH.includes(p.ten));
+  delete x.sys.NGU_HANH_SAO; for (const k in x.sys.CUNG_META) { delete x.sys.CUNG_META[k].hanh; delete x.sys.CUNG_META[k].day; }
+  for (const p of x.palaces) { delete p.hanh; delete p.monBucChe; delete p.trangThai.sao; delete p.status.vuongSuySao; p.patterns = loc(p.patterns); }
+  const di = v => { if (!v || typeof v !== 'object') return; for (const k in v) { if (k === 'monBucChe') { delete v[k]; continue; } if (Array.isArray(v[k]) && v[k].some(p => p && p.ten && p.loai)) v[k] = loc(v[k]); di(v[k]); } }; di(x); return x; };
 { // 40 năm ngẫu nhiên từ 1901 đến 2098, mỗi năm 160 thời điểm: gom theo năm để thư viện lịch không phải tính lại bảng tiết
-  let sai = 0, n = 0; for (let k = 0; k < 40; k++) { const nam = 1901 + Math.floor(rnd() * 198); for (const o of TO_HOP) for (let i = 0; i < 10; i++) { const s = L.chuoi(Date.UTC(nam, 0, 1) + Math.floor(rnd() * 365 * 1440) * 60000); n++; if (JSON.stringify(E.byDatetime(s, o)) !== JSON.stringify(G.byDatetime(s, o))) sai++; } } kiem(`Bàn giống hệt bot luận quẻ trên 16 tổ hợp`, !sai, `${n} bàn, lệch ${sai}`); }
+  let sai = 0, n = 0; for (let k = 0; k < 40; k++) { const nam = 1901 + Math.floor(rnd() * 198); for (const o of TO_HOP) for (let i = 0; i < 10; i++) { const s = L.chuoi(Date.UTC(nam, 0, 1) + Math.floor(rnd() * 365 * 1440) * 60000); n++; if (JSON.stringify(gon(E.byDatetime(s, o), o)) !== JSON.stringify(gon(G.byDatetime(s, o), o))) sai++; } } kiem(`Bàn giống hệt bot luận quẻ trên 16 tổ hợp (Hà Đồ: trừ hành cung, hành sao đã sửa)`, !sai, `${n} bàn, lệch ${sai}`); }
 }
 
 // 2. Bộ an bàn viết độc lập (không dùng lại mã của bot), so đủ 18 cục x 60 giờ x 2 hệ x 2 kiểu x 2 cách ký
@@ -89,6 +95,12 @@ if (chay(6)) {
   const sai = []; for (const he of ['hado', 'lacthu']) { const s = giaBan(1, 1, 'Bính Dần', { heThong: he }).sys; for (const chi of L.CHI) if (K.huongCuaSon(chi) !== s.CUNG_META[s.CHI_CUNG[chi]].huong) sai.push(he + chi); } kiem('24 sơn và cung cùng một hướng la bàn ở cả hai hệ', !sai.length, sai.join()); }
 { const s = giaBan(1, 1, 'Bính Dần').sys, buc = []; for (const cua of ['Khai', 'Kinh', 'Hưu', 'Sinh', 'Tử', 'Cảnh', 'Thương', 'Đỗ']) for (let p = 1; p <= 9; p++) if (p !== 5 && { 'Mộc': 'Thổ', 'Thổ': 'Thủy', 'Thủy': 'Hỏa', 'Hỏa': 'Kim', 'Kim': 'Mộc' }[s.NGU_HANH_MON[cua]] === s.CUNG_META[p].hanh) buc.push(cua + p);
   kiem('Cửa bức ở Lạc Thư đúng bảng của sách', buc.sort().join() === ['Khai3', 'Khai4', 'Kinh3', 'Kinh4', 'Hưu9', 'Sinh1', 'Tử1', 'Cảnh6', 'Cảnh7', 'Thương2', 'Thương8', 'Đỗ2', 'Đỗ8'].sort().join(), buc.join(' ')); }
+{ const s = giaBan(1, 1, 'Bính Dần', { heThong: 'hado' }).sys, M = s.CUNG_META, TAM8 = [1, 2, 3, 4, 6, 7, 8, 9];
+  kiem('Hà Đồ: hành cung đúng bảng người dùng chốt', TAM8.map(p => M[p].day).join() === 'Dương Thủy,Âm Hỏa đới Thổ,Dương Mộc,Âm Kim,Âm Kim đới Thủy,Dương Hỏa,Âm Mộc,Dương Kim' && TAM8.every(p => M[p].day.includes(M[p].hanh)));
+  kiem('Hà Đồ: tám cửa đều cùng hành chính hoặc hành đới với cung gốc', TAM8.every(p => M[p].day.includes(s.NGU_HANH_MON[s.MON_THEO_CUNG[p]])));
+  kiem('Hà Đồ: hành sao là hành chính của cung gốc', [...TAM8, 5].every(p => s.NGU_HANH_SAO[s.SAO_THEO_CUNG[p]] === M[p].hanh));
+  const l = giaBan(1, 1, 'Bính Dần').sys, SACH = { 'Thiên Bồng': 'Thủy', 'Thiên Nhuế': 'Thổ', 'Thiên Xung': 'Mộc', 'Thiên Phụ': 'Mộc', 'Thiên Cầm': 'Thổ', 'Thiên Tâm': 'Kim', 'Thiên Trụ': 'Kim', 'Thiên Nhậm': 'Thổ', 'Thiên Anh': 'Hỏa' };
+  kiem('Lạc Thư: hành sao của sách cũng đúng bằng hành cung gốc', [...TAM8, 5].every(p => SACH[l.SAO_THEO_CUNG[p]] === l.CUNG_META[p].hanh)); }
 }
 
 // 7. Lịch: tiết khí, đổi ngày 23h, trí nhuận, âm lịch
@@ -105,6 +117,9 @@ for (const [d, k] of [[[2027, 2, 6], [1, 1, 2027]], [[2026, 2, 17], [1, 1, 2026]
 // 8. Bát tiết tam kỳ: ví dụ của Hiệp Kỷ quyển 8 và năm 2027
 if (chay(8)) {
 { const a = K.batTietTamKy(L.idx60('Canh', 'Thân'), 'Đông Chí').cung, b = K.batTietTamKy(L.idx60('Đinh', 'Mùi'), 'Lập Xuân').cung; kiem('HK8: năm Canh Thân, Đông Chí, Ất 1 Bính 2 Đinh 3', a['Ất'] === 1 && a['Bính'] === 2 && a['Đinh'] === 3); kiem('Năm Đinh Mùi 2027, Lập Xuân, Ất 9 Bính 1 Đinh 2', b['Ất'] === 9 && b['Bính'] === 1 && b['Đinh'] === 2); }
+{ const lt = giaBan(1, 1, 'Bính Dần').sys.CUNG_META, hd = giaBan(1, 1, 'Bính Dần', { heThong: 'hado' }).sys.CUNG_META, sai = [], T8 = ['Đông Chí', 'Lập Xuân', 'Xuân Phân', 'Lập Hạ', 'Hạ Chí', 'Lập Thu', 'Thu Phân', 'Lập Đông'];
+  for (const t of T8) { const nam = 0, a = K.batTietTamKy(nam, t).cung['Bính'], b = K.batTietTamKy(nam, t, 'hado').cung['Bính']; // năm Giáp Tý: Bính ở can Dần
+    if (!lt[a] || lt[a].huong !== hd[b].huong) sai.push(t + a + '/' + b); } kiem('Bát tiết tam kỳ ở Hà Đồ khởi cùng phương với sách cả 8 tiết', !sai.length, sai.join()); }
 }
 
 // 9. Ngày mẫu trong tài liệu nền và tính nhất quán của kết quả

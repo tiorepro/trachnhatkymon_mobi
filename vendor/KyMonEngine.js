@@ -27,18 +27,22 @@
 
   const SYS_HADO = {
     name: 'hado',
+    // [TRẠCH NHẬT] Hành cung theo bảng Hà Đồ người dùng chốt 24/12/2026: Khôn 2 Âm Hỏa đới Thổ, Càn 6 Âm Kim đới Thủy.
+    // 'hanh' là hành chính, dùng khi xét sinh khắc; 'day' là tên đầy đủ để hiện ra.
     CUNG_META: {
-      1: { ten: 'Khảm', huong: 'Bắc',       hanh: 'Thủy' },
-      2: { ten: 'Khôn', huong: 'Đông Nam',  hanh: 'Thổ' }, 
-      3: { ten: 'Chấn', huong: 'Đông',      hanh: 'Mộc' },
-      4: { ten: 'Tốn',  huong: 'Tây Nam',   hanh: 'Kim' }, 
-      5: { ten: 'Trung Cung', huong: 'Trung tâm', hanh: 'Thổ' },
-      6: { ten: 'Kiền', huong: 'Tây Bắc',   hanh: 'Kim' },
-      7: { ten: 'Ly',   huong: 'Nam',       hanh: 'Hỏa' }, 
-      8: { ten: 'Cấn',  huong: 'Đông Bắc',  hanh: 'Mộc' },
-      9: { ten: 'Đoài', huong: 'Tây',       hanh: 'Kim' }  
+      1: { ten: 'Khảm', huong: 'Bắc',       hanh: 'Thủy', day: 'Dương Thủy' },
+      2: { ten: 'Khôn', huong: 'Đông Nam',  hanh: 'Hỏa', day: 'Âm Hỏa đới Thổ' }, 
+      3: { ten: 'Chấn', huong: 'Đông',      hanh: 'Mộc', day: 'Dương Mộc' },
+      4: { ten: 'Tốn',  huong: 'Tây Nam',   hanh: 'Kim', day: 'Âm Kim' }, 
+      5: { ten: 'Trung Cung', huong: 'Trung tâm', hanh: 'Thổ', day: 'Thổ' },
+      6: { ten: 'Kiền', huong: 'Tây Bắc',   hanh: 'Kim', day: 'Âm Kim đới Thủy' },
+      7: { ten: 'Ly',   huong: 'Nam',       hanh: 'Hỏa', day: 'Dương Hỏa' }, 
+      8: { ten: 'Cấn',  huong: 'Đông Bắc',  hanh: 'Mộc', day: 'Âm Mộc' },
+      9: { ten: 'Đoài', huong: 'Tây',       hanh: 'Kim', day: 'Dương Kim' }  
     },
     SAO_THEO_CUNG: { 1:'Thiên Bồng', 2:'Thiên Nhuế', 3:'Thiên Xung', 4:'Thiên Phụ', 5:'Thiên Cầm', 6:'Thiên Tâm', 7:'Thiên Anh', 8:'Thiên Nhậm', 9:'Thiên Trụ' },
+    // [TRẠCH NHẬT] Hành sao lấy theo hành chính của cung gốc, đúng cách của sách (Yên Ba Điếu Tẩu Ca: chín sao theo tám quái).
+    NGU_HANH_SAO: { 'Thiên Bồng':'Thủy','Thiên Nhuế':'Hỏa','Thiên Xung':'Mộc','Thiên Phụ':'Kim','Thiên Cầm':'Thổ','Thiên Tâm':'Kim','Thiên Trụ':'Kim','Thiên Nhậm':'Mộc','Thiên Anh':'Hỏa' },
     MON_THEO_CUNG: { 1:'Hưu', 2:'Đỗ', 3:'Thương', 4:'Tử', 5:'', 6:'Khai', 7:'Cảnh', 8:'Sinh', 9:'Kinh' },
     NGU_HANH_MON: { 'Hưu':'Thủy','Sinh':'Mộc','Thương':'Mộc','Đỗ':'Hỏa','Cảnh':'Hỏa','Tử':'Kim','Kinh':'Kim','Khai':'Thủy' },
     VONG_QUAY: [1, 8, 3, 2, 7, 4, 9, 6],
@@ -527,7 +531,7 @@
     // GỌI MODULE CÁCH CỤC BÊN NGOÀI
     let cachCuc = { auspicious: [], inauspicious: [], palacePatterns: {1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[]} };
     if (typeof window.KyMonCachCuc !== 'undefined') {
-      const utilsForCachCuc = { tuongSinh, tuongKhac, biKhac, danhSachSaoTaiCung, NGU_HANH_SAO };
+      const utilsForCachCuc = { tuongSinh, tuongKhac, biKhac, danhSachSaoTaiCung, NGU_HANH_SAO: sys.NGU_HANH_SAO || NGU_HANH_SAO };
       cachCuc = window.KyMonCachCuc.kiemTra(thienBan, diaBan, batMon, batThan, thienCanBan, sys, utilsForCachCuc);
     }
     
@@ -555,7 +559,7 @@
       let noiNgoai = 'trung';
       if (sys.NOI_BAN.includes(c)) noiNgoai = 'nội';
       if (sys.NGOAI_BAN.includes(c)) noiNgoai = 'ngoại';
-      const hanhSao = NGU_HANH_SAO[starInfo.sao] || '';
+      const hanhSao = (sys.NGU_HANH_SAO || NGU_HANH_SAO)[starInfo.sao] || '';
       const hanhMon = sys.NGU_HANH_MON[batMon[c]] || '';
       const vuongSuySao = starInfo.sao ? tinhTrangThai(hanhSao, mua, isTuQuyThang) : '';
       const vuongSuyMon = batMon[c] ? tinhTrangThai(hanhMon, mua, isTuQuyThang) : '';

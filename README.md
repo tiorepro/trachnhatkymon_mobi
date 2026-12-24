@@ -13,7 +13,7 @@ Chọn ngày, giờ và hướng theo Kỳ Môn Độn Giáp. Trang tĩnh, khôn
 
 | File | Việc |
 |---|---|
-| `vendor/KyMonEngine.js` | Bộ an bàn của bot luận quẻ. Thêm hai chỗ có ghi chú `[TRẠCH NHẬT]`: nhận cục từ ngoài và cách an `phi9`; không dùng tới thì kết quả giống hệt bản gốc |
+| `vendor/KyMonEngine.js` | Bộ an bàn của bot luận quẻ. Có ghi chú `[TRẠCH NHẬT]` ở mỗi chỗ khác bản gốc: nhận cục từ ngoài, cách an `phi9`, hành cung và hành sao của Hà Đồ. Vị trí sao, cửa, thần, can vẫn giống hệt bản gốc |
 | `vendor/KyMonCachCuc.js` | Cách cục của bot luận quẻ, giữ nguyên, chỉ để đối chiếu |
 | `vendor/3meta.js` | Thư viện lịch (MIT) |
 | `km-lich.js` | Tiết khí giờ Việt Nam, trí nhuận theo sách, âm lịch Việt Nam, giờ mặt trời |
@@ -46,7 +46,7 @@ Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như 
 ## Kiểm thử
 
 ```
-sh tests/chay-het.sh        # 60 kiểm thử lịch, bàn, luật
+sh tests/chay-het.sh        # 65 kiểm thử lịch, bàn, luật
 npm i jsdom && node tests/ui-test.js   # 27 kiểm thử giao diện
 ```
 

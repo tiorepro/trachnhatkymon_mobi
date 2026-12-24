@@ -21,7 +21,7 @@
   const HANH_CHI = { 'Tý': 'Thủy', 'Sửu': 'Thổ', 'Dần': 'Mộc', 'Mão': 'Mộc', 'Thìn': 'Thổ', 'Tỵ': 'Hỏa', 'Ngọ': 'Hỏa', 'Mùi': 'Thổ', 'Thân': 'Kim', 'Dậu': 'Kim', 'Tuất': 'Thổ', 'Hợi': 'Thủy' };
   const SINH = { 'Mộc': 'Hỏa', 'Hỏa': 'Thổ', 'Thổ': 'Kim', 'Kim': 'Thủy', 'Thủy': 'Mộc' };
   const KHAC = { 'Mộc': 'Thổ', 'Thổ': 'Thủy', 'Thủy': 'Hỏa', 'Hỏa': 'Kim', 'Kim': 'Mộc' };
-  // Hành của sao theo sách, dùng khi chọn Lạc Thư. Hà Đồ dùng hành của bộ an bàn (Phụ Thổ, Nhậm Thủy).
+  // Hành của sao theo sách, dùng khi chọn Lạc Thư. Hà Đồ dùng bảng riêng trong bộ an bàn: theo hành của cung gốc Hà Đồ.
   const HANH_SAO_SACH = { 'Thiên Bồng': 'Thủy', 'Thiên Nhuế': 'Thổ', 'Thiên Xung': 'Mộc', 'Thiên Phụ': 'Mộc', 'Thiên Cầm': 'Thổ', 'Thiên Tâm': 'Kim', 'Thiên Trụ': 'Kim', 'Thiên Nhậm': 'Thổ', 'Thiên Anh': 'Hỏa' };
   const LOC = { 'Giáp': 'Dần', 'Ất': 'Mão', 'Bính': 'Tỵ', 'Đinh': 'Ngọ', 'Mậu': 'Tỵ', 'Kỷ': 'Ngọ', 'Canh': 'Thân', 'Tân': 'Dậu', 'Nhâm': 'Hợi', 'Quý': 'Tý' };
   const QUY = { 'Giáp': ['Sửu', 'Mùi'], 'Mậu': ['Sửu', 'Mùi'], 'Ất': ['Tý', 'Thân'], 'Kỷ': ['Tý', 'Thân'], 'Bính': ['Hợi', 'Dậu'], 'Đinh': ['Hợi', 'Dậu'], 'Canh': ['Dần', 'Ngọ'], 'Tân': ['Ngọ', 'Dần'], 'Nhâm': ['Tỵ', 'Mão'], 'Quý': ['Mão', 'Tỵ'] }; // bảng của bot luận quẻ
@@ -96,7 +96,7 @@
       const T = [p.thienCanBan].concat(p.thienBanDongCung ? [trung] : []).filter(Boolean);
       const D = [p.diaBan].concat(p.cung === ky && !phi9 ? [trung] : []).filter(Boolean);
       cung[p.cung] = {
-        so: p.cung, ten: p.ten, huong: p.huong, hanh: p.hanh, T, D, sao: [p.thienBan].concat(p.thienBanDongCung ? ['Thiên Cầm'] : []).filter(Boolean),
+        so: p.cung, ten: p.ten, huong: p.huong, hanh: p.hanh, day: sys.CUNG_META[p.cung].day || p.hanh, T, D, sao: [p.thienBan].concat(p.thienBanDongCung ? ['Thiên Cầm'] : []).filter(Boolean),
         cua: p.batMon, than: p.batThan, vong: p.khongVong.active, chi: CHI.filter(c => sys.CHI_CUNG[c] === p.cung), kyGui: p.cung === ky && !phi9
       };
     }
@@ -264,8 +264,8 @@
     for (const [k, mo] of [['Ất', 'Mùi'], ['Bính', 'Tuất'], ['Đinh', 'Sửu']]) if (c.T.includes(k) && c.chi.includes(mo)) { them('Kỳ nhập mộ', 'nang', -20, `${k} đến cung có ${mo} là mộ.${k === 'Đinh' ? ' Lời chú trong BG lấy Càn, app theo PK6 và PK7.' : ''}`, 'BG, PK2, PK6'); hong = 'nhập mộ'; }
     // Cửa bức, cửa bị chế
     const hm = m.sys.NGU_HANH_MON[c.cua];
-    if (hm && KHAC[hm] === c.hanh) { them('Cửa bức', 'nang', -20, `Cửa ${c.cua} (${hm}) khắc cung ${c.ten} (${c.hanh}).`, 'BG, PK6'); hong = 'cửa bức'; }
-    else if (hm && KHAC[c.hanh] === hm) them('Cung chế cửa', 'nhe', -3, `Cung ${c.ten} (${c.hanh}) khắc cửa ${c.cua} (${hm}).`, 'BG');
+    if (hm && KHAC[hm] === c.hanh) { them('Cửa bức', 'nang', -20, `Cửa ${c.cua} (${hm}) khắc cung ${c.ten} (${c.day}).`, 'BG, PK6'); hong = 'cửa bức'; }
+    else if (hm && KHAC[c.hanh] === hm) them('Cung chế cửa', 'nhe', -3, `Cung ${c.ten} (${c.day}) khắc cửa ${c.cua} (${hm}).`, 'BG');
     // Không vong
     if (c.vong) {
       if (tang) them('Không vong', 'ghi', 0, 'Cung trống theo tuần của giờ; sách không kỵ khi táng.', 'HK34');
@@ -297,7 +297,7 @@
     const thang = HANH_THANG(m.tru.month.chi), saoHop = c.sao.filter(s => viec.sao.includes(s.replace('Thiên ', '')));
     if (saoHop.length) { diem += 5; them(saoHop.join(', '), 'tot', 5, 'Sao hợp việc này.', viec.nguon); }
     if (c.sao.includes('Thiên Anh') && ['cuoihoi', 'xuathanh'].includes(viec.id)) them('Thiên Anh', 'ghi', 0, 'Sách trái nhau: PK6 cho dùng khi có kỳ môn, CQ35 thì không.', 'PK6, CQ35');
-    const hs = m.b.heThong === 'lacthu' ? HANH_SAO_SACH[c.sao[0]] : KyMonEngine.utils.NGU_HANH_SAO[c.sao[0]];
+    const hs = m.b.heThong === 'lacthu' ? HANH_SAO_SACH[c.sao[0]] : m.sys.NGU_HANH_SAO[c.sao[0]];
     if (hs && (SINH[hs] === thang || hs === thang)) { diem += 2; them(`Sao ${SINH[hs] === thang ? 'vượng' : 'tướng'} theo tháng`, 'tot', 2, `${c.sao[0]} (${hs}) trong tháng ${m.tru.month.chi} (${thang}).`, 'BG, CQ36'); }
     if (hm && (chinh || phu)) {
       if (hm === thang || SINH[thang] === hm) { diem += 3; them('Cửa được mùa', 'tot', 3, `Cửa ${c.cua} (${hm}) trong tháng ${thang}.`, 'BG'); }
@@ -331,9 +331,10 @@
 
   // ==================== BÁT TIẾT TAM KỲ (HK8) ====================
   const KHOI = { 'Đông Chí': [1, 1], 'Lập Xuân': [8, 1], 'Xuân Phân': [3, 1], 'Lập Hạ': [4, 1], 'Hạ Chí': [9, -1], 'Lập Thu': [2, -1], 'Thu Phân': [7, -1], 'Lập Đông': [6, -1] };
-  function batTietTamKy(namCC, tiet) { // trả về { Ất: số cung, Bính, Đinh }
+  const KHOI_HADO = { ...KHOI, 'Lập Hạ': [2, 1], 'Hạ Chí': [7, -1], 'Lập Thu': [4, -1], 'Thu Phân': [9, -1] }; // cùng phương với sách, đổi sang số cung Hà Đồ
+  function batTietTamKy(namCC, tiet, heThong) { // trả về { Ất: số cung, Bính, Đinh }
     let i = L.TIET.indexOf(tiet); while (!KHOI[L.TIET[i]]) i = mod(i - 1, 24);
-    const [k, d] = KHOI[L.TIET[i]], cn = mod(k - 1 + d * namCC, 9), canDan = mod((namCC % 10 % 5) * 2 + 2, 10), kq = {}; // ngũ hổ độn: Giáp Kỷ khởi Bính Dần
+    const [k, d] = (heThong === 'hado' ? KHOI_HADO : KHOI)[L.TIET[i]], cn = mod(k - 1 + d * namCC, 9), canDan = mod((namCC % 10 % 5) * 2 + 2, 10), kq = {}; // ngũ hổ độn: Giáp Kỷ khởi Bính Dần
     for (const x of KY) kq[x] = mod(cn + d * mod(CAN.indexOf(x) - canDan, 10), 9) + 1;
     return { cung: kq, tiet: L.TIET[i] };
   }
@@ -355,7 +356,7 @@
     const huongToa = tc.toa ? huongCuaSon(tc.toa) : null;
     let batTiet = null;
     if (['dongtho', 'nhaptrach', 'antang'].includes(viec.id)) {
-      const k = batTietTamKy(L.idx60(m.tru.year.can, m.tru.year.chi), b.season.tietKhi).cung; batTiet = {};
+      const k = batTietTamKy(L.idx60(m.tru.year.can, m.tru.year.chi), b.season.tietKhi, m.b.heThong).cung; batTiet = {};
       for (const x of KY) { const h = k[x] === 5 ? null : m.sys.CUNG_META[k[x]].huong; if (h) (batTiet[h] = batTiet[h] || []).push(x); }
     }
     const huong = m.ds.map(c => xetCung(m, c, viec, g, ngay, tuoi, { toa: c.huong === huongToa, batTiet }));
