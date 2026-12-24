@@ -24,8 +24,8 @@
   $('ngayxem').value = iso(homNay()); $('luc').value = L.chuoi(Date.now() + 7 * L.GIO).slice(0, 16).replace(' ', 'T');
   const LUU = ['optHeThong', 'optDiCung', 'optAnCuc', 'optKyCung', 'viec', 'tuoi1', 'tuoi2', 'huong', 'toa', 'khung', 'hangmin', 'noi', 'kinhdo', 'chivuong'];
   // Bản cũ lưu hai cách tính trí nhuận ở mục riêng (tnkm1 mặc định sách bổ, tnkm2 mặc định có đặt nhuận); nay cả ba cách nằm trong ô Định Cục
-  const KHOA = 'tnkm3', docLuu = k => JSON.parse(localStorage.getItem(k) || 'null');
-  try { let d = docLuu(KHOA); if (!d) { const b2 = docLuu('tnkm2'); d = b2 || docLuu('tnkm1') || {}; if (d.optAnCuc === 'phudau' && !(b2 && b2.trinhuan === 'bot')) d.optAnCuc = 'trinhuan'; } for (const i of LUU) if (i in d) { const e = $(i); if (e.type === 'checkbox') e.checked = !!d[i]; else { const cu = e.value; e.value = d[i]; if (e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = cu; } } } catch (e) { /* không có bộ nhớ thì dùng mặc định */ }
+  const KHOA = 'tnkm4', docLuu = k => JSON.parse(localStorage.getItem(k) || 'null');
+  try { let d = docLuu(KHOA) || docLuu('tnkm3'); if (d && !docLuu(KHOA) && d.optHeThong === 'hado' && d.optDiCung === 'phi9') d.optKyCung = 'khon'; /* cặp tự chọn của bản trước 1.6.0 */ if (!d) { const b2 = docLuu('tnkm2'); d = b2 || docLuu('tnkm1') || {}; if (d.optAnCuc === 'phudau' && !(b2 && b2.trinhuan === 'bot')) d.optAnCuc = 'trinhuan'; } for (const i of LUU) if (i in d) { const e = $(i); if (e.type === 'checkbox') e.checked = !!d[i]; else { const cu = e.value; e.value = d[i]; if (e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = cu; } } } catch (e) { /* không có bộ nhớ thì dùng mặc định */ }
   const luu = () => { try { localStorage.setItem(KHOA, JSON.stringify(Object.fromEntries(LUU.map(i => [i, $(i).type === 'checkbox' ? $(i).checked : $(i).value])))); } catch (e) { /* bỏ qua */ } };
 
   const layChon = () => ({ heThong: $('optHeThong').value, diCung: $('optDiCung').value, anCuc: $('optAnCuc').value, kyCung: $('optKyCung').value });
@@ -41,8 +41,12 @@
     y.push(c.anCuc === 'trinhuan' ? 'Có đặt nhuận: tính siêu thần, tiếp khí như sách trạch nhật, nên có ngày ra cục khác bot luận quẻ.' : c.anCuc === 'phudau' ? 'Sách bổ: lấy đúng tiết khí thật, không đặt nhuận, như bot luận quẻ.' : 'Triết Bổ: đếm từ hôm giao tiết, mỗi nguyên 5 ngày, như bot luận quẻ.');
     if (c.diCung === 'phi') y.push('Phi 8 cung: bỏ qua cung giữa, đúng như bot luận quẻ.');
     if (c.diCung === 'phi9') y.push('Phi 9 cung: theo Pháp Khiếu' + (c.heThong === 'hado' ? ', áp sang Hà Đồ là diễn giải của app.' : '.'));
+    // Phi 9 cung: ghi rõ cặp này theo hệ nào ngay trong ô Ký Khôn
+    const rieng = c.diCung === 'phi9' && c.heThong === 'hado';
+    [...$('optKyCung').options].find(o => o.value === 'khon').textContent = 'Âm Dương Khôn' + (rieng ? ' (Hệ Hà Đồ)' : '');
+    if (rieng && c.kyCung === 'khon') y.push('Ký Khôn: Âm Dương Khôn (Hệ Hà Đồ: Cấn 8 thuộc Mộc, chỉ Khôn 2 thuộc Thổ nên cung giữa luôn gửi về Khôn). Hệ Lạc Thư thì đi cùng Dương Cấn - Âm Khôn.');
     $('ghi-chon').textContent = y.join(' ');
-    const nen = K.CAP_KY[c.diCung], lech = !!nen && nen !== c.kyCung, chu = (i, v) => [...$(i).options].find(o => o.value === v).textContent;
+    const nen = K.capKy(c.heThong, c.diCung), lech = !!nen && nen !== c.kyCung, chu = (i, v) => [...$(i).options].find(o => o.value === v).textContent;
     $('canh-cap').hidden = !lech;
     $('canh-cap').textContent = lech ? `${chu('optDiCung', c.diCung)} nên đi cùng ${chu('optKyCung', nen)}. Bạn đang chọn ${chu('optKyCung', c.kyCung)}.` : '';
   }
@@ -228,8 +232,11 @@
   document.querySelectorAll('#nav a').forEach(a => a.onclick = e => { if (location.hash === a.hash) { e.preventDefault(); scrollTo(0, 0); } });
 
   const doi = () => { luu(); capNhatNhan(); kqTim = null; if (dangO === 'chon-gio') tim(); else tinhLai(); };
-  // Đổi Cách An thì Ký Khôn tự về cách nên đi cùng; phải đặt trước bộ lắng nghe chung bên dưới
-  $('optDiCung').addEventListener('change', () => { const k = K.CAP_KY[$('optDiCung').value]; if (k) $('optKyCung').value = k; });
+  // Đổi Cách An thì Ký Khôn tự về cách nên đi cùng; đổi Hệ Thống cũng vậy khi cặp của hai hệ khác nhau (Phi 9 cung).
+  // Phải đặt trước bộ lắng nghe chung bên dưới.
+  const veCap = () => { const k = K.capKy($('optHeThong').value, $('optDiCung').value); if (k) $('optKyCung').value = k; };
+  $('optDiCung').addEventListener('change', veCap);
+  $('optHeThong').addEventListener('change', () => { const d = $('optDiCung').value; if (K.capKy('hado', d) !== K.capKy('lacthu', d)) veCap(); });
   for (const i of ['optHeThong', 'optDiCung', 'optAnCuc', 'optKyCung', 'viec', 'huong', 'toa', 'khung', 'hangmin', 'noi', 'kinhdo', 'chivuong', 'tuoi1', 'tuoi2']) $(i).addEventListener('change', doi);
   for (const i of ['tu', 'den']) $(i).addEventListener('change', () => { nhanh(0); kqTim = null; tim(); });
   const nhanh = n => document.querySelectorAll('[data-ngay]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ngay === n));

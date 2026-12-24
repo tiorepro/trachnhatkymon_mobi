@@ -143,6 +143,7 @@ function ban9 (he, d, cuc, h, kyD) { // phép tính riêng, không dùng mã c�
   const R = VONG[he], i = R.indexOf(q === 5 ? kyD : q); THAN0.forEach((t, j) => than[R[m8(i + d * j)]] = t || (j === 4 ? (d > 0 ? 'Câu Trận' : 'Bạch Hổ') : (d > 0 ? 'Chu Tước' : 'Huyền Vũ')));
   return { e, can, sao, cua, than, p0, q, gl, lead, hs, nha };
 }
+kiem('Cặp Cách An và Ký Khôn theo từng hệ', ['hado,chuyen,khon', 'lacthu,chuyen,khon', 'hado,phi9,khon', 'lacthu,phi9,can_khon', 'hado,phi,', 'lacthu,phi,'].every(x => { const [h, c, k] = x.split(','); return (K.capKy(h, c) || '') === k; }));
 const chon9 = (he, ky) => ({ heThong: he, diCung: 'phi9', kyCung: ky });
 { let sai = 0, n = 0, trong = 0; for (const he of ['lacthu', 'hado']) for (const ky of ['khon', 'can_khon']) for (const d of [1, -1]) for (let cuc = 1; cuc <= 9; cuc++) for (let h = 0; h < 60; h++) {
     const m = giaBan(d, cuc, L.canChi(h), chon9(he, ky)), x = ban9(he, d, cuc, h, ky === 'can_khon' && d > 0 ? 8 : 2); n++;

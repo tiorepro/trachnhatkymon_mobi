@@ -22,11 +22,15 @@ const cho = async (f, n = 400) => { for (let i = 0; i < n; i++) { if (f()) retur
   kiem('Ô Cách An có đủ ba cách, đúng thứ tự đã chốt', [...$('optDiCung').options].map(o => o.textContent).join('|') === 'Chuyển Bàn|Phi Toàn Bàn (8 cung)|Phi Toàn Bàn (9 cung)');
   { const giua = () => $('ketqua').querySelectorAll('.ban9>div')[4].textContent, gc = () => $('ghi-chon').textContent; doi('optDiCung', 'phi9'); await xong(); const a = giua(), b = gc(); doi('optDiCung', 'phi'); await xong(); const c = giua(), e = gc(); doi('optDiCung', 'chuyen'); await xong();
     kiem('Phi 9 cung: cung giữa hiện sao, thiên bàn, địa bàn riêng; ghi chú đổi theo', /T: .+Đ: /.test(a) && !/gửi/.test(a) && /gửi về cung/.test(c) && /Pháp Khiếu/.test(b) && /như bot/.test(e), a); }
-  { const ky = () => $('optKyCung').value, canh = () => $('canh-cap').hidden ? '' : $('canh-cap').textContent, luuLai = () => JSON.parse(w.localStorage.getItem('tnkm3')).optKyCung;
-    doi('optDiCung', 'phi9'); const a = [ky(), canh(), luuLai()]; doi('optDiCung', 'chuyen'); const b = [ky(), canh(), luuLai()];
+  { const ky = () => $('optKyCung').value, canh = () => $('canh-cap').hidden ? '' : $('canh-cap').textContent, luuLai = () => JSON.parse(w.localStorage.getItem('tnkm4')).optKyCung, ten = () => $('optKyCung').selectedOptions[0].textContent, gc = () => $('ghi-chon').textContent;
+    doi('optHeThong', 'lacthu'); doi('optDiCung', 'phi9'); const a = [ky(), canh(), luuLai()]; doi('optDiCung', 'chuyen'); const b = [ky(), canh(), luuLai()];
     kiem('Đổi Cách An thì Ký Khôn tự đi theo cặp và được lưu', a.join('|') === 'can_khon||can_khon' && b.join('|') === 'khon||khon', JSON.stringify([a, b]));
     doi('optKyCung', 'can_khon'); const c = [ky(), canh()]; doi('optDiCung', 'phi'); const d2 = [ky(), canh()]; doi('optKyCung', 'khon'); const e = canh(); doi('optDiCung', 'phi9'); doi('optKyCung', 'khon'); const f = [ky(), canh()]; doi('optDiCung', 'chuyen'); await xong();
     kiem('Chọn lệch cặp vẫn được, có cảnh báo nên đi cùng', c[0] === 'can_khon' && /^Chuyển Bàn nên đi cùng Âm Dương Khôn\./.test(c[1]) && f[0] === 'khon' && /^Phi Toàn Bàn \(9 cung\) nên đi cùng Dương Cấn - Âm Khôn\./.test(f[1]), c[1] + ' / ' + f[1]);
+    { doi('optDiCung', 'phi9'); const l = [ky(), ten(), canh(), /Hệ Hà Đồ/.test(gc())]; doi('optHeThong', 'hado'); const h = [ky(), ten(), canh(), /Hệ Hà Đồ: Cấn 8 thuộc Mộc/.test(gc()), luuLai()]; doi('optKyCung', 'can_khon'); const lech = canh(); doi('optHeThong', 'lacthu'); const l2 = [ky(), ten(), canh()]; doi('optHeThong', 'hado'); doi('optDiCung', 'chuyen'); const cb = [ky(), ten(), canh(), /Hệ Hà Đồ/.test(gc())]; doi('optDiCung', 'phi9'); const h2 = [ky(), ten()];
+      kiem('Phi 9 cung: Hà Đồ tự về Âm Dương Khôn có ghi chú, Lạc Thư về Dương Cấn - Âm Khôn', l.join('|') === 'can_khon|Dương Cấn - Âm Khôn||false' && h.join('|') === 'khon|Âm Dương Khôn (Hệ Hà Đồ)||true|khon' && l2.join('|') === 'can_khon|Dương Cấn - Âm Khôn|' && h2.join('|') === 'khon|Âm Dương Khôn (Hệ Hà Đồ)', JSON.stringify([l, h, l2, h2]));
+      kiem('Hà Đồ, Phi 9 cung mà chọn Dương Cấn - Âm Khôn thì cảnh báo; về Chuyển Bàn thì hết ghi chú', /^Phi Toàn Bàn \(9 cung\) nên đi cùng Âm Dương Khôn \(Hệ Hà Đồ\)\. Bạn đang chọn Dương Cấn - Âm Khôn\.$/.test(lech) && cb.join('|') === 'khon|Âm Dương Khôn||false', lech);
+      doi('optDiCung', 'chuyen'); doi('optKyCung', 'can_khon'); doi('optHeThong', 'lacthu'); kiem('Chuyển Bàn: đổi Hệ Thống không đụng tới Ký Khôn đang chọn', ky() === 'can_khon' && canh() !== ''); doi('optHeThong', 'hado'); doi('optKyCung', 'khon'); await xong(); }
     kiem('Phi 8 cung giữ nguyên Ký Khôn, không cảnh báo', d2.join('|') === 'can_khon|' && e === ''); }
   $('tu').value = '2027-02-06'; $('den').value = '2027-02-20'; const ra = {};
   for (const h of ['hado', 'lacthu']) for (const c of ['chuyen', 'phi', 'phi9']) for (const a of ['trinhuan', 'phudau', 'trietbo']) for (const k of ['khon', 'can_khon']) { $('optHeThong').value = h; $('optDiCung').value = c; $('optAnCuc').value = a; doi('optKyCung', k); await xong(); const t = $('ketqua').textContent; ra[t] = (ra[t] || 0) + 1; if (!sach()) loi.push('chữ hỏng ' + [h, c, a, k]); }
@@ -45,10 +49,13 @@ const cho = async (f, n = 400) => { for (let i = 0; i < n; i++) { if (f()) retur
   w.location.hash = '#chon-gio'; await cho(() => !$('trang-chon-gio').hidden); $('tu').value = $('den').value = '2026-12-28'; $('tuoi1').value = $('tuoi2').value = ''; doi('hangmin', '1'); await xong(); const ty = [...w.document.querySelectorAll('.dau b')].map(x => x.textContent).find(x => x.includes('23:00 Chủ nhật'));
   kiem('Giờ Tý ghi rõ bắt đầu từ đêm hôm trước', ty === 'Từ 23:00 Chủ nhật 27/12/2026 đến 01:00 Thứ hai 28/12/2026', ty);
   w.location.hash = '#luat'; await cho(() => !$('trang-luat').hidden); kiem('Trang Luật', $('luat-noidung').querySelectorAll('details').length === 12 && $('khung-chon').hidden);
-  { // Mở lại trang với lựa chọn lệch cặp đã lưu: giữ nguyên và báo
-    const d2 = new JSDOM(html, { runScripts: 'outside-only', url: 'https://y.test/', pretendToBeVisual: true }), v = d2.window; v.scrollTo = () => {}; v.matchMedia = () => ({ matches: true }); v.Element.prototype.scrollIntoView = () => {};
-    v.localStorage.setItem('tnkm3', JSON.stringify({ optDiCung: 'phi9', optKyCung: 'khon' }));
-    for (const f of ['vendor/3meta.js', 'vendor/KyMonCachCuc.js', 'vendor/KyMonEngine.js', 'km-lich.js', 'km-luat.js', 'km-noidung.js', 'app.js']) v.eval(fs.readFileSync(path.join(g, f), 'utf8'));
-    const q = i => v.document.getElementById(i); kiem('Lựa chọn lệch cặp đã lưu: mở lại không tự đổi, có cảnh báo', q('optDiCung').value === 'phi9' && q('optKyCung').value === 'khon' && !q('canh-cap').hidden, q('canh-cap').textContent); }
+  // Mở lại trang với lựa chọn đã lưu
+  const moLai = (khoa, luu) => { const v = new JSDOM(html, { runScripts: 'outside-only', url: 'https://y.test/', pretendToBeVisual: true }).window; v.scrollTo = () => {}; v.matchMedia = () => ({ matches: true }); v.Element.prototype.scrollIntoView = () => {};
+    v.localStorage.setItem(khoa, JSON.stringify(luu)); for (const f of ['vendor/3meta.js', 'vendor/KyMonCachCuc.js', 'vendor/KyMonEngine.js', 'km-lich.js', 'km-luat.js', 'km-noidung.js', 'app.js']) v.eval(fs.readFileSync(path.join(g, f), 'utf8'));
+    const q = i => v.document.getElementById(i); return [q('optHeThong').value, q('optDiCung').value, q('optKyCung').value, q('canh-cap').hidden ? '' : q('canh-cap').textContent]; };
+  { const a = moLai('tnkm4', { optHeThong: 'lacthu', optDiCung: 'phi9', optKyCung: 'khon' }), b = moLai('tnkm4', { optHeThong: 'hado', optDiCung: 'phi9', optKyCung: 'can_khon' });
+    kiem('Lựa chọn lệch cặp đã lưu: mở lại không tự đổi, có cảnh báo', a[2] === 'khon' && a[3] !== '' && b[2] === 'can_khon' && b[3] !== '', a[3] + ' / ' + b[3]);
+    const c = moLai('tnkm3', { optHeThong: 'hado', optDiCung: 'phi9', optKyCung: 'can_khon' }), e = moLai('tnkm3', { optHeThong: 'lacthu', optDiCung: 'phi9', optKyCung: 'can_khon' });
+    kiem('Lựa chọn lưu từ bản trước: Hà Đồ, Phi 9 cung chuyển sang cặp mới, Lạc Thư giữ nguyên', c.join('|') === 'hado|phi9|khon|' && e.join('|') === 'lacthu|phi9|can_khon|', JSON.stringify([c, e])); }
   console.log(`\n${dat} đạt, ${loi.length} hỏng`, loi.join(' | ')); process.exit(loi.length ? 1 : 0);
 })();

@@ -21,7 +21,7 @@
       ['Định Cục: Trí Nhuận Pháp (Có đặt nhuận)', 'Mặc định của trang này, theo Bảo Giám. Cục đổi theo phù đầu, nên có thể vào tiết sớm (siêu thần) hoặc muộn (tiếp khí); vượt nhiều thì đặt nhuận. Vì vậy có ngày ra cục khác bot luận quẻ.'],
       ['Định Cục: Trí Nhuận Pháp (Sách bổ)', 'Lấy tiết khí thật và nguyên theo phù đầu. Các sách gọi phép này là sách bổ (拆補). Mục Trí Nhuận Pháp của bot luận quẻ là cách này.'],
       ['Ký Khôn', 'Can và sao ở cung giữa gửi về Khôn 2 cho cả hai độn, hoặc dương độn gửi Cấn 8, âm độn gửi Khôn 2.'],
-      ['Cặp Cách An và Ký Khôn', 'Chọn Chuyển Bàn thì Ký Khôn tự về Âm Dương Khôn, theo Bảo Giám và Trương Chí Xuân. Chọn Phi Toàn Bàn (9 cung) thì tự về Dương Cấn - Âm Khôn, theo bảng của Pháp Khiếu. Vẫn chọn lệch cặp được, khi đó app hiện cảnh báo. Phi Toàn Bàn (8 cung) không có cặp riêng nên giữ nguyên ô Ký Khôn.', 'BG, TCX, PK7, PK8']])],
+      ['Cặp Cách An và Ký Khôn', 'Chọn Chuyển Bàn thì Ký Khôn tự về Âm Dương Khôn, theo Bảo Giám và Trương Chí Xuân. Chọn Phi Toàn Bàn (9 cung) thì tùy hệ: Lạc Thư tự về Dương Cấn - Âm Khôn, theo bảng của Pháp Khiếu; Hà Đồ tự về Âm Dương Khôn, là quy ước riêng của hệ Hà Đồ. Vẫn chọn lệch cặp được, khi đó app hiện cảnh báo. Phi Toàn Bàn (8 cung) không có cặp riêng nên giữ nguyên ô Ký Khôn.', 'BG, TCX, PK7, PK8']])],
     ['Cửa và sao cho từng việc', bang(0, K.VIEC.map(v => [v.ten, `Cửa chính: ${v.cua.join(', ')}${v.phu.length ? '. Cửa phụ: ' + v.phu.join(', ') : ''}${v.sao.length ? '. Sao: ' + v.sao.join(', ') : ''}${v.cach.length ? '. Cách hợp việc: ' + v.cach.join(', ') : ''}. ${v.ghi}`, v.nguon]))],
     ['Ngày và giờ bị loại hoặc bị hạ', bang(0, [
       ['Loại ngày', 'Ngày phá tháng, ngày tứ phế, ngày xung tuổi; ngày xung năm với việc lớn.', 'HK33, HK34, TCX'],
@@ -48,7 +48,7 @@
       ['Tuần thủ ở cung 5', 'Mượn cửa của cung ký. Giờ nào trực sử lại về cung 5 thì tám cửa ở nguyên chỗ, tính là phục ngâm.'],
       ['Trực phù ở cung 5', 'Tám thần khởi từ cung ký. Bảng sách ký Cấn 8 ở dương độn, Khôn 2 ở âm độn, tức mục Dương Cấn - Âm Khôn.'],
       ['Phản ngâm', 'Bảng sách ghi cửa phản theo từng cung, nên app chỉ hạ cung có cửa đứng ở cung đối với cung gốc. Sao phản cũng xét như vậy, chỗ này là app suy ra.'],
-      ['Hà Đồ', 'Giữ nguyên các bước trên, chỉ thay vị trí sao, cửa và vòng xoay của hệ Hà Đồ. Không có sách nào nói cách này.']])],
+      ['Hà Đồ', 'Giữ nguyên các bước trên, chỉ thay vị trí sao, cửa và vòng xoay của hệ Hà Đồ. Cung giữa gửi về Khôn 2 ở cả hai độn, vì Cấn 8 của Hà Đồ thuộc Mộc, chỉ Khôn 2 thuộc Thổ. Không có sách nào nói cách này.']])],
     ['Khác với cách cục của bot luận quẻ', '<p>Phần chọn ngày dùng định nghĩa của sách. Nhãn của bot vẫn hiện trong bàn chi tiết để đối chiếu, không tính điểm. File gốc của bot giữ nguyên.</p>' + bang(0, [
       ['Thiên, Địa, Nhân độn', 'Bot xét cửa với thần và sao. Sách xét cửa với kỳ và can địa bàn.'],
       ['Hưu trá', 'Bot chỉ cần kỳ và cửa tốt. Sách cần thêm Lục Hợp.'],
