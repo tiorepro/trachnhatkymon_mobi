@@ -235,14 +235,24 @@ if (chay(12)) {
   const x = N.timGio({ tu: ms(1), den: ms(5), chon, tc: { viec: 'xuathanh', tuoi: [], hangMin: 1 }, loc: r }), y = N.timGio({ tu: ms(1), den: ms(5), chon, tc: { viec: 'xuathanh', tuoi: [], hangMin: 1 } });
   kiem('Lọc ngày: giờ còn lại đúng bằng giờ Kỳ Môn của các ngày được qua', x.gio.length > 0 && x.gio.every(g => ['02/03/2027', '04/03/2027'].includes(g.ngay)) && x.gio.length === y.gio.filter(g => ['02/03/2027', '04/03/2027'].includes(g.ngay)).length, `${x.gio.length} trên ${y.gio.length} giờ`);
   { // Bản 1.8.2: ngày giao tiết xét từng giờ, giờ nào cũng khớp với xetMotGio
-    const mau = [['2026-04-05', 5, 'trước 01:40'], ['2027-09-08', 4, 'trước 03:28'], ['2027-03-06', 1, 'trước 02:39'], ['2030-11-07', 2, 'sau 16:08']], kq = mau.map(([d, n, k]) => { const t = Date.parse(d + 'T00:00:00Z'), z = N.timGio({ tu: t, den: t, chon, tc: { viec: 'chung', tuoi: [1993] } });
+    const mau = [['2026-04-05', 4, 'trước 01:40'], ['2027-09-08', 2, 'trước 03:28'], ['2027-03-06', 1, 'trước 02:39'], ['2030-11-07', 2, 'sau 16:08']], kq = mau.map(([d, n, k]) => { const t = Date.parse(d + 'T00:00:00Z'), z = N.timGio({ tu: t, den: t, chon, tc: { viec: 'chung', tuoi: [1993] } });
       return z.gio.length === n && z.gio.every(g => !g.r.ngay.bo) && z.bo.length === 1 && z.bo[0].motPhan && z.bo[0].lyDo.includes(k); });
     kiem('Ngày giao tiết: 4 ngày mẫu giữ đủ giờ dùng được và ghi đúng phần bị kỵ', kq.every(Boolean), JSON.stringify(kq));
     let sai = 0, n = 0; for (let t = Date.UTC(2026, 0, 1); t <= Date.UTC(2027, 11, 31); t += L.NGAY) { const gs = L.gioTrongNgay(t), tiet = K.tietDoiThang(gs), th = gs.map(g => K.lapBan(g.giua, chon, g.hieuDungGiua).fourPillars.month.chi); if (new Set(th).size > 1) { n++; if (!tiet) sai++; } }
     kiem('Ngày nào trụ tháng đổi giữa ngày thì đều nhận ra là ngày giao tiết (2026, 2027)', n > 15 && !sai, `${n} ngày, ${sai} sai`); }
+  const HK = { 'Ất': 'Mộc', 'Bính': 'Hỏa', 'Đinh': 'Hỏa' }, KH = { 'Mộc': 'Thổ', 'Thổ': 'Thủy', 'Thủy': 'Hỏa', 'Hỏa': 'Kim', 'Kim': 'Mộc' }, kySuy = x => x.ky.every(k => KH[HK[k]] === x.cung.hanh || KH[x.cung.hanh] === HK[k]);
+  { // Bản 1.8.3: vượng suy của ba kỳ, bảng viết tay riêng để dò
+    const CHE = { lacthu: { 'Ất': [6, 7], 'Bính': [1], 'Đinh': [1] }, hado: { 'Ất': [4, 6, 9], 'Bính': [1], 'Đinh': [1] } }, MO = { 'Ất': 'Mùi', 'Bính': 'Tuất', 'Đinh': 'Sửu' };
+    const TOT = { 'Ất': ['Hợi', 'Tý', 'Dần', 'Mão'], 'Bính': ['Dần', 'Mão', 'Tỵ', 'Ngọ'], 'Đinh': ['Dần', 'Mão', 'Tỵ', 'Ngọ'] }, XAU = { 'Ất': ['Thân', 'Dậu', 'Thìn', 'Tuất', 'Sửu', 'Mùi'], 'Bính': ['Hợi', 'Tý', 'Thân', 'Dậu'], 'Đinh': ['Hợi', 'Tý', 'Thân', 'Dậu'] };
+    let sai = [0, 0, 0], dem = [0, 0, 0, 0]; for (const he of ['lacthu', 'hado']) for (const dc of ['chuyen', 'phi9']) for (let t = Date.UTC(2027, 0, 3); t < Date.UTC(2027, 11, 31); t += 4 * L.NGAY) for (const g of L.gioTrongNgay(t)) { const r = K.xetMotGio(g, { heThong: he, diCung: dc, anCuc: 'trinhuan', kyCung: 'khon' }, { viec: 'chung', tuoi: [] }), th = r.m.tru.month.chi;
+      for (const x of r.huong) { const co = q => x.kq.some(k => k.ten === q), mo = k => x.cung.chi.includes(MO[k]), che = x.ky.some(k => CHE[he][k].includes(x.so) && !mo(k)); if (che !== co('Kỳ bị chế')) sai[0]++; if (che) { dem[0]++; if (x.hang > 1 || x.cach.some(k => k.diem > 0)) sai[1]++; }
+        const dung = x.ky.length && (x.chinh || x.phu), tot = dung && x.ky.some(k => TOT[k].includes(th)), xau = dung && !tot && x.ky.every(k => XAU[k].includes(th)); if (tot) dem[1]++; if (xau) dem[2]++; if (!!tot !== co('Kỳ được mùa') || !!xau !== co('Kỳ trái mùa')) sai[2]++; } }
+    kiem('Kỳ bị chế: đúng cung sách ghi (Ất ở 6, 7; Bính Đinh ở 1), Hà Đồ theo hành cung', !sai[0] && dem[0] > 100, `${dem[0]} hướng, ${sai[0]} sai`);
+    kiem('Kỳ bị chế: nặng như nhập mộ, không quá Tạm dùng, không cộng cách tốt', !sai[1], `${sai[1]} sai`);
+    kiem('Kỳ được mùa, trái mùa đúng bảng tháng', !sai[2] && dem[1] > 100 && dem[2] > 100, `${dem[1]} được mùa, ${dem[2]} trái mùa, ${sai[2]} sai`); }
   { // Trần Đại cát
     let sai = 0, tran = 0, con = 0; for (const viec of ['xuathanh', 'dongtho', 'antang']) for (let t = Date.UTC(2027, 0, 1); t < Date.UTC(2027, 11, 31); t += 5 * L.NGAY) for (const g of L.gioTrongNgay(t)) { const r = K.xetMotGio(g, chon, { viec, tuoi: [] });
-      for (const x of r.huong) { const co = q => x.kq.some(k => k.ten === q), suy = ['Tù', 'Tử'].includes(r.ngay.vuongSuy) || (co('Cửa trái mùa') && co('Cung chế cửa')); if (x.hang === 4) { con++; if (suy) sai++; } if (x.tran) { tran++; if (!suy || x.hang !== 3 || !x.chinh || !x.ky.length || !co('Trần Đại cát')) sai++; } } }
+      for (const x of r.huong) { const co = q => x.kq.some(k => k.ten === q), suy = ['Tù', 'Tử'].includes(r.ngay.vuongSuy) || (co('Cửa trái mùa') && co('Cung chế cửa')) || (co('Kỳ trái mùa') && kySuy(x)); if (x.hang === 4) { con++; if (suy) sai++; } if (x.tran) { tran++; if (!suy || x.hang !== 3 || !x.chinh || !x.ky.length || !co('Trần Đại cát')) sai++; } } }
     kiem('Trần Đại cát: ngày hoặc cửa suy thì không lên Thượng cát, giờ khác không bị hạ oan', !sai && tran > 20 && con > 20, `${tran} hướng bị trần, ${con} còn Thượng cát, ${sai} sai`); }
   kiem('Lọc ngày: đủ 14 việc đều có mã việc của bot xem ngày', K.VIEC.every(v => N.VIEC_BOT[v.id])); }
 }

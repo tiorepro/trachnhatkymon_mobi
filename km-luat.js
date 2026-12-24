@@ -302,9 +302,12 @@
       if (m.an[k] !== 'Canh' && m.an[k] !== m.an.ngay && cap('Canh', m.an[k])) them(ten, 'vua', -8, `Canh trên can ${{ gio: 'giờ', thang: 'tháng', nam: 'năm' }[k]} ${m.an[k]}.`, 'BG, PK6');
     // Kích hình, nhập mộ (điều kiện theo chi, nên đúng cho cả Hà Đồ lẫn Lạc Thư)
     const hinhTai = { 'Mậu': 'Mão', 'Kỷ': 'Mùi', 'Canh': 'Dần', 'Tân': 'Ngọ', 'Nhâm': 'Thìn', 'Quý': 'Tỵ' }[m.anTuan];
-    let hong = null;
+    let hong = null; const kyMo = [];
     if (c.so === m.trucPhu && c.chi.includes(hinhTai)) { them('Lục nghi kích hình', 'nang', -20, `Trực phù mang ${m.anTuan} đến cung có ${hinhTai}.`, 'BG, PK6, CQ4'); hong = 'kích hình'; }
-    for (const [k, mo] of [['Ất', 'Mùi'], ['Bính', 'Tuất'], ['Đinh', 'Sửu']]) if (c.T.includes(k) && c.chi.includes(mo)) { them('Kỳ nhập mộ', 'nang', -20, `${k} đến cung có ${mo} là mộ.${k === 'Đinh' ? ' Lời chú trong BG lấy Càn, app theo PK6 và PK7.' : ''}`, 'BG, PK2, PK6'); hong = 'nhập mộ'; }
+    for (const [k, mo] of [['Ất', 'Mùi'], ['Bính', 'Tuất'], ['Đinh', 'Sửu']]) if (c.T.includes(k) && c.chi.includes(mo)) { them('Kỳ nhập mộ', 'nang', -20, `${k} đến cung có ${mo} là mộ.${k === 'Đinh' ? ' Lời chú trong BG lấy Càn, app theo PK6 và PK7.' : ''}`, 'BG, PK2, PK6'); hong = 'nhập mộ'; kyMo.push(k); }
+    // Kỳ bị chế: cung khắc kỳ. BG quyển 1: "三奇受制，占與墓同", nên nặng như nhập mộ. Đã tính mộ thì không trừ thêm.
+    const kyChe = ky.filter(k => KHAC[c.hanh] === HANH_CAN[k] && !kyMo.includes(k));
+    if (kyChe.length) { them('Kỳ bị chế', 'nang', -20, `Cung ${c.ten} (${c.hanhGhi}) khắc ${kyChe.map(k => `${k} (${HANH_CAN[k]})`).join(', ')}. Sách xếp ngang với kỳ nhập mộ.`, 'BG, TT'); hong = hong || 'kỳ bị chế'; }
     // Phương kỵ khi tu tạo, an táng: có tọa thì xét đúng sơn tọa, không thì xét cả phương
     const sonTranh = {}, canhBao = [], pk = tc.pk, bao = (ten, mota, nguon) => { them(ten, 'ghi', 0, mota, nguon); canhBao.push(ten); };
     if (pk && VIEC_PHUONG.includes(viec.id)) {
@@ -385,6 +388,13 @@
       if (hm === thang || SINH[thang] === hm) { diem += 3; them('Cửa được mùa', 'tot', 3, `Cửa ${c.cua} (${hm}) trong tháng ${thang}.`, 'BG'); }
       else if (KHAC[hm] === thang || KHAC[thang] === hm) them('Cửa trái mùa', 'nhe', -3, `Cửa ${c.cua} (${hm}) trong tháng ${thang}.`, 'BG');
     }
+    // Kỳ được mùa, trái mùa: xét như cửa (phàm lệ BG, TT: "凡八門皆然，三奇亦然")
+    let kySuy = false;
+    if (ky.length && (chinh || phu)) {
+      const mua = k => HANH_CAN[k] === thang || SINH[thang] === HANH_CAN[k], trai = k => KHAC[HANH_CAN[k]] === thang || KHAC[thang] === HANH_CAN[k], ke = ds => ds.map(k => `${k} (${HANH_CAN[k]})`).join(', ');
+      if (ky.some(mua)) { diem += 3; them('Kỳ được mùa', 'tot', 3, `${ke(ky.filter(mua))} trong tháng ${thang}.`, 'BG, TT'); }
+      else if (ky.every(trai)) { them('Kỳ trái mùa', 'nhe', -3, `${ke(ky)} trong tháng ${thang}.`, 'BG, TT'); kySuy = ky.every(k => KHAC[HANH_CAN[k]] === c.hanh || KHAC[c.hanh] === HANH_CAN[k]); }
+    }
     // Lộc, mã, quý nhân cùng cung với kỳ
     if (ky.length) {
       const ds = [], nguoi = [[m.tru.day.can, m.tru.day.chi, 'ngày']].concat(tuoi.map(y => L.canChi(L.canChiNam(y)).split(' ').concat('tuổi ' + y)));
@@ -404,11 +414,12 @@
       else if (dem('vua') === 2) hang = Math.min(hang, 2);
       else if (dem('vua') === 1) hang = Math.min(hang, 3);
     }
-    // Trần Đại cát khi suy: can ngày Tù, Tử (HK34) hoặc cửa vừa trái mùa vừa bị cung khắc (phàm lệ BG, TT). Thầy chọn 24/12/2026.
+    // Trần Đại cát khi suy: can ngày Tù, Tử (HK34) hoặc cửa vừa trái mùa vừa bị cung khắc (phàm lệ BG, TT), Thầy chọn 24/12/2026.
+    // Từ 1.8.3 kỳ cũng vậy: vừa trái mùa vừa đứng ở cung khắc nhau với nó.
     let tran = '';
     if (hang === 4) {
-      const co = t => kq.some(x => x.ten === t), ly = [['Tù', 'Tử'].includes(ngay.vuongSuy) && `can ngày ${m.tru.day.can} đang ${ngay.vuongSuy.toLowerCase()} theo tháng`, co('Cửa trái mùa') && co('Cung chế cửa') && `cửa ${c.cua} vừa trái mùa vừa bị cung khắc`].filter(Boolean);
-      if (ly.length) { hang = 3; tran = ly.join('; '); them('Trần Đại cát', 'ghi', 0, `Đủ điều kiện Thượng cát nhưng ${tran}, nên app dừng ở Đại cát.`, ly.length === 2 ? 'HK34, BG, TT' : /^cửa/.test(tran) ? 'BG, TT' : 'HK34'); }
+      const co = t => kq.some(x => x.ten === t), ly = [['Tù', 'Tử'].includes(ngay.vuongSuy) && `can ngày ${m.tru.day.can} đang ${ngay.vuongSuy.toLowerCase()} theo tháng`, co('Cửa trái mùa') && co('Cung chế cửa') && `cửa ${c.cua} vừa trái mùa vừa bị cung khắc`, kySuy && `kỳ ${ky.join(', ')} vừa trái mùa vừa ở cung không hợp hành`].filter(Boolean);
+      if (ly.length) { hang = 3; tran = ly.join('; '); them('Trần Đại cát', 'ghi', 0, `Đủ điều kiện Thượng cát nhưng ${tran}, nên app dừng ở Đại cát.`, [/can ngày/.test(tran) && 'HK34', /cửa|kỳ/.test(tran) && 'BG, TT'].filter(Boolean).join(', ')); }
     }
     diem = Math.max(0, Math.min(100, diem));
     // Sơn nên dùng trong cung: tránh Tuất khi Ất hoặc Bính ở phương Càn

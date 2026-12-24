@@ -52,6 +52,11 @@ Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như 
 
 Mức trừ điểm và cách chia theo phương do app đặt, xem mục Nguồn trong trang Luật.
 
+## Thêm ở 1.8.3
+
+- Vượng suy của ba kỳ, theo Bảo Giám quyển 1 và Thống Tông (phàm lệ, quyển 2). `Kỳ bị chế` (cung khắc kỳ) là lỗi nặng như kỳ nhập mộ và làm hỏng cách tốt; kỳ đã nhập mộ thì không trừ lần nữa. `Kỳ được mùa` cộng 3, `Kỳ trái mùa` trừ 3, chỉ xét khi cửa dùng được.
+- Trần Đại cát thêm một điều kiện: mọi kỳ ở hướng đó vừa trái mùa vừa ở cung khắc nhau với nó.
+
 ## Thêm ở 1.8.2
 
 - Ngày giao tiết xét từng giờ: `KMLuat.tietDoiThang(gio)` tìm tiết đổi tháng trong ngày, `KMLuat.gomNgay(lyDo, gio, tiet)` gom thành `{ bo, phan }`. `bo` là kỵ cả ngày, `phan` là chỉ kỵ trước hoặc sau giờ giao tiết. `KMLocNgay.timGio` trả ngày loại này trong `bo` với `motPhan: true`, các giờ dùng được vẫn nằm trong `gio`.
@@ -72,8 +77,8 @@ const { gio, bo } = KMLocNgay.timGio({ tu, den, chon, tc: { viec: 'dongtho', tuo
 ## Kiểm thử
 
 ```
-sh tests/chay-het.sh        # 87 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 41 kiểm thử giao diện
+sh tests/chay-het.sh        # 90 kiểm thử lịch, bàn, luật
+npm i jsdom && node tests/ui-test.js   # 43 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.
