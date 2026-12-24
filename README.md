@@ -52,6 +52,11 @@ Trang mặc định chọn `trinhuan`, có siêu thần và đặt nhuận như 
 
 Mức trừ điểm và cách chia theo phương do app đặt, xem mục Nguồn trong trang Luật.
 
+## Thêm ở 1.8.2
+
+- Ngày giao tiết xét từng giờ: `KMLuat.tietDoiThang(gio)` tìm tiết đổi tháng trong ngày, `KMLuat.gomNgay(lyDo, gio, tiet)` gom thành `{ bo, phan }`. `bo` là kỵ cả ngày, `phan` là chỉ kỵ trước hoặc sau giờ giao tiết. `KMLocNgay.timGio` trả ngày loại này trong `bo` với `motPhan: true`, các giờ dùng được vẫn nằm trong `gio`.
+- Trần Đại cát: can ngày Tù, Tử, hoặc cửa vừa trái mùa vừa bị cung khắc. Lý do nằm ở `tran` của từng hướng. Nguồn: Hiệp Kỷ quyển 34, phàm lệ Bảo Giám và Thống Tông.
+
 ## Thêm ở 1.8.0
 
 - `KMLuat.phuongKy(năm, chiTháng)`: Đại nguyệt kiến (loại), Ngũ Hoàng của năm và tháng (từ 1.8.1: loại ở `dongtho`, `nhaptrach`, `antang`; `xuathanh` chỉ cảnh báo), Thái Tuế (chỉ cảnh báo). Cảnh báo nằm trong `canhBao` của từng hướng. Phương lấy theo Lạc Thư ở cả hai hệ. Nguồn: Hiệp Kỷ quyển 34, Pháp Khiếu quyển 2.
@@ -67,8 +72,8 @@ const { gio, bo } = KMLocNgay.timGio({ tu, den, chon, tc: { viec: 'dongtho', tuo
 ## Kiểm thử
 
 ```
-sh tests/chay-het.sh        # 84 kiểm thử lịch, bàn, luật
-npm i jsdom && node tests/ui-test.js   # 38 kiểm thử giao diện
+sh tests/chay-het.sh        # 87 kiểm thử lịch, bàn, luật
+npm i jsdom && node tests/ui-test.js   # 41 kiểm thử giao diện
 ```
 
 Lạc Thư, Chuyển Bàn, Âm Dương Khôn khớp 9 bàn có ngày giờ thật và 11 ví dụ trong sách. Hà Đồ chưa có sách kiểm chứng.

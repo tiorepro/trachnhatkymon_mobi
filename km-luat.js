@@ -404,13 +404,19 @@
       else if (dem('vua') === 2) hang = Math.min(hang, 2);
       else if (dem('vua') === 1) hang = Math.min(hang, 3);
     }
+    // Trần Đại cát khi suy: can ngày Tù, Tử (HK34) hoặc cửa vừa trái mùa vừa bị cung khắc (phàm lệ BG, TT). Thầy chọn 24/12/2026.
+    let tran = '';
+    if (hang === 4) {
+      const co = t => kq.some(x => x.ten === t), ly = [['Tù', 'Tử'].includes(ngay.vuongSuy) && `can ngày ${m.tru.day.can} đang ${ngay.vuongSuy.toLowerCase()} theo tháng`, co('Cửa trái mùa') && co('Cung chế cửa') && `cửa ${c.cua} vừa trái mùa vừa bị cung khắc`].filter(Boolean);
+      if (ly.length) { hang = 3; tran = ly.join('; '); them('Trần Đại cát', 'ghi', 0, `Đủ điều kiện Thượng cát nhưng ${tran}, nên app dừng ở Đại cát.`, ly.length === 2 ? 'HK34, BG, TT' : /^cửa/.test(tran) ? 'BG, TT' : 'HK34'); }
+    }
     diem = Math.max(0, Math.min(100, diem));
     // Sơn nên dùng trong cung: tránh Tuất khi Ất hoặc Bính ở phương Càn
     let son = sonCuaHuong(c.huong), moSon = [];
     if (c.huong === 'Tây Bắc' && (c.T.includes('Ất') || c.T.includes('Bính'))) moSon = ['Tuất'];
     const tranhSon = son.filter(s => moSon.includes(s) || sonTranh[s]).map(s => ({ son: s, vi: (sonTranh[s] || []).concat(moSon.includes(s) ? ['mộ của kỳ'] : []) }));
     son = son.filter(s => !tranhSon.some(x => x.son === s));
-    return { so: c.so, huong: c.huong, cung: c, hang, diem: hang ? diem : 0, kq, cach, ky, chinh, phu, hong, son, tranhSon, moSon, canhBao };
+    return { so: c.so, huong: c.huong, cung: c, hang, diem: hang ? diem : 0, kq, cach, ky, chinh, phu, hong, son, tranhSon, moSon, canhBao, tran };
   }
 
   // ==================== BÁT TIẾT TAM KỲ (HK8) ====================
@@ -454,6 +460,16 @@
     if (tc.toa && chinh.hang && chinh.moSon.includes(tc.toa)) { chinh.kq.push({ ten: `Tọa ${tc.toa} là mộ của kỳ`, muc: 'nang', diem: -20, mota: 'Ất hoặc Bính ở phương Càn thì dùng Càn, Hợi và tránh Tuất.', nguon: 'PK2' }); chinh.hang = Math.min(chinh.hang, 1); chinh.diem = Math.max(0, chinh.diem - 20); }
     return { gio, ban: b, m, ngay, xetGio: g, huong, xep, chinh, batBuoc, hang: chinh.hang, diem: chinh.diem, doiBan, viec, bo: ngay.bo || g.bo };
   }
+  // Ngày giao tiết: trụ tháng (và năm, ở Lập Xuân) đổi giữa ngày, nên ngày có thể kỵ ở phần này mà dùng được ở phần kia.
+  // gio: KMLich.gioTrongNgay(ms). Trả về tiết làm đổi tháng nằm trong ngày, hoặc null.
+  const tietDoiThang = gio => L.tietTrongKhoang(gio[0].tu, gio[gio.length - 1].den).find(t => L.TIET.indexOf(t.ten) % 2 === 0) || null;
+  // gom lý do loại của từng giờ thành kết luận cho ngày. lyDo[i]: '' là giờ dùng được. Trả về { bo: cả ngày kỵ, phan: chỉ kỵ một phần }
+  function gomNgay(lyDo, gio, tiet) {
+    const co = lyDo.filter(Boolean); if (!co.length) return { bo: '', phan: '' };
+    if (co.length === lyDo.length) return { bo: [...new Set(co)].join('; '), phan: '' };
+    const h = L.tach(tiet.ms).h, luc = `${gioPhut(tiet.ms)}${h === 23 ? ' đêm trước' : ''}`;
+    return { bo: '', phan: `kỵ ${lyDo[0] ? 'trước' : 'sau'} ${luc} (${[...new Set(co)].join('; ')}), vì tiết ${tiet.ten} vào lúc đó` };
+  }
   const gioPhut = ms => { const t = L.tach(ms); return L.p2(t.h) + ':' + L.p2(t.p); };
 
   // 36 tổ hợp của 4 mục chọn: bao nhiêu tổ hợp cũng cho hướng này từ hạng Khá trở lên
@@ -466,5 +482,5 @@
     return kq;
   }
 
-  return { sonKy, daiNguyetKien, phuongKy, nguyetTuong, baPhepDi, VIEC_PHUONG, capKy, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
+  return { tietDoiThang, gomNgay, sonKy, daiNguyetKien, phuongKy, nguyetTuong, baPhepDi, VIEC_PHUONG, capKy, HANG, HUONG, SON, sonCuaHuong, huongCuaSon, doCuaSon, VIEC, viecTheo, mota7, lapBan, docBan, doiChieuCuc, xetNgay, xetGio, timCachTot, xetCung, xetMotGio, dongThuan, batTietTamKy, gioPhut, vuongSuy, xung, hinh, lucHop, tamHop, NGOC_NU, GIO_MO, CAT_MON, KY };
 }));

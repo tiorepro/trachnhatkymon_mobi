@@ -234,6 +234,16 @@ if (chay(12)) {
   kiem('Lọc ngày: đọc đúng kết quả bot xem ngày, ngày bot chưa xét thì không cho qua', r(ms(2)).duoc && !r(ms(3)).duoc && r(ms(3)).lyDo === 'Tam Nương' && r(ms(4)).duoc && !s(ms(4)).duoc && !r(ms(5)).duoc);
   const x = N.timGio({ tu: ms(1), den: ms(5), chon, tc: { viec: 'xuathanh', tuoi: [], hangMin: 1 }, loc: r }), y = N.timGio({ tu: ms(1), den: ms(5), chon, tc: { viec: 'xuathanh', tuoi: [], hangMin: 1 } });
   kiem('Lọc ngày: giờ còn lại đúng bằng giờ Kỳ Môn của các ngày được qua', x.gio.length > 0 && x.gio.every(g => ['02/03/2027', '04/03/2027'].includes(g.ngay)) && x.gio.length === y.gio.filter(g => ['02/03/2027', '04/03/2027'].includes(g.ngay)).length, `${x.gio.length} trên ${y.gio.length} giờ`);
+  { // Bản 1.8.2: ngày giao tiết xét từng giờ, giờ nào cũng khớp với xetMotGio
+    const mau = [['2026-04-05', 5, 'trước 01:40'], ['2027-09-08', 4, 'trước 03:28'], ['2027-03-06', 1, 'trước 02:39'], ['2030-11-07', 2, 'sau 16:08']], kq = mau.map(([d, n, k]) => { const t = Date.parse(d + 'T00:00:00Z'), z = N.timGio({ tu: t, den: t, chon, tc: { viec: 'chung', tuoi: [1993] } });
+      return z.gio.length === n && z.gio.every(g => !g.r.ngay.bo) && z.bo.length === 1 && z.bo[0].motPhan && z.bo[0].lyDo.includes(k); });
+    kiem('Ngày giao tiết: 4 ngày mẫu giữ đủ giờ dùng được và ghi đúng phần bị kỵ', kq.every(Boolean), JSON.stringify(kq));
+    let sai = 0, n = 0; for (let t = Date.UTC(2026, 0, 1); t <= Date.UTC(2027, 11, 31); t += L.NGAY) { const gs = L.gioTrongNgay(t), tiet = K.tietDoiThang(gs), th = gs.map(g => K.lapBan(g.giua, chon, g.hieuDungGiua).fourPillars.month.chi); if (new Set(th).size > 1) { n++; if (!tiet) sai++; } }
+    kiem('Ngày nào trụ tháng đổi giữa ngày thì đều nhận ra là ngày giao tiết (2026, 2027)', n > 15 && !sai, `${n} ngày, ${sai} sai`); }
+  { // Trần Đại cát
+    let sai = 0, tran = 0, con = 0; for (const viec of ['xuathanh', 'dongtho', 'antang']) for (let t = Date.UTC(2027, 0, 1); t < Date.UTC(2027, 11, 31); t += 5 * L.NGAY) for (const g of L.gioTrongNgay(t)) { const r = K.xetMotGio(g, chon, { viec, tuoi: [] });
+      for (const x of r.huong) { const co = q => x.kq.some(k => k.ten === q), suy = ['Tù', 'Tử'].includes(r.ngay.vuongSuy) || (co('Cửa trái mùa') && co('Cung chế cửa')); if (x.hang === 4) { con++; if (suy) sai++; } if (x.tran) { tran++; if (!suy || x.hang !== 3 || !x.chinh || !x.ky.length || !co('Trần Đại cát')) sai++; } } }
+    kiem('Trần Đại cát: ngày hoặc cửa suy thì không lên Thượng cát, giờ khác không bị hạ oan', !sai && tran > 20 && con > 20, `${tran} hướng bị trần, ${con} còn Thượng cát, ${sai} sai`); }
   kiem('Lọc ngày: đủ 14 việc đều có mã việc của bot xem ngày', K.VIEC.every(v => N.VIEC_BOT[v.id])); }
 }
 

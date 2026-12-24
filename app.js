@@ -74,7 +74,7 @@
     ds.push(x.ky.length ? `có kỳ ${x.ky.join(', ')}` : 'không có kỳ nên hạng thấp hơn');
     const c = x.cach.filter(k => k.diem > 0); if (c.length) ds.push(`thành cách ${c.map(k => k.ten).join(', ')}`);
     const xau = x.kq.concat(r.xetGio.kq, r.ngay.kq).filter(k => k.muc === 'nang' || k.muc === 'vua');
-    return ds.join(', ') + '.' + (xau.length ? ` Cần cân nhắc: ${[...new Set(xau.map(k => k.ten.toLowerCase()))].join(', ')}.` : ' Không phạm lỗi nặng hay vừa.');
+    return ds.join(', ') + '.' + (xau.length ? ` Cần cân nhắc: ${[...new Set(xau.map(k => k.ten.toLowerCase()))].join(', ')}.` : ' Không phạm lỗi nặng hay vừa.') + (x.tran ? ` Dừng ở Đại cát vì ${x.tran}.` : '');
   }
   const dong = k => `<li><span class="so">${k.muc === 'loai' ? 'loại' : k.diem > 0 ? '+' + k.diem : k.diem || ''}</span><b>${esc(k.ten)}</b><br>${esc(k.mota)} <em>${DA[k.muc] && k.muc !== 'loai' ? 'Lỗi ' + DA[k.muc] + '. ' : ''}Nguồn: ${esc(k.nguon)}</em></li>`;
 
@@ -139,12 +139,14 @@
     const chon = layChon(), tc = layTc(), kd = layKinhDo(), [k0, k1] = $('khung').value.split('-').map(Number), min = +$('hangmin').value, vuong = $('chivuong').checked;
     const ngay = [], gio = [], n = (z - a) / L.NGAY + 1; const nay = homNay(), bayGio = Date.now() + 7 * L.GIO; let nghi = performance.now();
     for (let i = 0; i < n; i++) {
-      const ms = a + i * L.NGAY, nd = { ms, hang: 0, diem: 0, so: 0, bo: '' };
-      for (const g of L.gioTrongNgay(ms, kd)) {
+      const ms = a + i * L.NGAY, nd = { ms, hang: 0, diem: 0, so: 0, bo: '', phan: '' }, gs = L.gioTrongNgay(ms, kd), tiet = K.tietDoiThang(gs), lyDo = [];
+      for (const g of gs) {
         if (g.i < k0 || g.i > k1 || (ms === nay && g.den <= bayGio)) continue; // bỏ giờ đã qua của hôm nay
         const r = K.xetMotGio(g, chon, tc);
-        if (r.ngay.bo) { nd.bo = r.ngay.kq.filter(x => x.muc === 'loai').map(x => x.ten).join(', '); break; }
-        if (vuong && !['Vượng', 'Tướng'].includes(r.ngay.vuongSuy)) { nd.bo = 'Can ngày không vượng, tướng'; break; }
+        const ly = r.ngay.bo ? r.ngay.kq.filter(x => x.muc === 'loai').map(x => x.ten).join(', ') : vuong && !['Vượng', 'Tướng'].includes(r.ngay.vuongSuy) ? 'Can ngày không vượng, tướng' : '';
+        lyDo.push(ly);
+        if (ly && !tiet) break; // ngày thường thì mọi giờ cùng kết luận; ngày giao tiết phải xét từng giờ
+        if (ly) continue;
         if (!r.hang) continue;
         if (r.hang > nd.hang || (r.hang === nd.hang && r.diem > nd.diem)) { nd.hang = r.hang; nd.diem = r.diem; }
         if (r.hang >= min) {
@@ -152,7 +154,7 @@
           gio.push({ g, ms, hang: r.hang, diem: r.diem, huong: x.huong, tru: `ngày ${r.m.tru.day.can} ${r.m.tru.day.chi}, giờ ${r.m.tru.hour.can} ${r.m.tru.hour.chi}`, tom: `Cửa ${x.cung.cua}${x.ky.length ? ', kỳ ' + x.ky.join(', ') : ', không có kỳ'}, ${x.cung.than}${x.cach.some(k => k.diem) ? '. ' + x.cach.filter(k => k.diem).map(k => k.ten).join(', ') : ''}`, them: r.xep.filter(h => h !== x && h.hang >= min).map(h => h.huong) });
         }
       }
-      ngay.push(nd);
+      Object.assign(nd, K.gomNgay(lyDo, gs, tiet)); ngay.push(nd);
       if (performance.now() - nghi > 40) { td.innerHTML = `<i style="width:${Math.round((i + 1) / n * 100)}%"></i>`; await new Promise(r => setTimeout(r)); if (id !== luot) return; nghi = performance.now(); }
     }
     td.textContent = ''; kqTim = { ngay, gio, chon, tc, min }; hien = 20; ngayLoc = null; veKetQua();
@@ -166,10 +168,11 @@
     const chiTietDem = [4, 3, 2, 1].filter(h => h >= min && dem(h)).map(h => `${dem(h)} ${K.HANG[h].toLowerCase()}`).join(', ');
     const lech = (L.tach(ngay[0].ms).thu + 6) % 7, nhieu = ngay.length > 62;
     const thang = []; for (const x of ngay) { const t = L.tach(x.ms), k = t.y + '-' + t.m; if (!thang.length || thang[thang.length - 1].k !== k) thang.push({ k, ten: `Tháng ${t.m}/${t.y}`, ds: [] }); thang[thang.length - 1].ds.push(x); }
-    const oNgay = x => `<button type="button" class="h${x.hang}" data-ms="${x.ms}" ${ngayLoc === x.ms ? 'aria-pressed="true"' : ''} title="${dmy(x.ms)}${x.bo ? ': ' + x.bo : ''}" aria-label="${dmy(x.ms)}: ${x.bo ? 'loại, ' + x.bo : K.HANG[x.hang]}">${L.tach(x.ms).d}<small>${x.bo ? 'kỵ' : x.so || '–'}</small></button>`;
+    const oNgay = x => `<button type="button" class="h${x.hang}" data-ms="${x.ms}" ${ngayLoc === x.ms ? 'aria-pressed="true"' : ''} title="${dmy(x.ms)}${x.bo || x.phan ? ': ' + (x.bo || x.phan) : ''}" aria-label="${dmy(x.ms)}: ${x.bo ? 'loại, ' + x.bo : K.HANG[x.hang]}${x.phan ? ', ' + x.phan : ''}">${L.tach(x.ms).d}<small>${x.bo ? 'kỵ' : x.so || '–'}</small></button>`;
     const dauTuan = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(t => `<b>${t}</b>`).join('');
     const lichHtml = (nhieu ? thang : [{ ten: '', ds: ngay }]).map(t => (t.ten ? `<h3>${t.ten}</h3>` : '') + `<div class="lich">${dauTuan}${'<span></span>'.repeat((L.tach(t.ds[0].ms).thu + 6) % 7)}${t.ds.map(oNgay).join('')}</div>`).join('');
     kq.innerHTML = `<h2>${tieude}</h2><p style="margin:0">${v.ten}${chiTietDem ? ': ' + chiTietDem : ''}.${boNgay ? ` Đã bỏ ${boNgay} ngày kỵ.` : ''}${gio.length ? '' : ' Bạn thử nới khoảng ngày, hạ hạng thấp nhất hoặc bỏ bớt hướng, tọa.'}</p>
+      ${ngay.some(x => x.phan) ? `<p class="nho"><b>Ngày giao tiết, chỉ kỵ một phần:</b> ${ngay.filter(x => x.phan).map(x => `${dmy(x.ms)} ${x.phan}`).join('. ')}. Các giờ còn lại vẫn xét bình thường.</p>` : ''}
       ${nhieu ? `<details><summary>Xem lịch từng tháng</summary>${lichHtml}</details>` : lichHtml}
       <p class="nho">Màu là hạng cao nhất của ngày, số nhỏ là số giờ đạt. Chạm vào ngày để lọc.${ngayLoc != null ? ' <button type="button" id="boloc" style="min-height:0;padding:2px 10px">Bỏ lọc ngày ' + dmy(ngayLoc) + '</button>' : ''}</p>
       ${gio.length ? `<div class="sap" role="group" aria-label="Sắp xếp"><button type="button" data-sap="hang" aria-pressed="${sapXep === 'hang'}">Tốt nhất trước</button><button type="button" data-sap="ngay" aria-pressed="${sapXep === 'ngay'}">Theo ngày</button></div>` : ''}
@@ -193,10 +196,12 @@
   function xemNgay() {
     const ms = tuIso($('ngayxem').value), o = $('bangngay'), ct = $('chitietngay'); ct.innerHTML = '';
     if (isNaN(ms) || L.tach(ms).y < 1905 || L.tach(ms).y > 2095) { o.innerHTML = '<p>Bạn chọn một ngày từ năm 1905 đến 2095 nhé.</p>'; return; }
-    const chon = layChon(), tc = layTc(), rs = L.gioTrongNgay(ms, layKinhDo()).map(g => K.xetMotGio(g, chon, tc)), r0 = rs[6], n = r0.ngay, v = r0.viec, t = r0.m.tru;
+    const chon = layChon(), tc = layTc(), gs = L.gioTrongNgay(ms, layKinhDo()), rs = gs.map(g => K.xetMotGio(g, chon, tc)), tiet = K.tietDoiThang(gs), gom = K.gomNgay(rs.map(r => r.ngay.kq.filter(x => x.muc === 'loai').map(x => x.ten).join(', ')), gs, tiet);
+    const r0 = rs[6].ngay.bo && gom.phan ? rs.find(r => !r.ngay.bo) : rs[6], n = r0.ngay, v = r0.viec, t = r0.m.tru, a = rs[0].m.tru.month, z = rs[11].m.tru.month;
     const VT = { 'Bắc': 'B', 'Đông Bắc': 'ĐB', 'Đông': 'Đ', 'Đông Nam': 'ĐN', 'Nam': 'N', 'Tây Nam': 'TN', 'Tây': 'T', 'Tây Bắc': 'TB' };
     const tot = rs.reduce((a, r, i) => r.hang > rs[a].hang || (r.hang === rs[a].hang && r.diem > rs[a].diem) ? i : a, 0);
     o.innerHTML = `<h2>${THU[L.tach(ms).thu]}, ngày ${t.day.can} ${t.day.chi}</h2><p style="margin:0">${am(ms)}, tháng ${t.month.can} ${t.month.chi}, năm ${t.year.can} ${t.year.chi}. Tiết ${r0.ban.season.tietKhi}, trực ${n.truc}. Xét cho việc: ${v.ten.toLowerCase()}.</p>
+      ${tiet && a.chi !== z.chi ? `<div class="hop"><p><b>Ngày giao tiết ${tiet.ten}, lúc ${hm(tiet.ms)}${L.tach(tiet.ms).h === 23 ? ' đêm trước' : ''}:</b> trước đó tính theo tháng ${a.can} ${a.chi}, từ đó theo tháng ${z.can} ${z.chi}.${gom.phan ? ` Ngày này ${gom.phan}; phần còn lại dùng được.` : ''}</p></div>` : ''}
       ${n.bo ? `<div class="hop"><p><b>Ngày này nên bỏ:</b> ${n.kq.filter(x => x.muc === 'loai').map(x => esc(x.ten.toLowerCase() + ', ' + x.mota)).join(' ')} Kỳ Môn không cứu được ngày phạm điều cấm.</p></div>` : `<ul>${n.kq.map(dong).join('')}</ul>`}
       <h3>Mười hai giờ, tám hướng</h3><table class="nhiet"><thead><tr><th scope="col">Giờ</th>${K.HUONG.map(h => `<th scope="col"><abbr title="${h}" style="text-decoration:none">${VT[h]}</abbr></th>`).join('')}</tr></thead><tbody>${rs.map((r, i) => `<tr><td><b>${r.gio.chi}</b><br>${hm(r.gio.tu)}${i ? '' : '<br>đêm trước'}</td>${K.HUONG.map(h => { const x = r.huong.find(k => k.huong === h); return `<td><button type="button" class="h${x.hang}" data-i="${i}" data-h="${h}" aria-label="Giờ ${r.gio.chi}, ${h}: ${K.HANG[x.hang]}${x.hang ? ' ' + x.diem : ''}">${x.hang ? x.diem : '·'}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table>
       <p class="nho">Số là điểm, màu đậm là hạng cao, dấu chấm là không dùng. Chạm vào một ô để xem lý do và bàn.</p>`;

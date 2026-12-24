@@ -33,11 +33,16 @@
     for (let ms = tu; ms <= den; ms += L.NGAY) {
       const n = loc ? loc(ms) : { duoc: true, lyDo: '' };
       if (!n.duoc) { bo.push({ ms, ngay: khoa(ms), boi: 'bot xem ngày', lyDo: n.lyDo }); continue; }
-      for (const g of L.gioTrongNgay(ms, kinhDo).slice(k0, k1 + 1)) {
+      const gs = L.gioTrongNgay(ms, kinhDo), tiet = K.tietDoiThang(gs), lyDo = [];
+      for (const g of gs.slice(k0, k1 + 1)) {
         const r = K.xetMotGio(g, chon, tc);
-        if (r.ngay.bo) { bo.push({ ms, ngay: khoa(ms), boi: 'Kỳ Môn', lyDo: r.ngay.kq.filter(x => x.muc === 'loai').map(x => x.ten).join(', ') }); break; }
+        lyDo.push(r.ngay.bo ? r.ngay.kq.filter(x => x.muc === 'loai').map(x => x.ten).join(', ') : '');
+        if (r.ngay.bo && !tiet) break;
+        if (r.ngay.bo) continue; // ngày giao tiết: xét từng giờ
         if (r.hang >= min) gio.push({ ms, ngay: khoa(ms), gio: g, hang: r.hang, diem: r.diem, huong: r.chinh.huong, diemNgay: n.diem, r });
       }
+      const k = K.gomNgay(lyDo, gs, tiet); // phan: chỉ một phần của ngày bị kỵ, giờ còn lại vẫn nằm trong gio
+      if (k.bo || k.phan) bo.push({ ms, ngay: khoa(ms), boi: 'Kỳ Môn', lyDo: k.bo || k.phan, motPhan: !k.bo });
     }
     gio.sort((a, b) => b.hang - a.hang || b.diem - a.diem || a.gio.tu - b.gio.tu);
     return { gio, bo };

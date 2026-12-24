@@ -7,7 +7,7 @@
   root.KMNoiDung = [
     ['App chọn giờ thế nào', `<p>Kỳ Môn chủ yếu chọn giờ và hướng, còn ngày phải tốt trước. App đi theo thứ tự đó: loại ngày xấu, loại giờ xấu, lập bàn cho từng giờ còn lại, rồi xét cả tám hướng.</p>
       <p>Mỗi hướng cần có cửa hợp việc. Có thêm kỳ (Ất, Bính, Đinh) và cách tốt thì lên hạng. Phạm điều kỵ thì xuống hạng hoặc bị loại.</p>` + bang(0, [
-      ['Thượng cát', 'Cửa chính của việc, có kỳ, có cách tốt, không lỗi nặng hay vừa.'],
+      ['Thượng cát', 'Cửa chính của việc, có kỳ, có cách tốt, không lỗi nặng hay vừa, và can ngày, cửa không suy (xem Trần Đại cát ở mục Hướng).'],
       ['Đại cát', 'Cửa chính, có kỳ hoặc có cách tốt; nhiều nhất một lỗi vừa. Cửa phụ thì phải có cả hai.'],
       ['Khá', 'Cửa chính mà không có kỳ, hoặc cửa phụ có kỳ; nhiều nhất hai lỗi vừa.'],
       ['Tạm dùng', 'Có một lỗi nặng, hoặc ba lỗi vừa trở lên, hoặc chỉ có cửa phụ.'],
@@ -26,6 +26,7 @@
     ['Cửa và sao cho từng việc', bang(0, K.VIEC.map(v => [v.ten, `Cửa chính: ${v.cua.join(', ')}${v.phu.length ? '. Cửa phụ: ' + v.phu.join(', ') : ''}${v.sao.length ? '. Sao: ' + v.sao.join(', ') : ''}${v.cach.length ? '. Cách hợp việc: ' + v.cach.join(', ') : ''}. ${v.ghi}`, v.nguon]))],
     ['Ngày và giờ bị loại hoặc bị hạ', bang(0, [
       ['Loại ngày', 'Ngày phá tháng, ngày tứ phế, ngày xung tuổi; ngày xung năm với việc lớn.', 'HK33, HK34, TCX'],
+      ['Ngày giao tiết', 'Tháng đổi đúng giờ phút giao tiết, nên ngày đó có thể chỉ kỵ một phần. App xét từng giờ và ghi kỵ trước hay sau mấy giờ; chỉ bỏ cả ngày khi mọi giờ đều kỵ.', DG],
       ['Loại giờ', 'Ngũ bất ngộ (riêng an táng chỉ hạ), can giờ nhập mộ, giờ phá ngày, giờ xung tuổi.', 'BG, PK2, PK6, CQ4, HK34'],
       ['Lỗi nặng', 'Phục ngâm, phản ngâm khi không có kỳ và cửa che, giờ Kỷ Sửu, giờ xung tháng hoặc năm với việc lớn.', 'BG, PK6, CQ4, HK34'],
       ['Lỗi nhẹ', 'Giờ và ngày tương hình.', 'HK34'],
@@ -39,6 +40,8 @@
       ['Phương của Đại nguyệt kiến và Ngũ Hoàng khi chọn Hà Đồ', 'Vẫn lấy theo Lạc Thư ở cả hai hệ, vì các tháng HK34 nói Đại nguyệt kiến về đúng chỗ chỉ khớp với phương của Lạc Thư.', DG],
       ['Loại hướng', 'Thanh Long đào tẩu (Ất trên Tân), Bạch Hổ xương cuồng (Tân trên Ất), Đằng Xà yêu kiều (Quý trên Đinh), Chu Tước đầu giang (Đinh trên Quý).', 'BG, PK6, CQ4'],
       ['Lỗi nặng', 'Bạch nhập Huỳnh, Huỳnh nhập Bạch, đại cách, tiểu cách, hình cách, phục cung, phi cung, phục can, phi can, kích hình, kỳ nhập mộ, cửa bức; hướng không vong khi xuất hành; cung tọa không vong hoặc gặp Bạch Hổ, Đằng Xà, Huyền Vũ.', 'BG, PK2, PK6, TCX'],
+      ['Trần Đại cát', 'Giờ đủ điều kiện Thượng cát vẫn dừng ở Đại cát khi can ngày Tù hoặc Tử theo tháng, hoặc khi cửa vừa trái mùa vừa bị cung khắc. HK34 đòi ngày vượng tướng. Phàm lệ của BG và TT nói chọn giờ thì vượng suy là quan trọng nhất: cửa Khai thuộc Kim, gặp mùa xuân, mùa hạ mà lại đến cung Mộc, Hỏa thì không thể coi là tốt, tám cửa đều vậy. Sách nói ba kỳ cũng vậy, nhưng app chưa xét vượng suy của kỳ. Mức trần là Thầy chọn.', 'HK34, BG, TT'],
+      ['Ất nhập mộ ở cung nào', 'App lấy Ất đến cung có Mùi là mộ. Có dị bản: bài Yên Ba Điếu Tẩu Ca chép trong BG kể thêm Ất đến cung 6 (Càn), còn mục giải thích kỳ mộ của chính BG và của TT chỉ ghi cung 2 (Khôn). App giữ cách tính theo Mùi; ở phương Càn thì chỉ tránh sơn Tuất theo PK2.', 'BG, TT, PK2'],
       ['Sao hung lúc mạnh', 'Thiên Bồng, Thiên Nhuế mạnh theo tháng là lỗi vừa, Thiên Anh, Thiên Trụ là lỗi nhẹ. Sao mạnh khi tháng cùng hành với sao hoặc được sao sinh. Sao yếu thì hết hung nên không trừ. PK6 cho dùng Bồng, Nhuế khi an táng và Nhuế khi chữa bệnh nếu có kỳ và cửa, nên hai trường hợp đó chỉ ghi chú. Mức vừa, nhẹ do app đặt; riêng BG nói Bồng lúc mạnh thì tuyệt đối không dùng.', 'BG, PK6'],
       ['Lỗi vừa', 'Không vong với việc khác, Câu Trận hoặc Bạch Hổ, Canh trên can giờ, tháng, năm.', 'BG, PK6'],
       ['Lỗi nhẹ', 'Cung chế cửa, cửa trái mùa, thần xấu còn lại.', 'BG, PK6']])],
@@ -88,14 +91,15 @@
       ['Chưa có sách kiểm chứng', 'Hà Đồ ở mọi cách an, và Dương Cấn - Âm Khôn khi dùng Chuyển Bàn. App chỉ kiểm được rằng bàn đúng quy tắc của bot.'],
       ['Không ai chứng minh được', 'Hiệu quả thực tế của giờ được chọn. Ví dụ ứng nghiệm trong sách là lời người viết.']])],
     ['Nguồn', '<p><b>Từ sách và tài liệu</b></p>' + bang(0, [
-      ['BG', 'Ngự Định Kỳ Môn Bảo Giám (御定奇門寶鑑, đời Thanh), quyển 1, gồm phàm lệ, thích nghĩa và Yên Ba Điếu Tẩu Ca. Dùng cho lập bàn xoay, đặt nhuận, cách tốt xấu, cửa bức, sao mạnh yếu, sao hung, thiên tam môn, địa tứ hộ, thiên mã. Phàm lệ dặn dùng Kỳ Môn vẫn phải kiểm thêm cát hung thần sát.'],
+      ['BG', 'Ngự Định Kỳ Môn Bảo Giám (御定奇門寶鑑, đời Thanh), quyển 1, gồm phàm lệ, thích nghĩa và Yên Ba Điếu Tẩu Ca. Dùng cho lập bàn xoay, đặt nhuận, cách tốt xấu, cửa bức, sao mạnh yếu, sao hung, thiên tam môn, địa tứ hộ, thiên mã. Phàm lệ dặn dùng Kỳ Môn vẫn phải kiểm thêm cát hung thần sát, và chọn giờ thì vượng suy của cửa, kỳ là quan trọng nhất.'],
+      ['TT', 'Kỳ Môn Độn Giáp Thống Tông (奇門遁甲統宗), đọc phàm lệ và quyển 1. Dùng để đối chiếu: vượng suy khi chọn giờ, cung mộ của Ất.'],
       ['PK', 'Kỳ Môn Pháp Khiếu (奇門法竅, đời Thanh). Quyển 6: cửa, sao, thần cho từng việc, điều kiện các cách, thiên tam môn, địa tứ hộ, thiên mã. Quyển 2: kỳ nhập mộ, chọn sơn, xuất hành, Ngũ Hoàng (mục 28, 50, 51). Quyển 7, 8: đủ 18 bảng 60 giờ của bàn phi. Quyển 1: đọc tóm tắt.'],
       ['CQ', 'Kỳ Môn Chỉ Quy (奇門旨歸, Chu Hạo Văn, tựa năm 1883). Quyển 3, 4: điều kiện các cách. Quyển 35: việc hợp và kỵ của tám cửa, chín sao. Quyển 36: sao theo tháng.'],
       ['HK', 'Hiệp Kỷ Biện Phương Thư (協紀辨方書, đời Thanh). Quyển 8: Bát tiết tam kỳ. Quyển 33: tuổi. Quyển 34: ngày vượng tướng, giờ phá, giờ hình, tuần không, Tam sát, Tuế phá, Nguyệt phá, Đại nguyệt kiến, Thái Tuế.'],
       ['Phương kỵ lấy từ đâu', 'Tam sát, Tuế phá, Nguyệt phá, Đại nguyệt kiến và Thái Tuế là thần sát trong HK, sách trạch nhật chung, không phải sách Kỳ Môn. App dùng vì phàm lệ của BG dặn phải kiểm thêm thần sát. Sách Kỳ Môn chỉ nói riêng về Ngũ Hoàng (PK2 mục 28). PK2 mục 58 còn nói ba kỳ đến phương thì kỵ của năm tháng đều lui; app chưa theo ý này, nên phương phạm vẫn bị loại dù có kỳ.', 'HK34, BG, PK2'],
       ['TCX', 'Trương Chí Xuân, bài giảng “Kỳ Môn và trạch cát”, bản học viên đăng năm 2007. Dùng cho tọa, thần địa bàn và 9 bàn mẫu có ngày giờ thật.']]) + '<p>Số đi sau ký hiệu là số quyển. Các sách đều đọc qua bản gõ lại trên mạng, chưa đối chiếu bản giấy.</p><p><b>Từ kiến thức của Thầy</b></p>' + bang(0, [
       [THAY, 'Hệ Hà Đồ: phương và hành của cung, hành chính và hành đới, hành của cửa, cặp Ký Khôn với Phi Toàn Bàn (9 cung). Xem mục Hệ Hà Đồ.'],
-      ['Thầy chọn', 'Đại nguyệt kiến thì loại. Ngũ Hoàng thì loại khi động thổ, nhập trạch, an táng, theo Pháp Khiếu. Thái Tuế thì chỉ cảnh báo.']]) + '<p><b>App tự đặt hoặc tự diễn giải</b></p>' + bang(0, [
+      ['Thầy chọn', 'Đại nguyệt kiến thì loại. Ngũ Hoàng thì loại khi động thổ, nhập trạch, an táng, theo Pháp Khiếu. Thái Tuế thì chỉ cảnh báo. Can ngày Tù, Tử, hoặc cửa trái mùa lại bị cung khắc, thì cao nhất là Đại cát.']]) + '<p><b>App tự đặt hoặc tự diễn giải</b></p>' + bang(0, [
       ['Điểm và hạng', 'Thang 0 đến 100, mức trừ của lỗi nặng, vừa, nhẹ và năm hạng. Sách chỉ nói tốt xấu, không cho điểm.'],
       ['Áp luật sách sang Hà Đồ', 'Mộ, kích hình, các độn, phản ngâm, Bát tiết tam kỳ và hành của sao. Xem mục Hệ Hà Đồ.'],
       ['Phi Toàn Bàn (9 cung)', 'Các chỗ sách không nói thẳng, ghi ở mục riêng.'],
