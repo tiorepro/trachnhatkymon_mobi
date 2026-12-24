@@ -7,7 +7,7 @@
   root.KMNoiDung = [
     ['App chọn giờ thế nào', `<p>Kỳ Môn chủ yếu chọn giờ và hướng, còn ngày phải tốt trước. App đi theo thứ tự đó: loại ngày xấu, loại giờ xấu, lập bàn cho từng giờ còn lại, rồi xét cả tám hướng.</p>
       <p>Mỗi hướng cần có cửa hợp việc. Có thêm kỳ (Ất, Bính, Đinh) và cách tốt thì lên hạng. Phạm điều kỵ thì xuống hạng hoặc bị loại.</p>` + bang(0, [
-      ['Thượng cát', 'Cửa chính của việc, có kỳ, có cách tốt, không lỗi nặng hay vừa, và can ngày, cửa không suy (xem Trần Đại cát ở mục Hướng).'],
+      ['Thượng cát', 'Cửa chính của việc, có kỳ, có cách tốt, không lỗi nặng hay vừa, và can ngày, cửa, kỳ không suy (xem Trần Đại cát ở mục Hướng).'],
       ['Đại cát', 'Cửa chính, có kỳ hoặc có cách tốt; nhiều nhất một lỗi vừa. Cửa phụ thì phải có cả hai.'],
       ['Khá', 'Cửa chính mà không có kỳ, hoặc cửa phụ có kỳ; nhiều nhất hai lỗi vừa.'],
       ['Tạm dùng', 'Có một lỗi nặng, hoặc ba lỗi vừa trở lên, hoặc chỉ có cửa phụ.'],
@@ -52,7 +52,7 @@
       ['Thiên tam môn', 'Đặt nguyệt tướng lên chi giờ rồi đếm thuận, xem Mão, Mùi, Dậu rơi vào phương nào. Cộng 3 điểm và chỉ đúng sơn nên đi. Nguyệt tướng đổi ở trung khí: Vũ Thủy là Hợi, Xuân Phân là Tuất, lùi dần tới Đại Hàn là Tý.', 'BG, PK6'],
       ['Địa tứ hộ', 'Đặt chi tháng (Kiến) lên chi giờ rồi đếm thuận, lấy bốn phương Trừ, Định, Nguy, Khai. Cộng 3 điểm.', 'BG, PK6'],
       ['Thiên mã', 'Phương mà Mão rơi tới trong phép thiên tam môn. Cộng 2 điểm, gặp không vong thì không cộng. Khác với Dịch mã ghi trên bàn.', 'BG, PK6']]) + '<p>Mức cộng do app đặt.</p>'],
-    ['Cách tốt', '<p>Cách tốt chỉ được tính khi hướng đó không phạm mộ, hình, bức (PK6). Dạng nhiều sách cùng nhận được 6 điểm, hợp việc được 10; dị bản của một sách được 3 hoặc 5 và không đủ để lên Thượng cát.</p>' + bang(0, Object.entries(K.mota7).map(([a, b]) => [a, b + '.'])) +
+    ['Cách tốt', '<p>Cách tốt chỉ được tính khi hướng đó không phạm mộ, hình, bức (PK6), và kỳ không bị cung khắc (BG). Dạng nhiều sách cùng nhận được 6 điểm, hợp việc được 10; dị bản của một sách được 3 hoặc 5 và không đủ để lên Thượng cát.</p>' + bang(0, Object.entries(K.mota7).map(([a, b]) => [a, b + '.'])) +
       '<p>Vân độn, Hổ độn và một dạng Tam kỳ đắc sử đều dùng Ất trên Tân, cũng là Thanh Long đào tẩu. App theo Bảo Giám: loại hướng đó, chỉ ghi tên cách để biết.</p>'],
     ['Hệ Hà Đồ: phần của Thầy và phần app diễn giải', '<p>Hà Đồ là hệ riêng của Thầy, song song với Lạc Thư. Sách chỉ viết luật cho Lạc Thư, nên không có sách nào để đối chiếu phần này.</p><p><b>Quy ước của Thầy</b></p>' + bang(0, [
       ['Phương và hành của cung', 'Khảm 1 Bắc, Dương Thủy. Khôn 2 Đông Nam, Âm Hỏa đới Thổ. Chấn 3 Đông, Dương Mộc. Tốn 4 Tây Nam, Âm Kim. Càn 6 Tây Bắc, Âm Kim đới Thủy. Ly 7 Nam, Dương Hỏa. Cấn 8 Đông Bắc, Âm Mộc. Đoài 9 Tây, Dương Kim.', THAY],
